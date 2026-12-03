@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: Copyright SConnect, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+package com.sconnect.integration.http.controller.loriot;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import io.swagger.v3.oas.annotations.Operation;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.async.DeferredResult;
+import com.sconnect.integration.api.controller.BaseIntegrationController;
+import com.sconnect.integration.api.controller.JsonHttpIntegrationMsg;
+import com.sconnect.integration.api.util.ScIntegrationExecutorOrIntegrationComponent;
+import com.sconnect.server.common.data.integration.IntegrationType;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/v1/integrations/loriot")
+@Slf4j
+@ScIntegrationExecutorOrIntegrationComponent
+public class LoriotIntegrationController extends BaseIntegrationController {
+
+    @Operation(description = "Process request from LORIOT platform", hidden = true)
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    @RequestMapping(value = "/{routingKey}")
+    @ResponseStatus(value = HttpStatus.OK)
+    public DeferredResult<ResponseEntity> processRequest(
+            @PathVariable("routingKey") String routingKey,
+            @RequestBody JsonNode msg,
+            @RequestHeader Map<String, String> requestHeaders
+    ) {
+        log.debug("[{}] Received request: {}", routingKey, msg);
+        DeferredResult<ResponseEntity> result = new DeferredResult<>();
+
+        api.process(IntegrationType.LORIOT, routingKey, result, new JsonHttpIntegrationMsg(requestHeaders, msg, result));
+
+        return result;
+    }
+}

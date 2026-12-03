@@ -1,0 +1,29 @@
+// SPDX-FileCopyrightText: Copyright The SConnect Authors
+// SPDX-License-Identifier: Apache-2.0
+package com.sconnect.server.common.transport.activity.strategy;
+
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+
+@ToString
+@EqualsAndHashCode
+public final class FirstEventActivityStrategy implements ActivityStrategy {
+
+    private boolean firstEventReceived;
+
+    @Override
+    public synchronized boolean onActivity() {
+        if (!firstEventReceived) {
+            firstEventReceived = true;
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public synchronized boolean onReportingPeriodEnd() {
+        firstEventReceived = false;
+        return false;
+    }
+
+}

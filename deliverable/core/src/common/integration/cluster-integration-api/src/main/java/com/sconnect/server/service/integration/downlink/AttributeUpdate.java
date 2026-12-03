@@ -1,0 +1,21 @@
+// SPDX-FileCopyrightText: Copyright SConnect, Inc.
+// SPDX-License-Identifier: BUSL-1.1
+package com.sconnect.server.service.integration.downlink;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+import java.io.Serializable;
+
+/**
+ * Created by ashvayka on 22.02.18.
+ */
+@AllArgsConstructor
+@Data
+public class AttributeUpdate implements Serializable {
+
+    private long lastUpdateTs;
+    private String value;
+
+}
+
