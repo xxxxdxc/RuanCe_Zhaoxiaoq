@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Every automated test this repository has, behind one command.
+#
+#   script/test/run.sh              # all suites
+#   script/test/run.sh java         # module tests (JUnit, no server, no database)
+#   script/test/run.sh api          # project-level API contracts
+#   script/test/run.sh parity       # alignment with the upstream release
+#   script/test/run.sh ui           # interface contracts (+ browser tests when available)
+#   script/test/run.sh list         # what each suite covers
+#
+# Nothing here starts ThingsBoard. The Java tests use mocks, the Python suites read
+# sources, and the optional browser tests answer every `/api/**` call from fixtures.
+set -uo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$root"
+
+# The tests added for this product. The inherited upstream suite is larger and needs
+# infrastructure (Cassandra, Kafka) for parts of it, so it is opt-in through `java-all`.
+module_tests=(
+  "common/data:PermissionModelTest,SchedulerScheduleTest"
+  "common/transport/mqtt:MqttTopicMatchingTest"
+  "common/transport/lwm2m:LwM2MTopicParsingTest"
+  "application:ReportStoreContractTest,CustomerAssignmentRoutesTest"
+  "common/queue:PropertyUtilsTest,QueueKeyTest,PartitionChangeEventTest"
+)
+
+failed=()
+passed=()
+
+run_suite() {
+  local name="$1"
+  shift
+  echo
+  echo "=== $name"
+  if "$@"; then
+    passed+=("$name")
+  else
+    failed+=("$name")
+  fi
+}
+
+java_tests() {
+  local status=0
+  for entry in "${module_tests[@]}"; do
+    local module="${entry%%:*}"
+    local tests="${entry#*:}"
+    echo "--- $module: $tests"
+    if ! mvn -o -q -f deliverable/core/src/pom.xml -pl "$module" \
+        -Dtest="$tests" -DfailIfNoSpecifiedTests=false test >/tmp/sc-test.log 2>&1; then
+      echo "    FAILED"
+      grep -E "Tests run:|ERROR\]|FAILURE" /tmp/sc-test.log | head -20
+      status=1
+    else
+      grep -E "Tests run:" /tmp/sc-test.log | tail -1
+    fi
+  done
+  return $status
+}
+
+java_tests_all() {
+  echo "--- full reactor (upstream tests included; needs the backing services)"
+  mvn -o -f deliverable/core/src/pom.xml test
+}
+
+api_tests() {
+  python3 -m unittest discover -s script/test -p 'test_api_contract.py' -v
+}
+
+parity_tests() {
+  python3 -m unittest discover -s script/test -p 'test_parity.py' -v
+}
+
+ui_contract_tests() {
+  python3 -m unittest discover -s script/test -p 'test_ui_contract.py' -v
+}
+
+ui_browser_tests() {
+  if [[ ! -e "deliverable/webconsole/src/node_modules/@playwright/test" ]]; then
+    echo "skipped: @playwright/test is not installed"
+    echo "  pnpm add -D @playwright/test && pnpm exec playwright install chromium"
+    return 0
+  fi
+  if ! curl -fsS -o /dev/null "http://localhost:3001"; then
+    echo "skipped: the console dev server is not on http://localhost:3001 (pnpm dev:sconnect)"
+    return 0
+  fi
+  ( cd deliverable/webconsole/src && \
+    PLAYWRIGHT_BASE_URL=http://localhost:3001 pnpm exec playwright test ../../script/test/ui )
+}
+
+usage() {
+  # The header comment only: stop at the first non-comment line.
+  sed -n '2,${/^[^#]/q;p;}' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+}
+
+case "${1:-all}" in
+  list)
+    usage
+    echo
+    echo "module tests:"
+    for entry in "${module_tests[@]}"; do echo "  ${entry%%:*}: ${entry#*:}"; done
+    exit 0
+    ;;
+  java) run_suite "java module tests" java_tests ;;
+  java-all) run_suite "java reactor" java_tests_all ;;
+  api) run_suite "api contracts" api_tests ;;
+  parity) run_suite "upstream parity" parity_tests ;;
+  ui) run_suite "interface contracts" ui_contract_tests; run_suite "browser tests" ui_browser_tests ;;
+  all)
+    run_suite "java module tests" java_tests
+    run_suite "api contracts" api_tests
+    run_suite "upstream parity" parity_tests
+    run_suite "interface contracts" ui_contract_tests
+    run_suite "browser tests" ui_browser_tests
+    ;;
+  *) usage; exit 2 ;;
+esac
+
+echo
+echo "== summary"
+for name in "${passed[@]:-}"; do [[ -n "$name" ]] && echo "  ok      $name"; done
+for name in "${failed[@]:-}"; do [[ -n "$name" ]] && echo "  FAILED  $name"; done
+if [[ ${#failed[@]} -gt 0 ]]; then
+  exit 1
+fi
+echo "all suites passed"

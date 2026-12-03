@@ -1,0 +1,60 @@
+# Upstream routes this core deliberately does not serve.
+#
+# The route inventory of the tracked release (ThingsBoard 4.4.1, see
+# `parity-baseline.json`) is compared with the controllers of this core. A route that is
+# missing fails the parity test unless it is listed here with the decision behind it.
+#
+# Deleting a line means the route is implemented; the test also fails when an entry here
+# starts being served, so this file cannot lag behind the code.
+#
+# Format: <VERB> <path> | <reason>
+
+#
+# The licence-free product has no licence management surface at all: no licence key, no
+# activation against a licence server, no subscription or update check, and no
+# "non-production" confirmation. The setup wizard therefore never asks for a licence.
+GET /api/admin/licenseUsageInfo | licence management is not part of this product
+GET /api/admin/subscriptionInfo | licence management is not part of this product
+GET /api/admin/updates | licence management is not part of this product
+POST /api/admin/refreshLicense | licence management is not part of this product
+POST /api/admin/license/clear | licence management is not part of this product
+POST /api/admin/license/key | licence management is not part of this product
+POST /api/admin/license/preview | licence management is not part of this product
+POST /api/admin/nonProduction/confirm | licence management is not part of this product
+POST /api/license/activateInstance | licence management is not part of this product
+POST /api/license/checkInstance | licence management is not part of this product
+POST /api/v2/license/activateInstance | licence management is not part of this product
+POST /api/v2/license/checkInstance | licence management is not part of this product
+
+#
+# The first-run claim flow exists to associate an instance with a licence account. Without
+# licences there is nothing to claim, and the setup page creates the first administrator
+# through the documented `/api/noauth/install` instead.
+GET /api/noauth/setup/claim | licence claim flow, see the licence note above
+POST /api/noauth/setup/claim | licence claim flow, see the licence note above
+POST /api/noauth/setup/license | licence claim flow, see the licence note above
+
+#
+# Entity version control (branching, diffs, per-entity versions). The console has no page
+# for it and the trimmed core has no version-control service; `Resource.VERSION_CONTROL`
+# and its permission entry stay so a role can still be granted read access if the feature
+# returns.
+GET /api/entities/vc/branches | version control is not implemented
+GET /api/entities/vc/diff/{entityType}/{internalEntityUuid} | version control is not implemented
+GET /api/entities/vc/entity/{entityType}/{versionId} | version control is not implemented
+GET /api/entities/vc/entity/{requestId}/status | version control is not implemented
+GET /api/entities/vc/entity/{versionId} | version control is not implemented
+GET /api/entities/vc/info/{versionId}/{entityType}/{externalEntityUuid} | version control is not implemented
+GET /api/entities/vc/version | version control is not implemented
+GET /api/entities/vc/version/{entityType} | version control is not implemented
+GET /api/entities/vc/version/{entityType}/{externalEntityUuid} | version control is not implemented
+GET /api/entities/vc/version/{requestId}/status | version control is not implemented
+POST /api/entities/vc/entity | version control is not implemented
+POST /api/entities/vc/version | version control is not implemented
+
+#
+# The state and system-request endpoints of the entity data query service. The query API
+# itself is served (`/api/entitiesQuery/*`); these two report on the query service process
+# that runs next to the core, and this deployment answers queries in-process.
+GET /api/edqs/state | the query service runs in-process, so it has no external state endpoint
+POST /api/edqs/system/request | the query service runs in-process, so it takes no system requests

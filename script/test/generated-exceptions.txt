@@ -1,0 +1,18 @@
+# Documented routes that no @RestController under server/controller serves.
+#
+# The OpenAPI document is produced by springdoc from the running application, so it also
+# contains endpoints that are not controller methods: the ones Spring Security exposes,
+# and the proxy passthrough to Trendz. The test fails on any other documented route that
+# has no controller, because that is a client contract nobody serves.
+#
+# Format: <VERB|*> <path> | <reason>
+#
+# The username and password form login. They are handled by the security filter chain and
+# documented through SwaggerConfiguration rather than by a controller.
+POST /api/auth/login | handled by the Spring Security filter chain
+POST /api/auth/token | handled by the Spring Security filter chain
+#
+# Trendz is proxied, not implemented: the whole path prefix is forwarded. springdoc
+# documents the prefix once per verb and twice overall (the public API prefix repeats it).
+* /apiTrendz/** | proxy passthrough to Trendz, no controller
+* /apiTrendz/publicApi/** | proxy passthrough to Trendz, no controller

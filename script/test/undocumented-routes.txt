@@ -1,0 +1,48 @@
+# Routes this core serves that the OpenAPI document does not describe.
+#
+# The document is what the console compiles against, so a route that is missing from it
+# is invisible to the client — deliberately, when the handler is annotated @Hidden, and
+# by accident when someone adds a controller and forgets to check the document.
+#
+# Every entry here is a deliberate exclusion. The test fails on a route that is served
+# but neither documented nor listed, and it also fails on an entry that has become
+# documented, so the list cannot rot.
+#
+# Format: <path>
+#
+# The firmware/software hub of the system administration UI. The whole controller is
+# @Hidden: the console reaches those pages through the upstream hub, and the endpoints
+# are not part of the tenant API.
+/api/iot-hub/connectivity
+/api/iot-hub/device/register
+/api/iot-hub/installPlan
+/api/iot-hub/installedItems
+/api/iot-hub/installedItems/count
+/api/iot-hub/installedItems/counts
+/api/iot-hub/installedItems/itemIds
+/api/iot-hub/installedItems/{installedItemId}
+/api/iot-hub/installedItems/{installedItemId}/update/{versionId}
+/api/iot-hub/versions/{versionId}/install
+/api/iot-hub/versions/{versionId}/installPlan
+/api/iot-hub/versions/{versionId}/update
+#
+# Legacy aliases kept for the console build we ship or for older clients. Each one has a
+# documented replacement in the same controller: `/users` -> `/userInfos/all`,
+# `/{entityType}/{entityId}/calculatedFields` -> `/calculatedField/{entityType}/{entityId}`,
+# `/rule-engine` -> the rule chain API, `/entityGroups` -> `/entityGroups/list`.
+/api/users
+/api/{entityType}/{entityId}/calculatedFields
+/api/rule-engine
+/api/entityGroups
+#
+# Administration endpoints that the console calls through their documented counterpart:
+# rotating a key is `PUT /api/apiKey/{id}`, and the component descriptor types are read
+# from `/api/components`.
+/api/apiKey/{id}/rotate
+/api/component/{componentDescriptorClazz:.+}
+#
+# Build information: `/api/system/info` is the actuator-style summary behind
+# `/api/admin/...`; `/api/noauth/system/development` tells the login page whether the
+# instance is in development mode.
+/api/system/info
+/api/noauth/system/development

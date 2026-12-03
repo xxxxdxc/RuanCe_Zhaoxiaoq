@@ -1,0 +1,224 @@
+# SConnect — infrastructure layer only.
+#
+# Started by script/xinfra.sh. Backing services only: PostgreSQL, Redis,
+# ZooKeeper, Cassandra, three Kafka brokers and a local SMTP sink. The
+# application (core, transports, edge, integration executor, report, web
+# console) lives in app.yml and is started either by script/xcontainers.sh
+# (containers) or script/xdev.sh (host processes).
+#
+#   bash script/xinfra.sh up      # start + wait until healthy
+#   bash script/xinfra.sh status
+#   bash script/xinfra.sh down    # stop, keep volumes
+#   bash script/xinfra.sh reset   # stop + delete volumes
+#
+# Host ports are published because the host-run development mode reaches these
+# services over localhost.
+
+name: ${COMPOSE_PROJECT_NAME:-sconnect}
+
+# Memory budget for this layer (sum of every `mem_limit` below): 6656 MB,
+# 7168 MB while the one-shot cassandra-init job runs. With app.yml (9024 MB)
+# the stack totals 16192 MB = 15.8 GiB, under the 16 GB ceiling agreed for
+# containers. Nothing restarts by itself (`restart: "no"`); use
+# script/xinfra.sh up / down.
+
+x-kafka-common: &kafka-common
+  image: apache/kafka:3.9.0
+  restart: "no"
+  mem_limit: 1024m
+  environment: &kafka-env
+    KAFKA_PROCESS_ROLES: broker,controller
+    KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:29093,2@kafka-2:29093,3@kafka-3:29093
+    KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+    KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+    KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+    KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "3"
+    KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "3"
+    KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "2"
+    KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+    KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    KAFKA_NUM_PARTITIONS: "3"
+    KAFKA_DEFAULT_REPLICATION_FACTOR: "3"
+    KAFKA_MIN_INSYNC_REPLICAS: "2"
+  networks:
+    infra:
+      aliases: []
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: "no"
+    mem_limit: 1024m
+    environment:
+      POSTGRES_DB: ${INFRA_PG_DB:-sconnect}
+      POSTGRES_USER: ${INFRA_PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${INFRA_PG_PASSWORD:-postgres}
+    ports:
+      - "${INFRA_PG_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates the second database used by the events datasource.
+      - ./init/postgres-events.sql:/docker-entrypoint-initdb.d/10-events.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sconnect"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      infra:
+        aliases: [postgres]
+
+  redis:
+    image: redis:7-alpine
+    restart: "no"
+    mem_limit: 192m
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${INFRA_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks:
+      infra:
+        aliases: [redis]
+
+  # Required for multi-instance transport deployments: without it the discovery
+  # service reports every instance as alone and every one of them consumes all
+  # transport partitions.
+  zookeeper:
+    image: zookeeper:3.9
+    restart: "no"
+    mem_limit: 384m
+    environment:
+      ZOO_4LW_COMMANDS_WHITELIST: srvr,ruok
+      ZOO_TICK_TIME: "2000"
+    ports:
+      - "${INFRA_ZOOKEEPER_PORT:-2181}:2181"
+    volumes:
+      - zookeeperdata:/data
+    healthcheck:
+      # The image entrypoint is a shell wrapper, so ask the server itself.
+      test: ["CMD-SHELL", "zkServer.sh status >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+    networks:
+      infra:
+        aliases: [zookeeper]
+
+  # Single node with RF=1 is enough to exercise the timeseries write path and
+  # its TTL handling, which is why Cassandra is part of the topology at all.
+  cassandra:
+    image: cassandra:4.1
+    restart: "no"
+    mem_limit: 1792m
+    environment:
+      CASSANDRA_CLUSTER_NAME: SConnect Cluster
+      CASSANDRA_DC: datacenter1
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 128M
+    ports:
+      - "${INFRA_CASSANDRA_PORT:-9042}:9042"
+    volumes:
+      - cassandradata:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 40
+    networks:
+      infra:
+        aliases: [cassandra]
+
+  # The application creates a missing keyspace too; doing it here keeps the very
+  # first core start independent of that code path. It is a one-shot job, so it
+  # must talk to the `cassandra` service, not to its own localhost.
+  cassandra-init:
+    image: cassandra:4.1
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 512m
+    entrypoint: ["cqlsh", "cassandra", "-f", "/init/keyspace.cql"]
+    volumes:
+      - ./init/cassandra-keyspace.cql:/init/keyspace.cql:ro
+    networks:
+      infra:
+        aliases: []
+
+  # Local SMTP sink: user activation, password reset and notification mails are
+  # delivered here instead of a real server, and readable at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.20
+    restart: "no"
+    mem_limit: 192m
+    ports:
+      - "${INFRA_SMTP_PORT:-1025}:1025"
+      - "${INFRA_MAILPIT_UI_PORT:-8025}:8025"
+    networks:
+      infra:
+        aliases: [mailpit]
+
+  # Three KRaft brokers so replication_factor=3 with min.insync.replicas=2 is a
+  # real setting: losing one broker must not stop writes.
+  kafka-1:
+    <<: *kafka-common
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: "1"
+      KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:29092,EXTERNAL://localhost:${INFRA_KAFKA1_PORT:-28254}
+    ports:
+      - "${INFRA_KAFKA1_PORT:-9092}:9092"
+    volumes:
+      - kafkadata1:/var/lib/kafka/data
+    networks:
+      infra:
+        aliases: [kafka-1]
+
+  kafka-2:
+    <<: *kafka-common
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: "2"
+      KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:29092,EXTERNAL://localhost:${INFRA_KAFKA2_PORT:-28255}
+    ports:
+      - "${INFRA_KAFKA2_PORT:-9093}:9093"
+    volumes:
+      - kafkadata2:/var/lib/kafka/data
+    networks:
+      infra:
+        aliases: [kafka-2]
+
+  kafka-3:
+    <<: *kafka-common
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: "3"
+      KAFKA_LISTENERS: INTERNAL://:29092,CONTROLLER://:29093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:29092,EXTERNAL://localhost:${INFRA_KAFKA3_PORT:-28256}
+    ports:
+      - "${INFRA_KAFKA3_PORT:-9094}:9094"
+    volumes:
+      - kafkadata3:/var/lib/kafka/data
+    networks:
+      infra:
+        aliases: [kafka-3]
+
+volumes:
+  pgdata:
+  zookeeperdata:
+  cassandradata:
+  kafkadata1:
+  kafkadata2:
+  kafkadata3:
+
+networks:
+  # Fixed name: app.yml joins it as an external network, so the application layer
+  # never owns (and never deletes) the infrastructure network.
+  infra:
+    name: ${INFRA_NETWORK:-sconnect_net}

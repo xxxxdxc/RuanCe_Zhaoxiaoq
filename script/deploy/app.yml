@@ -1,0 +1,198 @@
+# SConnect — application layer in containers.
+#
+# Started by script/xcontainers.sh, after script/xinfra.sh brought the
+# infrastructure up. One image (`sconnect/app:local`) carries every boot
+# jar; each service below chooses its own with `command:`.
+#
+# Environment: script/xcontainers.sh renders script/deploy/env/<service>.env into
+# .generated/env/<service>.env with Docker service names in place of `localhost`
+# (postgres, cassandra, kafka-1:29092, …), then this file loads the result. That
+# is why every service uses `env_file` instead of inline `environment`.
+#
+#   bash script/xcontainers.sh up
+#   bash script/xcontainers.sh status
+#   bash script/xcontainers.sh down
+
+name: ${COMPOSE_PROJECT_NAME:-sconnect}
+
+# Memory budget for this layer (sum of every `mem_limit` below): 9024 MB.
+# Together with infra.yml (6656 MB, plus the short-lived cassandra-init job at
+# 512 MB) the stack totals 16192 MB = 15.8 GiB, under the 16 GB ceiling agreed
+# for containers. WSL itself is capped at 20 GB in %UserProfile%\.wslconfig, so
+# ~4 GB is left for VS Code and the Docker daemon — never run this stack and
+# the xlink stack at the same time.
+#
+# `restart: "no"` is deliberate: nothing comes back on its own after a WSL or
+# Docker Desktop restart, the stack is always brought up by script/xcontainers.sh.
+
+x-app-service: &app-service
+  image: ${APP_IMAGE:-sconnect/app:local}
+  restart: "no"
+  # The JVM sizes its heap from the container limit instead of from the 20 GB
+  # it can see in /proc/meminfo (which used to give core/edge a ~5 GB heap each).
+  environment:
+    JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=25"
+  networks: [app]
+
+x-app-health: &app-health
+  interval: 10s
+  timeout: 5s
+  retries: 30
+  start_period: 60s
+
+services:
+  core:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/core.jar"]
+    env_file: [.generated/env/core.env]
+    environment:
+      # The first-run setup loads the demo rule chains from this directory. In a
+      # container the module layout is not available, so it must be passed
+      # explicitly, otherwise `loadDemoData` fails and only the sysadmin exists.
+      INSTALL_DATA_DIR: /app/data
+      # Repeated on purpose: this `environment` block replaces the one inherited
+      # from `*app-service`, which would otherwise drop the heap flag.
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75 -XX:InitialRAMPercentage=25"
+    mem_limit: 2048m
+    ports:
+      - "${CORE_HTTP_PORT:-28080}:${CORE_HTTP_PORT:-28080}"
+    healthcheck:
+      # Compose interpolates the port before the container sees the command, so
+      # the probe must not carry its own quoting around the number.
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/${CORE_HTTP_PORT:-28280}'"]
+      <<: *app-health
+
+  transport-http:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/transport-http.jar"]
+    env_file: [.generated/env/transport-http.env]
+    mem_limit: 640m
+    ports:
+      - "${TRANSPORT_HTTP_PORT:-28081}:${TRANSPORT_HTTP_PORT:-28081}"
+
+  transport-mqtt-1:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/transport-mqtt.jar"]
+    env_file: [.generated/env/transport-mqtt-1.env]
+    mem_limit: 640m
+    ports:
+      - "${TRANSPORT_MQTT1_HTTP_PORT:-28082}:${TRANSPORT_MQTT1_HTTP_PORT:-28082}"
+      - "${MQTT1_BIND_PORT:-21883}:${MQTT1_BIND_PORT:-21883}"
+
+  transport-mqtt-2:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/transport-mqtt.jar"]
+    env_file: [.generated/env/transport-mqtt-2.env]
+    mem_limit: 640m
+    ports:
+      - "${TRANSPORT_MQTT2_HTTP_PORT:-28087}:${TRANSPORT_MQTT2_HTTP_PORT:-28087}"
+      - "${MQTT2_BIND_PORT:-21884}:${MQTT2_BIND_PORT:-21884}"
+
+  transport-coap:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/transport-coap.jar"]
+    env_file: [.generated/env/transport-coap.env]
+    mem_limit: 640m
+    ports:
+      - "${TRANSPORT_COAP_HTTP_PORT:-28084}:${TRANSPORT_COAP_HTTP_PORT:-28084}"
+      - "5683:5683/udp"
+
+  transport-lwm2m:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/transport-lwm2m.jar"]
+    env_file: [.generated/env/transport-lwm2m.env]
+    mem_limit: 640m
+    ports:
+      - "${TRANSPORT_LWM2M_HTTP_PORT:-28085}:${TRANSPORT_LWM2M_HTTP_PORT:-28085}"
+      - "5685:5685/udp"
+      - "5686:5686/udp"
+
+  transport-snmp:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/transport-snmp.jar"]
+    env_file: [.generated/env/transport-snmp.env]
+    mem_limit: 640m
+    ports:
+      - "${TRANSPORT_SNMP_HTTP_PORT:-28086}:${TRANSPORT_SNMP_HTTP_PORT:-28086}"
+      - "1161:1161/udp"
+
+  edge:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/edge.jar"]
+    env_file: [.generated/env/edge.env]
+    mem_limit: 1280m
+    ports:
+      - "${EDGE_HTTP_PORT:-28090}:${EDGE_HTTP_PORT:-28090}"
+      - "${EDGE_MQTT_BIND_PORT:-21885}:${EDGE_MQTT_BIND_PORT:-21885}"
+
+  integration-executor:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/integration-executor.jar"]
+    env_file: [.generated/env/integration-executor.env]
+    mem_limit: 768m
+    ports:
+      - "${EXECUTOR_HTTP_PORT:-28091}:${EXECUTOR_HTTP_PORT:-28091}"
+
+  report:
+    <<: *app-service
+    command: ["java", "-jar", "/app/jars/report.jar"]
+    env_file: [.generated/env/report.env]
+    mem_limit: 768m
+    ports:
+      - "${REPORT_HTTP_PORT:-28092}:${REPORT_HTTP_PORT:-28092}"
+
+  webconsole:
+    image: ${WEBCONSOLE_IMAGE:-sconnect/webconsole:local}
+    restart: "no"
+    mem_limit: 192m
+    # 等 core 健康后再启动，避免首屏就拿到 502 而显示「无法获取初始化状态」。
+    depends_on:
+      core:
+        condition: service_healthy
+    environment:
+      CORE_HTTP_HOST: core
+      CORE_HTTP_PORT: "${CORE_HTTP_PORT:-28080}"
+    ports:
+      - "${WEBCONSOLE_PORT:-28000}:80"
+    networks: [app]
+
+  # API documentation, one entry per module group published by core. Kept in the
+  # application layer because every URL points at core.
+  swagger-ui:
+    image: swaggerapi/swagger-ui:v5.17.14
+    restart: "no"
+    mem_limit: 128m
+    environment:
+      URLS: >-
+        [
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/sconnect","name":"all modules"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/auth","name":"auth"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/device","name":"device"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/asset","name":"asset"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/entity","name":"entity"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/dashboard","name":"dashboard"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/rule-engine","name":"rule-engine"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/telemetry","name":"telemetry"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/edge","name":"edge"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/alarm","name":"alarm"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/tenant-user","name":"tenant-user"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/resources","name":"resources"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/integration","name":"integration"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/ai","name":"ai"},
+        {"url":"http://localhost:${CORE_HTTP_PORT:-28080}/v3/api-docs/admin","name":"admin"}
+        ]
+      URLS_PRIMARY_NAME: all modules
+      DEEP_LINKING: "true"
+      DOC_EXPANSION: "list"
+      PERSIST_AUTHORIZATION: "false"
+      TRY_IT_OUT_ENABLED: "true"
+    ports:
+      - "${SWAGGER_PORT:-28088}:8080"
+    networks: [app]
+
+networks:
+  # External: created and owned by infrastructure (script/deploy/infra.yml), so
+  # stopping the application never tears down the network the database sits on.
+  app:
+    name: ${INFRA_NETWORK:-sconnect_net}
+    external: true

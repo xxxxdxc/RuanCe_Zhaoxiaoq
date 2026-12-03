@@ -1,0 +1,11 @@
+# Names this product renamed, so the parity test compares like with like.
+#
+# A rename is a deliberate difference: the capability is there, under our name. Listing it
+# here keeps the test honest in both directions — the upstream name does not have to
+# exist, and the rename cannot silently turn into a removal later.
+#
+# Format: <upstream name> = <our name>
+#
+# The product rename of the resource/entity namespace. Appears in EntityType and in the
+# permission Resource enum.
+TB_RESOURCE = SC_RESOURCE

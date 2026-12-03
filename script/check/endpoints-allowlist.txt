@@ -1,0 +1,17 @@
+# Console calls that this core does not serve.
+#
+# Format: <VERB> <path> | <reason and next step>
+#
+# Every entry is a gap, not a permission: the console was written against the
+# upstream API surface, and the trimmed core does not expose these routes yet.
+# They are listed in doc/parity.md under "Entity assignment"; deleting a line
+# here means the route is either implemented or the caller is gone.
+#
+# The list is empty. Customer assignment covers devices, assets, entity views and
+# dashboards, including the public customer:
+#   POST   /api/customer/{customerId}/{entity}/{id}
+#   DELETE /api/customer/{customerId}/{entity}/{id}
+#   POST   /api/customer/public/{entity}/{id}
+#   DELETE /api/customer/public/{entity}/{id}
+# The legacy dashboard bulk routes (`/dashboard/{id}/customers[/add|/remove]`) do
+# not exist in the core; the console now fans out over the per-customer routes.

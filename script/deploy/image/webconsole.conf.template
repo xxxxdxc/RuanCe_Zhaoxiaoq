@@ -1,0 +1,53 @@
+# SConnect web console — nginx template.
+#
+# Rendered by the nginx image entrypoint (envsubst) at container start, so the
+# core address comes from the environment instead of being baked in.
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    client_max_body_size 20m;
+
+    # 用 Docker 内置 DNS 每次请求重新解析 core。若直接写 `proxy_pass http://core:…`，
+    # nginx 只在启动时解析一次；core 容器重建换了 IP 后，nginx 仍向旧地址转发，
+    # 所有 /api 请求变成 502，控制台就会显示「无法获取初始化状态」。
+    # 注意：127.0.0.11 是 Docker 的内嵌 DNS，换到非 Docker 环境需改成实际 DNS。
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $core_upstream ${CORE_HTTP_HOST}:${CORE_HTTP_PORT};
+
+    location = /healthz-web {
+        access_log off;
+        add_header Content-Type text/plain;
+        return 200 "ok\n";
+    }
+
+    # WebSocket endpoints (telemetry, notifications) must not be buffered.
+    location /api/ws {
+        proxy_pass http://$core_upstream;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_read_timeout 3600s;
+    }
+
+    location /api/ {
+        proxy_pass http://$core_upstream;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+    }
+
+    # Swagger UI and any other same-origin service mounted next to the console.
+    location /swagger/ {
+        proxy_pass http://$core_upstream;
+        proxy_set_header Host $host;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

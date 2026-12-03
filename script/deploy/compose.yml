@@ -1,0 +1,21 @@
+# SConnect — full local topology (infrastructure + application).
+#
+# This file is only an aggregator; the two layers live in
+#
+#   infra.yml   postgres, redis, zookeeper, cassandra, kafka x3, mailpit
+#               started by script/xinfra.sh
+#   app.yml     core, transports x6, edge, integration executor, report,
+#               web console, swagger
+#               started by script/xcontainers.sh
+#
+# Day-to-day work uses the two scripts, because they can start one layer at a
+# time and verify it before moving on. This aggregator stays because
+# `docker compose -f script/deploy/compose.yml up -d` is still the shortest way
+# to bring up everything at once.
+
+include:
+  - infra.yml
+  - app.yml
+
+name: ${COMPOSE_PROJECT_NAME:-sconnect}
+

@@ -1,0 +1,46 @@
+# SConnect — accounts and credentials (TEMPLATE).
+#
+# Copy this file and fill in the values:
+#
+#   cp script/xaccount.example script/xaccount
+#
+# `script/xaccount` is git-ignored on purpose and must never be committed: it is the
+# only place where passwords live. The deployment scripts read it first and fail
+# with a clear message when it is missing.
+#
+# Format: plain KEY=VALUE lines, read with `set -a; . script/xaccount; set +a`.
+
+# --- platform administrator --------------------------------------------------
+# Created by POST /api/noauth/setup/complete on the first start. Use the same
+# account name in both instances; they are separate databases.
+SC_ADMIN_EMAIL=
+SC_ADMIN_PASSWORD=
+
+# --- demo tenant -------------------------------------------------------------
+# Created by the demo loader (loadDemo=true) next to the administrator.
+SC_TENANT_ADMIN_EMAIL=tenant@sconnect.org
+SC_TENANT_ADMIN_PASSWORD=
+
+# Three demo customer users: <name>@sconnect.org, all with this password.
+SC_CUSTOMER_USER_PASSWORD=
+
+# --- infrastructure ----------------------------------------------------------
+# PostgreSQL (both instances use their own stack, so these are per-stack values)
+INFRA_PG_USER=postgres
+INFRA_PG_PASSWORD=
+INFRA_PG_DB=sconnect
+
+# Redis: leave empty when the server has no AUTH.
+INFRA_REDIS_PASSWORD=
+
+# Cassandra: leave both empty for the single-node stack, which has no auth.
+INFRA_CASSANDRA_USERNAME=
+INFRA_CASSANDRA_PASSWORD=
+
+# Kafka: leave both empty for the local KRaft stack (PLAINTEXT).
+INFRA_KAFKA_USERNAME=
+INFRA_KAFKA_PASSWORD=
+
+# Mailpit: the UI is open by default; fill these only if you enable its auth.
+INFRA_MAILPIT_WEB_USERNAME=
+INFRA_MAILPIT_WEB_PASSWORD=
