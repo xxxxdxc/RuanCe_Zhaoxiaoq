@@ -1,0 +1,179 @@
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+package com.sconnect.server.service.edge.rpc.processor.user;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
+import com.sconnect.common.util.JacksonUtil;
+import com.sconnect.server.common.data.StringUtils;
+import com.sconnect.server.common.data.User;
+import com.sconnect.server.common.data.edge.Edge;
+import com.sconnect.server.common.data.exception.SconnectException;
+import com.sconnect.server.common.data.id.CustomerId;
+import com.sconnect.server.common.data.id.EntityGroupId;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.id.UserId;
+import com.sconnect.server.common.data.msg.ScMsgType;
+import com.sconnect.server.common.data.security.UserCredentials;
+import com.sconnect.server.common.data.security.Authority;
+import com.sconnect.server.common.msg.ScMsgMetaData;
+import com.sconnect.server.dao.service.DataValidator;
+import com.sconnect.server.exception.DataValidationException;
+import com.sconnect.server.gen.edge.v1.UserCredentialsUpdateMsg;
+import com.sconnect.server.gen.edge.v1.UserUpdateMsg;
+import com.sconnect.server.service.edge.rpc.processor.BaseEdgeProcessor;
+import com.sconnect.server.service.security.permission.UserPermissionsService;
+
+import java.util.UUID;
+
+@Slf4j
+public abstract class BaseUserProcessor extends BaseEdgeProcessor {
+
+    @Autowired
+    private UserPermissionsService userPermissionsService;
+
+    @Autowired
+    private DataValidator<User> userValidator;
+
+    protected Pair<Boolean, Boolean> saveOrUpdateUser(TenantId tenantId, UserId userId, UserUpdateMsg userUpdateMsg) {
+        boolean isCreated = false;
+        boolean userEmailUpdated = false;
+
+        try {
+            User user = JacksonUtil.fromString(userUpdateMsg.getEntity(), User.class, true);
+            if (user == null) {
+                throw new IllegalArgumentException(String.format("[%s] Failed to parse User from UserUpdateMsg: %s", tenantId, userUpdateMsg));
+            }
+            if (user.getAuthority() != Authority.TENANT_ADMIN && user.getAuthority() != Authority.CUSTOMER_USER) {
+                throw new DataValidationException("User authority " + user.getAuthority() + " is not allowed!");
+            }
+            user.setTenantId(tenantId);
+
+            User userById = edgeCtx.getUserService().findUserById(tenantId, userId);
+            if (userById != null && !tenantId.equals(userById.getTenantId())) {
+                throw new DataValidationException("User " + userId + " belongs to a different tenant!");
+            }
+            if (userById == null) {
+                isCreated = true;
+                user.setId(null);
+            } else {
+                changeOwnerIfRequired(tenantId, user.getCustomerId(), userById.getId());
+                user.setId(userId);
+            }
+            if (isSaveRequired(userById, user)) {
+                userEmailUpdated = updateUserEmailIfDuplicateExists(tenantId, userId, user);
+                setCustomerId(tenantId, isCreated ? null : userById.getCustomerId(), user, userUpdateMsg);
+
+                userValidator.validate(user, User::getTenantId);
+
+                if (isCreated) {
+                    user.setId(userId);
+                }
+
+                User savedUser = edgeCtx.getUserService().saveUser(tenantId, user, false);
+                if (isCreated) {
+                    edgeCtx.getEntityGroupService().addEntityToEntityGroupAll(savedUser.getTenantId(), savedUser.getOwnerId(), savedUser.getId());
+                }
+                userPermissionsService.onUserUpdatedOrRemoved(savedUser);
+            }
+            safeAddToEntityGroup(tenantId, userUpdateMsg, userId);
+        } catch (Exception e) {
+            log.error("[{}] Failed to process user update msg [{}]", tenantId, userUpdateMsg, e);
+            throw new RuntimeException(e);
+        }
+
+        return Pair.of(isCreated, userEmailUpdated);
+    }
+
+    private void safeAddToEntityGroup(TenantId tenantId, UserUpdateMsg userUpdateMsg, UserId userId) {
+        if (userUpdateMsg.hasEntityGroupIdMSB() && userUpdateMsg.hasEntityGroupIdLSB()) {
+            UUID entityGroupUUID = safeGetUUID(userUpdateMsg.getEntityGroupIdMSB(),
+                    userUpdateMsg.getEntityGroupIdLSB());
+            safeAddEntityToGroup(tenantId, new EntityGroupId(entityGroupUUID), userId);
+        }
+    }
+
+    private boolean updateUserEmailIfDuplicateExists(TenantId tenantId, UserId userId, User user) {
+        String email = user.getEmail();
+        User userByEmail = edgeCtx.getUserService().findUserByTenantIdAndEmail(tenantId, email);
+
+        if (userByEmail != null && !userByEmail.getId().equals(user.getId())) {
+            String[] splitEmail = email.split("@");
+            String newEmail = splitEmail[0] + "_" + StringUtils.randomAlphanumeric(15) + "@" + splitEmail[1];
+            log.warn("[{}] User with email {} already exists. Renaming User email to {}", tenantId, user.getEmail(), newEmail);
+            user.setEmail(newEmail);
+            return true;
+        }
+        return false;
+    }
+
+    protected void deleteUserAndPushEntityDeletedEventToRuleEngine(TenantId tenantId, UserId userId) throws SconnectException {
+        deleteUserAndPushEntityDeletedEventToRuleEngine(tenantId, userId, null);
+    }
+
+    protected void deleteUserAndPushEntityDeletedEventToRuleEngine(TenantId tenantId, UserId userId, Edge edge) throws SconnectException {
+        User removedUser = deleteUser(tenantId, userId);
+        if (removedUser == null) {
+            return;
+        }
+        CustomerId userCustomerId = removedUser.getCustomerId();
+        String userAsString = JacksonUtil.toString(removedUser);
+        ScMsgMetaData msgMetaData = edge == null ? new ScMsgMetaData() : getEdgeActionScMsgMetaData(edge, userCustomerId);
+        addRemovedUserMetadata(msgMetaData, removedUser);
+        pushEntityEventToRuleEngine(tenantId, userId, userCustomerId, ScMsgType.ENTITY_DELETED, userAsString, msgMetaData);
+    }
+
+    private User deleteUser(TenantId tenantId, UserId userId) throws SconnectException {
+        User userById = edgeCtx.getUserService().findUserById(tenantId, userId);
+        if (userById == null || !tenantId.equals(userById.getTenantId())) {
+            log.trace("[{}] User with id {} does not exist", tenantId, userId);
+            return null;
+        }
+        edgeCtx.getUserService().deleteUser(tenantId, userById);
+        userPermissionsService.onUserUpdatedOrRemoved(userById);
+        return userById;
+    }
+
+    protected void updateUserCredentials(TenantId tenantId, UserCredentialsUpdateMsg updateMsg) {
+        UserCredentials userCredentials = JacksonUtil.fromString(updateMsg.getEntity(), UserCredentials.class, true);
+        if (userCredentials == null) {
+            throw new IllegalArgumentException(String.format("[%s] Failed to parse UserCredentials from updateMsg: %s", tenantId, updateMsg));
+        }
+        User user = edgeCtx.getUserService().findUserById(tenantId, userCredentials.getUserId());
+        if (user == null || !tenantId.equals(user.getTenantId())) {
+            log.warn("[{}] Can't find user by id [{}] skipping credentials update. UserCredentialsUpdateMsg [{}]",
+                    tenantId, userCredentials.getUserId(), updateMsg);
+            return;
+        }
+        log.debug("[{}] Updating user credentials for user [{}]. New credentials Id [{}], enabled [{}]",
+                tenantId, user.getName(), userCredentials.getId(), userCredentials.isEnabled());
+        try {
+            UserCredentials userCredentialsByUserId = edgeCtx.getUserService().findUserCredentialsByUserId(tenantId, user.getId());
+            if (userCredentialsByUserId != null && !userCredentialsByUserId.getId().equals(userCredentials.getId())) {
+                edgeCtx.getUserService().deleteUserCredentials(tenantId, userCredentialsByUserId);
+            }
+            edgeCtx.getUserService().saveUserCredentials(tenantId, userCredentials, false);
+        } catch (Exception e) {
+            log.error("[{}] Can't update user credentials for user [{}], userCredentialsUpdateMsg [{}]",
+                    tenantId, user.getName(), updateMsg, e);
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void addRemovedUserMetadata(ScMsgMetaData metaData, User removedUser) {
+        metaData.putValue("userId", removedUser.getId().toString());
+        metaData.putValue("userName", removedUser.getName());
+        metaData.putValue("userEmail", removedUser.getEmail());
+        if (removedUser.getFirstName() != null) {
+            metaData.putValue("userFirstName", removedUser.getFirstName());
+        }
+        if (removedUser.getLastName() != null) {
+            metaData.putValue("userLastName", removedUser.getLastName());
+        }
+    }
+
+    protected abstract void setCustomerId(TenantId tenantId, CustomerId customerId, User user, UserUpdateMsg userUpdateMsg);
+
+}
