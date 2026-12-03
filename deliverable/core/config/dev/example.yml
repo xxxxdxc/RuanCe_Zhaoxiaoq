@@ -1,0 +1,4 @@
+# Development configuration template.
+# Copy to a runtime configuration file and replace placeholders.
+server:
+  port: 8080

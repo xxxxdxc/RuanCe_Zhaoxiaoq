@@ -1,0 +1,12 @@
+# Development configuration template.
+gateway:
+  mqtt:
+    port: 1883
+  http:
+    port: 8081
+  coap:
+    port: 5683
+  lwm2m:
+    port: 5685
+  snmp:
+    port: 161

@@ -1,0 +1,59 @@
+<!--
+
+    SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+    SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+    SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.sconnect</groupId>
+        <version>4.4.1-SNAPSHOT</version>
+        <artifactId>sconnect</artifactId>
+    </parent>
+    <groupId>com.sconnect.connectivity</groupId>
+    <artifactId>connectivity</artifactId>
+    <packaging>pom</packaging>
+
+    <name>SConnect Connectivity</name>
+    <url>https://sconnect.io</url>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <main.dir>${basedir}/..</main.dir>
+    </properties>
+
+    <modules>
+        <module>netty-mqtt</module>
+        <module>transport</module>
+    </modules>
+
+    <build>
+        <plugins>
+            <!-- Same boot-jar contract as the core modules: `mvn package` also
+                 produces <finalName>-boot.jar, which is the only artifact a
+                 container or a bare `java -jar` can start. Without this the
+                 transports only produced a thin jar and could only run through
+                 `mvn spring-boot:run`. -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <skip>${pkg.skip.bootjar}</skip>
+                    <classifier>boot</classifier>
+                    <attach>false</attach>
+                    <excludeDevtools>true</excludeDevtools>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
