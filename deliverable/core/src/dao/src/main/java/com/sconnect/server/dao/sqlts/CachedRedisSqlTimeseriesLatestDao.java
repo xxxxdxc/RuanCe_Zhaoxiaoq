@@ -1,0 +1,187 @@
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+package com.sconnect.server.dao.sqlts;
+
+import com.google.common.util.concurrent.FutureCallback;
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import com.google.common.util.concurrent.MoreExecutors;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Primary;
+import org.springframework.stereotype.Component;
+import com.sconnect.server.cache.ScCacheValueWrapper;
+import com.sconnect.server.cache.VersionedScCache;
+import com.sconnect.server.common.data.id.DeviceProfileId;
+import com.sconnect.server.common.data.id.EntityId;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.kv.BasicTsKvEntry;
+import com.sconnect.server.common.data.kv.DeleteTsKvQuery;
+import com.sconnect.server.common.data.kv.TsKvEntry;
+import com.sconnect.server.common.data.kv.TsKvLatestRemovingResult;
+import com.sconnect.server.common.stats.DefaultCounter;
+import com.sconnect.server.common.stats.StatsFactory;
+import com.sconnect.server.dao.cache.CacheExecutorService;
+import com.sconnect.server.dao.sql.citus.CitusSettings;
+import com.sconnect.server.dao.timeseries.TimeseriesLatestDao;
+import com.sconnect.server.dao.timeseries.TsLatestCacheKey;
+import com.sconnect.server.dao.util.SqlTsLatestAnyDaoCachedRedis;
+
+import java.util.List;
+import java.util.Optional;
+
+@Slf4j
+@Component
+@SqlTsLatestAnyDaoCachedRedis
+@RequiredArgsConstructor
+@Primary
+public class CachedRedisSqlTimeseriesLatestDao extends BaseAbstractSqlTimeseriesDao implements TimeseriesLatestDao {
+    public static final String STATS_NAME = "ts_latest.cache";
+    final CacheExecutorService cacheExecutorService;
+    final SqlTimeseriesLatestDao sqlDao;
+    final StatsFactory statsFactory;
+    final VersionedScCache<TsLatestCacheKey, TsKvEntry> cache;
+    final CitusSettings citusSettings;
+    DefaultCounter hitCounter;
+    DefaultCounter missCounter;
+
+    @PostConstruct
+    public void init() {
+        log.info("Init Redis cache-aside SQL Timeseries Latest DAO");
+        this.hitCounter = statsFactory.createDefaultCounter(STATS_NAME, "result", "hit");
+        this.missCounter = statsFactory.createDefaultCounter(STATS_NAME, "result", "miss");
+    }
+
+    @Override
+    public ListenableFuture<Long> saveLatest(TenantId tenantId, EntityId entityId, TsKvEntry tsKvEntry) {
+        ListenableFuture<Long> future = sqlDao.saveLatest(tenantId, entityId, tsKvEntry);
+        future = Futures.transform(future, version -> {
+                    cache.put(new TsLatestCacheKey(entityId, tsKvEntry.getKey()), new BasicTsKvEntry(tsKvEntry.getTs(), ((BasicTsKvEntry) tsKvEntry).getKv(), version));
+                    return version;
+                },
+                cacheExecutorService);
+        if (log.isTraceEnabled()) {
+            Futures.addCallback(future, new FutureCallback<>() {
+                @Override
+                public void onSuccess(Long result) {
+                    log.trace("saveLatest onSuccess [{}][{}][{}]", entityId, tsKvEntry.getKey(), tsKvEntry);
+                }
+
+                @Override
+                public void onFailure(Throwable t) {
+                    log.info("saveLatest onFailure [{}][{}][{}]", entityId, tsKvEntry.getKey(), tsKvEntry, t);
+                }
+            }, MoreExecutors.directExecutor());
+        }
+        return future;
+    }
+
+    @Override
+    public ListenableFuture<TsKvLatestRemovingResult> removeLatest(TenantId tenantId, EntityId entityId, DeleteTsKvQuery query) {
+        ListenableFuture<TsKvLatestRemovingResult> future = sqlDao.removeLatest(tenantId, entityId, query);
+        future = Futures.transform(future, x -> {
+                    if (x.isRemoved()) {
+                        TsLatestCacheKey key = new TsLatestCacheKey(entityId, query.getKey());
+                        Long version = x.getVersion();
+                        TsKvEntry newTsKvEntry = x.getData();
+                        if (citusSettings.isEnabled()) {
+                            // Citus uses a per-row version: a rewritten latest is a fresh INSERT whose version resets
+                            // to 1, so a version-guarded put would be rejected by the cache that still holds the higher
+                            // version of the just-deleted row. Evict instead and let the next read repopulate from DB
+                            // (mirrors CachedAttributesService).
+                            // Even with shared Redis a race remains: a reader that fetched the row just before this
+                            // DELETE committed can run its read-through cache.put AFTER this evict, leaving the cache
+                            // serving the deleted value. Because versioned puts are strict-greater, a re-created row
+                            // (per-row version restarting at 1) cannot displace that stale entry until the cache TTL
+                            // expires. This is the documented "self-heals at cache TTL" acceptance for the
+                            // delete+re-create race.
+                            cache.evict(key);
+                        } else if (newTsKvEntry != null) {
+                            cache.put(key, new BasicTsKvEntry(newTsKvEntry.getTs(), ((BasicTsKvEntry) newTsKvEntry).getKv(), version));
+                        } else {
+                            cache.evict(key, version);
+                        }
+                    }
+                    return x;
+                },
+                cacheExecutorService);
+        if (log.isTraceEnabled()) {
+            Futures.addCallback(future, new FutureCallback<>() {
+                @Override
+                public void onSuccess(TsKvLatestRemovingResult result) {
+                    log.trace("removeLatest onSuccess [{}][{}][{}]", entityId, query.getKey(), query);
+                }
+
+                @Override
+                public void onFailure(Throwable t) {
+                    log.info("removeLatest onFailure [{}][{}][{}]", entityId, query.getKey(), query, t);
+                }
+            }, MoreExecutors.directExecutor());
+        }
+        return future;
+    }
+
+    @Override
+    public ListenableFuture<Optional<TsKvEntry>> findLatestOpt(TenantId tenantId, EntityId entityId, String key) {
+        log.trace("findLatestOpt");
+        return doFindLatest(tenantId, entityId, key);
+    }
+
+    @Override
+    public ListenableFuture<TsKvEntry> findLatest(TenantId tenantId, EntityId entityId, String key) {
+        return Futures.transform(doFindLatest(tenantId, entityId, key), x -> sqlDao.wrapNullTsKvEntry(key, x.orElse(null)), MoreExecutors.directExecutor());
+    }
+
+    public ListenableFuture<Optional<TsKvEntry>> doFindLatest(TenantId tenantId, EntityId entityId, String key) {
+        final TsLatestCacheKey cacheKey = new TsLatestCacheKey(entityId, key);
+        ListenableFuture<ScCacheValueWrapper<TsKvEntry>> cacheFuture = cacheExecutorService.submit(() -> cache.get(cacheKey));
+
+        return Futures.transformAsync(cacheFuture, (cacheValueWrap) -> {
+            if (cacheValueWrap != null) {
+                final TsKvEntry tsKvEntry = cacheValueWrap.get();
+                log.debug("findLatest cache hit [{}][{}][{}]", entityId, key, tsKvEntry);
+                return Futures.immediateFuture(Optional.ofNullable(tsKvEntry));
+            }
+            log.debug("findLatest cache miss [{}][{}]", entityId, key);
+            ListenableFuture<Optional<TsKvEntry>> daoFuture = sqlDao.findLatestOpt(tenantId, entityId, key);
+
+            return Futures.transform(daoFuture, daoValue -> {
+                cache.put(cacheKey, daoValue.orElse(null));
+                return daoValue;
+            }, MoreExecutors.directExecutor());
+        }, MoreExecutors.directExecutor());
+    }
+
+    @Override
+    public ListenableFuture<List<TsKvEntry>> findAllLatest(TenantId tenantId, EntityId entityId) {
+        return sqlDao.findAllLatest(tenantId, entityId);
+    }
+
+    @Override
+    public List<String> findAllKeysByDeviceProfileId(TenantId tenantId, DeviceProfileId deviceProfileId) {
+        return sqlDao.findAllKeysByDeviceProfileId(tenantId, deviceProfileId);
+    }
+
+    @Override
+    public List<String> findAllKeysByEntityIds(TenantId tenantId, List<EntityId> entityIds) {
+        return sqlDao.findAllKeysByEntityIds(tenantId, entityIds);
+    }
+
+    @Override
+    public ListenableFuture<List<String>> findAllKeysByEntityIdsAsync(TenantId tenantId, List<EntityId> entityIds) {
+        return sqlDao.findAllKeysByEntityIdsAsync(tenantId, entityIds);
+    }
+
+    @Override
+    public List<TsKvEntry> findLatestByEntityIds(TenantId tenantId, List<EntityId> entityIds) {
+        return sqlDao.findLatestByEntityIds(tenantId, entityIds);
+    }
+
+    @Override
+    public ListenableFuture<List<TsKvEntry>> findLatestByEntityIdsAsync(TenantId tenantId, List<EntityId> entityIds) {
+        return sqlDao.findLatestByEntityIdsAsync(tenantId, entityIds);
+    }
+
+}

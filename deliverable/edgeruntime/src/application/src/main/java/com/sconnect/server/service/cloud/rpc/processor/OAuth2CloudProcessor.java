@@ -1,0 +1,104 @@
+// SPDX-FileCopyrightText: Copyright The SConnect Authors
+// SPDX-License-Identifier: Apache-2.0
+package com.sconnect.server.service.cloud.rpc.processor;
+
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+import com.sconnect.common.util.JacksonUtil;
+import com.sconnect.server.common.data.domain.Domain;
+import com.sconnect.server.common.data.domain.DomainInfo;
+import com.sconnect.server.common.data.id.DomainId;
+import com.sconnect.server.common.data.id.IdBased;
+import com.sconnect.server.common.data.id.OAuth2ClientId;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.oauth2.OAuth2Client;
+import com.sconnect.server.gen.edge.v1.OAuth2ClientUpdateMsg;
+import com.sconnect.server.gen.edge.v1.OAuth2DomainUpdateMsg;
+import com.sconnect.server.queue.util.ScCoreComponent;
+import com.sconnect.server.service.edge.rpc.processor.BaseEdgeProcessor;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Slf4j
+@Component
+@ScCoreComponent
+public class OAuth2CloudProcessor extends BaseEdgeProcessor {
+
+    public ListenableFuture<Void> processOAuth2ClientMsgFromCloud(OAuth2ClientUpdateMsg oAuth2ClientUpdateMsg) {
+        try {
+            switch (oAuth2ClientUpdateMsg.getMsgType()) {
+                case ENTITY_CREATED_RPC_MESSAGE:
+                case ENTITY_UPDATED_RPC_MESSAGE:
+                    OAuth2Client oAuth2Client = JacksonUtil.fromString(oAuth2ClientUpdateMsg.getEntity(), OAuth2Client.class);
+                    if (oAuth2Client == null) {
+                        throw new RuntimeException("[{" + TenantId.SYS_TENANT_ID + "}] oAuth2ClientUpdateMsg {" + oAuth2ClientUpdateMsg + "} cannot be converted to OAuth2Client");
+                    }
+                    oAuth2Client.getMapperConfig().setActivateUser(false);
+                    oAuth2Client.getMapperConfig().setAllowUserCreation(false);
+                    edgeCtx.getOAuth2ClientService().saveOAuth2Client(oAuth2Client.getTenantId(), oAuth2Client);
+                    return Futures.immediateFuture(null);
+                case ENTITY_DELETED_RPC_MESSAGE:
+                    OAuth2ClientId oAuth2ClientId = new OAuth2ClientId(new UUID(oAuth2ClientUpdateMsg.getIdMSB(), oAuth2ClientUpdateMsg.getIdLSB()));
+                    OAuth2Client oAuth2ClientById = edgeCtx.getOAuth2ClientService().findOAuth2ClientById(TenantId.SYS_TENANT_ID, oAuth2ClientId);
+                    if (oAuth2ClientById != null) {
+                        edgeCtx.getOAuth2ClientService().deleteOAuth2ClientById(TenantId.SYS_TENANT_ID, oAuth2ClientId);
+                    }
+                    return Futures.immediateFuture(null);
+                case UNRECOGNIZED:
+                    return handleUnsupportedMsgType(oAuth2ClientUpdateMsg.getMsgType());
+            }
+        } catch (Exception e) {
+            String errMsg = String.format("Can't process oAuth2 client update msg %s", oAuth2ClientUpdateMsg);
+            log.error(errMsg, e);
+            return Futures.immediateFailedFuture(new RuntimeException(errMsg, e));
+        }
+        return Futures.immediateFuture(null);
+    }
+
+    public ListenableFuture<Void> processDomainMsgFromCloud(OAuth2DomainUpdateMsg oAuth2DomainUpdateMsg) {
+        try {
+            switch (oAuth2DomainUpdateMsg.getMsgType()) {
+                case ENTITY_CREATED_RPC_MESSAGE:
+                case ENTITY_UPDATED_RPC_MESSAGE: {
+                    Domain domain = JacksonUtil.fromString(oAuth2DomainUpdateMsg.getEntity(), Domain.class);
+                    if (domain == null) {
+                        throw new RuntimeException("[{" + TenantId.SYS_TENANT_ID + "}] oAuth2DomainUpdateMsg {" + oAuth2DomainUpdateMsg + "} cannot be converted to Domain");
+                    }
+                    DomainInfo domainInfo = JacksonUtil.fromString(oAuth2DomainUpdateMsg.getEntity(), DomainInfo.class);
+                    if (domainInfo == null) {
+                        throw new RuntimeException("[{" + TenantId.SYS_TENANT_ID + "}] oAuth2DomainUpdateMsg {" + oAuth2DomainUpdateMsg + "} cannot be converted to DomainInfo");
+                    }
+                    if (domain.isOauth2Enabled() && !domain.isPropagateToEdge()) {
+                        domain.setOauth2Enabled(false);
+                    }
+                    Domain savedDomain = edgeCtx.getDomainService().saveDomain(TenantId.SYS_TENANT_ID, domain);
+                    List<OAuth2ClientId> oAuth2Clients = domainInfo.getOauth2ClientInfos().stream().map(IdBased::getId).collect(Collectors.toList());
+                    if (!CollectionUtils.isEmpty(oAuth2Clients)) {
+                        edgeCtx.getDomainService().updateOauth2Clients(savedDomain.getTenantId(), savedDomain.getId(), oAuth2Clients);
+                    }
+                    return Futures.immediateFuture(null);
+                }
+                case ENTITY_DELETED_RPC_MESSAGE:
+                    DomainId domainId = new DomainId(new UUID(oAuth2DomainUpdateMsg.getIdMSB(), oAuth2DomainUpdateMsg.getIdLSB()));
+                    Domain domain = edgeCtx.getDomainService().findDomainById(TenantId.SYS_TENANT_ID, domainId);
+                    if (domain != null) {
+                        edgeCtx.getDomainService().deleteDomainById(TenantId.SYS_TENANT_ID, domainId);
+                    }
+                    return Futures.immediateFuture(null);
+                case UNRECOGNIZED:
+                    return handleUnsupportedMsgType(oAuth2DomainUpdateMsg.getMsgType());
+            }
+        } catch (Exception e) {
+            String errMsg = String.format("Can't process domain update msg %s", oAuth2DomainUpdateMsg);
+            log.error(errMsg, e);
+            return Futures.immediateFailedFuture(new RuntimeException(errMsg, e));
+        }
+        return Futures.immediateFuture(null);
+    }
+
+}

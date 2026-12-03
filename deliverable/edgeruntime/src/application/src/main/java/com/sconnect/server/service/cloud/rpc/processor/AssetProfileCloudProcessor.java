@@ -1,0 +1,184 @@
+// SPDX-FileCopyrightText: Copyright The SConnect Authors
+// SPDX-License-Identifier: Apache-2.0
+package com.sconnect.server.service.cloud.rpc.processor;
+
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.util.Pair;
+import org.springframework.stereotype.Component;
+import com.sconnect.common.util.JacksonUtil;
+import com.sconnect.server.common.data.DashboardInfo;
+import com.sconnect.server.common.data.EdgeUtils;
+import com.sconnect.server.common.data.StringUtils;
+import com.sconnect.server.common.data.asset.Asset;
+import com.sconnect.server.common.data.asset.AssetInfo;
+import com.sconnect.server.common.data.asset.AssetProfile;
+import com.sconnect.server.common.data.cloud.CloudEvent;
+import com.sconnect.server.common.data.cloud.CloudEventType;
+import com.sconnect.server.common.data.id.AssetProfileId;
+import com.sconnect.server.common.data.id.DashboardId;
+import com.sconnect.server.common.data.id.RuleChainId;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.msg.ScMsgType;
+import com.sconnect.server.common.data.page.PageDataIterable;
+import com.sconnect.server.common.data.rule.RuleChain;
+import com.sconnect.server.common.msg.ScMsgMetaData;
+import com.sconnect.server.dao.asset.BaseAssetService;
+import com.sconnect.server.gen.edge.v1.AssetProfileUpdateMsg;
+import com.sconnect.server.gen.edge.v1.UpdateMsgType;
+import com.sconnect.server.gen.edge.v1.UplinkMsg;
+import com.sconnect.server.queue.util.ScCoreComponent;
+import com.sconnect.server.service.edge.EdgeMsgConstructorUtils;
+import com.sconnect.server.service.edge.rpc.processor.asset.profile.BaseAssetProfileProcessor;
+
+import java.util.UUID;
+
+@Slf4j
+@Component
+@ScCoreComponent
+public class AssetProfileCloudProcessor extends BaseAssetProfileProcessor {
+
+    public ListenableFuture<Void> processAssetProfileMsgFromCloud(TenantId tenantId, AssetProfileUpdateMsg assetProfileUpdateMsg) {
+        AssetProfileId assetProfileId = new AssetProfileId(new UUID(assetProfileUpdateMsg.getIdMSB(), assetProfileUpdateMsg.getIdLSB()));
+        try {
+            cloudSynchronizationManager.getSync().set(true);
+
+            switch (assetProfileUpdateMsg.getMsgType()) {
+                case ENTITY_CREATED_RPC_MESSAGE:
+                case ENTITY_UPDATED_RPC_MESSAGE:
+                    assetCreationLock.lock();
+                    try {
+                        AssetProfile assetProfileMsg = JacksonUtil.fromString(assetProfileUpdateMsg.getEntity(), AssetProfile.class);
+                        if (assetProfileMsg == null) {
+                            throw new RuntimeException("[{" + tenantId + "}] assetProfileUpdateMsg {" + assetProfileUpdateMsg + "} cannot be converted to asset profile");
+                        }
+                        AssetProfile assetProfileByName = edgeCtx.getAssetProfileService().findAssetProfileByName(tenantId, assetProfileMsg.getName());
+                        boolean removePreviousProfile = false;
+                        if (assetProfileByName != null && !assetProfileByName.getId().equals(assetProfileId)) {
+                            renamePreviousAssetProfile(assetProfileByName);
+                            removePreviousProfile = true;
+                        }
+                        Pair<Boolean, Boolean> resultPair = super.saveOrUpdateAssetProfile(tenantId, assetProfileId, assetProfileUpdateMsg);
+                        boolean created = resultPair.getFirst();
+                        AssetProfile assetProfile = edgeCtx.getAssetProfileService().findAssetProfileById(tenantId, assetProfileId);
+                        if (!assetProfile.isDefault() && assetProfileMsg.isDefault()) {
+                            edgeCtx.getAssetProfileService().setDefaultAssetProfile(tenantId, assetProfileId);
+                        }
+                        if (removePreviousProfile) {
+                            updateAssets(tenantId, assetProfileId, assetProfileByName.getId());
+                            edgeCtx.getAssetProfileService().deleteAssetProfile(tenantId, assetProfileByName.getId());
+                        }
+                        if (created) {
+                            pushAssetProfileCreatedEventToRuleEngine(tenantId, assetProfileId);
+                            return requestForCalculatedFieldData(tenantId, assetProfileId);
+                        }
+                    } finally {
+                        assetCreationLock.unlock();
+                    }
+                    break;
+                case ENTITY_DELETED_RPC_MESSAGE:
+                    AssetProfile assetProfile = edgeCtx.getAssetProfileService().findAssetProfileById(tenantId, assetProfileId);
+                    if (assetProfile != null) {
+                        edgeCtx.getAssetProfileService().deleteAssetProfile(tenantId, assetProfileId);
+                        pushAssetProfileDeletedEventToRuleEngine(tenantId, assetProfile);
+                    }
+                    break;
+                case UNRECOGNIZED:
+                    return handleUnsupportedMsgType(assetProfileUpdateMsg.getMsgType());
+            }
+        } finally {
+            cloudSynchronizationManager.getSync().remove();
+        }
+        return Futures.immediateFuture(null);
+    }
+
+    private void pushAssetProfileCreatedEventToRuleEngine(TenantId tenantId, AssetProfileId assetProfileId) {
+        AssetProfile assetProfile = edgeCtx.getAssetProfileService().findAssetProfileById(tenantId, assetProfileId);
+        pushAssetProfileEventToRuleEngine(tenantId, assetProfile, ScMsgType.ENTITY_CREATED);
+    }
+
+    private void pushAssetProfileDeletedEventToRuleEngine(TenantId tenantId, AssetProfile assetProfile) {
+        pushAssetProfileEventToRuleEngine(tenantId, assetProfile, ScMsgType.ENTITY_DELETED);
+    }
+
+    private void pushAssetProfileEventToRuleEngine(TenantId tenantId, AssetProfile assetProfile, ScMsgType msgType) {
+        try {
+            String assetProfileAsString = JacksonUtil.toString(assetProfile);
+            pushEntityEventToRuleEngine(tenantId, assetProfile.getId(), null, msgType, assetProfileAsString, new ScMsgMetaData());
+        } catch (Exception e) {
+            log.warn("[{}][{}] Failed to push asset profile action to rule engine: {}", tenantId, assetProfile.getId(), msgType.name(), e);
+        }
+    }
+
+    private void renamePreviousAssetProfile(AssetProfile assetProfileByName) {
+        assetProfileByName.setName(assetProfileByName.getName() + StringUtils.randomAlphanumeric(15));
+        edgeCtx.getAssetProfileService().saveAssetProfile(assetProfileByName);
+    }
+
+    private void updateAssets(TenantId tenantId, AssetProfileId newAssetProfileId, AssetProfileId previousAssetProfileId) {
+        PageDataIterable<AssetInfo> assetInfosIterable = new PageDataIterable<>(
+                link -> edgeCtx.getAssetService().findAssetInfosByTenantIdAndAssetProfileId(tenantId, previousAssetProfileId, link), 1024);
+        assetInfosIterable.forEach(assetInfo -> {
+            assetInfo.setAssetProfileId(newAssetProfileId);
+            edgeCtx.getAssetService().saveAsset(new Asset(assetInfo));
+        });
+    }
+
+    @Override
+    public UplinkMsg convertCloudEventToUplink(CloudEvent cloudEvent) {
+        AssetProfileId assetProfileId = new AssetProfileId(cloudEvent.getEntityId());
+        switch (cloudEvent.getAction()) {
+            case ADDED, UPDATED -> {
+                AssetProfile assetProfile = edgeCtx.getAssetProfileService().findAssetProfileById(cloudEvent.getTenantId(), assetProfileId);
+                if (assetProfile != null && !BaseAssetService.SC_SERVICE_QUEUE.equals(assetProfile.getName())) {
+                    UpdateMsgType msgType = getUpdateMsgType(cloudEvent.getAction());
+                    AssetProfileUpdateMsg assetProfileUpdateMsg = EdgeMsgConstructorUtils.constructAssetProfileUpdatedMsg(msgType, assetProfile);
+                    return UplinkMsg.newBuilder()
+                            .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                            .addAssetProfileUpdateMsg(assetProfileUpdateMsg).build();
+                } else {
+                    log.info("Skipping event as asset profile was not found [{}]", cloudEvent);
+                }
+            }
+            case DELETED -> {
+                AssetProfileUpdateMsg assetProfileUpdateMsg = EdgeMsgConstructorUtils.constructAssetProfileDeleteMsg(assetProfileId);
+                return UplinkMsg.newBuilder()
+                        .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                        .addAssetProfileUpdateMsg(assetProfileUpdateMsg).build();
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected void setDefaultRuleChainId(TenantId tenantId, AssetProfile assetProfile, RuleChainId ruleChainId) {
+        RuleChainId defaultRuleChainId = assetProfile.getDefaultEdgeRuleChainId();
+        RuleChain ruleChain = null;
+        if (defaultRuleChainId != null) {
+            ruleChain = edgeCtx.getRuleChainService().findRuleChainById(tenantId, defaultRuleChainId);
+        }
+        assetProfile.setDefaultRuleChainId(ruleChain != null ? ruleChain.getId() : null);
+    }
+
+    @Override
+    protected void setDefaultEdgeRuleChainId(AssetProfile assetProfile, RuleChainId ruleChainId, AssetProfileUpdateMsg assetProfileUpdateMsg) {
+        assetProfile.setDefaultEdgeRuleChainId(null);
+    }
+
+    @Override
+    protected void setDefaultDashboardId(TenantId tenantId, DashboardId dashboardId, AssetProfile assetProfile, AssetProfileUpdateMsg assetProfileUpdateMsg) {
+        DashboardId defaultDashboardId = assetProfile.getDefaultDashboardId();
+        DashboardInfo dashboard = null;
+        if (defaultDashboardId != null) {
+            dashboard = edgeCtx.getDashboardService().findDashboardInfoById(tenantId, defaultDashboardId);
+        }
+        assetProfile.setDefaultDashboardId(dashboard != null ? dashboard.getId() : null);
+    }
+
+    @Override
+    public CloudEventType getCloudEventType() {
+        return CloudEventType.ASSET_PROFILE;
+    }
+
+}

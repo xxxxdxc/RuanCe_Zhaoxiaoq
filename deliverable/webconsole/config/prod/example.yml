@@ -1,0 +1,6 @@
+# Production configuration template.
+# Do not store secrets in this file.
+web:
+  port: 80
+api:
+  baseurl: http://coreservice:8080

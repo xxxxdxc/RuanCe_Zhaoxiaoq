@@ -1,0 +1,102 @@
+// SPDX-FileCopyrightText: Copyright The SConnect Authors
+// SPDX-License-Identifier: Apache-2.0
+package com.sconnect.server.service.edge.rpc.processor.device.profile;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
+import com.sconnect.common.util.JacksonUtil;
+import com.sconnect.server.common.data.DeviceProfile;
+import com.sconnect.server.common.data.OtaPackageInfo;
+import com.sconnect.server.common.data.StringUtils;
+import com.sconnect.server.common.data.id.DashboardId;
+import com.sconnect.server.common.data.id.DeviceProfileId;
+import com.sconnect.server.common.data.id.OtaPackageId;
+import com.sconnect.server.common.data.id.RuleChainId;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.ota.OtaPackageType;
+import com.sconnect.server.dao.service.DataValidator;
+import com.sconnect.server.gen.edge.v1.DeviceProfileUpdateMsg;
+import com.sconnect.server.service.edge.rpc.processor.BaseEdgeProcessor;
+
+@Slf4j
+public abstract class BaseDeviceProfileProcessor extends BaseEdgeProcessor {
+
+    @Autowired
+    private DataValidator<DeviceProfile> deviceProfileValidator;
+
+    protected Pair<Boolean, Boolean> saveOrUpdateDeviceProfile(TenantId tenantId, DeviceProfileId deviceProfileId, DeviceProfileUpdateMsg deviceProfileUpdateMsg) {
+        boolean created = false;
+        boolean deviceProfileNameUpdated = false;
+        deviceCreationLock.lock();
+        try {
+            DeviceProfile deviceProfile = JacksonUtil.fromString(deviceProfileUpdateMsg.getEntity(), DeviceProfile.class, true);
+            if (deviceProfile == null) {
+                throw new RuntimeException("[{" + tenantId + "}] deviceProfileUpdateMsg {" + deviceProfileUpdateMsg + "} cannot be converted to device profile");
+            }
+            DeviceProfile deviceProfileById = edgeCtx.getDeviceProfileService().findDeviceProfileById(tenantId, deviceProfileId);
+            if (deviceProfileById == null) {
+                created = true;
+                deviceProfile.setId(null);
+                deviceProfile.setDefault(false);
+            } else {
+                deviceProfile.setId(deviceProfileId);
+                deviceProfile.setDefault(deviceProfileById.isDefault());
+            }
+            String deviceProfileName = deviceProfile.getName();
+            DeviceProfile deviceProfileByName = edgeCtx.getDeviceProfileService().findDeviceProfileByName(tenantId, deviceProfileName);
+            if (deviceProfileByName != null && !deviceProfileByName.getId().equals(deviceProfileId)) {
+                deviceProfileName = deviceProfileName + "_" + StringUtils.randomAlphabetic(15);
+                log.warn("[{}] Device profile with name {} already exists. Renaming device profile name to {}",
+                        tenantId, deviceProfile.getName(), deviceProfileName);
+                deviceProfileNameUpdated = true;
+            }
+            deviceProfile.setName(deviceProfileName);
+
+            RuleChainId ruleChainId = deviceProfile.getDefaultRuleChainId();
+            setDefaultRuleChainId(tenantId, deviceProfile, created ? null : deviceProfileById.getDefaultRuleChainId());
+            setDefaultEdgeRuleChainId(deviceProfile, ruleChainId, deviceProfileUpdateMsg);
+            setDefaultDashboardId(tenantId, created ? null : deviceProfileById.getDefaultDashboardId(), deviceProfile, deviceProfileUpdateMsg);
+
+            // edge-only: fixed issue where assigned ota packages in device profile is not found in DB during reconnect
+            unassignOtaPackageIfNotExist(tenantId, deviceProfile, OtaPackageType.FIRMWARE);
+            unassignOtaPackageIfNotExist(tenantId, deviceProfile, OtaPackageType.SOFTWARE);
+            //
+
+            deviceProfileValidator.validate(deviceProfile, DeviceProfile::getTenantId);
+            if (created) {
+                deviceProfile.setId(deviceProfileId);
+            }
+            edgeCtx.getDeviceProfileService().saveDeviceProfile(deviceProfile, false, true);
+        } catch (Exception e) {
+            log.error("[{}] Failed to process device profile update msg [{}]", tenantId, deviceProfileUpdateMsg, e);
+            throw e;
+        } finally {
+            deviceCreationLock.unlock();
+        }
+        return Pair.of(created, deviceProfileNameUpdated);
+    }
+
+    private void unassignOtaPackageIfNotExist(TenantId tenantId, DeviceProfile deviceProfile, OtaPackageType otaPackageType) {
+        OtaPackageId otaPackageId = (OtaPackageType.FIRMWARE == otaPackageType) ? deviceProfile.getFirmwareId() : deviceProfile.getSoftwareId();
+
+        if (otaPackageId != null) {
+            OtaPackageInfo otaPackageInfo = edgeCtx.getOtaPackageService().findOtaPackageInfoById(tenantId, otaPackageId);
+            if (otaPackageInfo == null) {
+                if (OtaPackageType.FIRMWARE == otaPackageType) {
+                    deviceProfile.setFirmwareId(null);
+                } else {
+                    deviceProfile.setSoftwareId(null);
+                }
+                log.warn("OtaPackage with ID {} not found in DB, unassigned from device profile with id {}", otaPackageId, deviceProfile.getId());
+            }
+        }
+    }
+
+    protected abstract void setDefaultRuleChainId(TenantId tenantId, DeviceProfile deviceProfile, RuleChainId ruleChainId);
+
+    protected abstract void setDefaultEdgeRuleChainId(DeviceProfile deviceProfile, RuleChainId ruleChainId, DeviceProfileUpdateMsg deviceProfileUpdateMsg);
+
+    protected abstract void setDefaultDashboardId(TenantId tenantId, DashboardId dashboardId, DeviceProfile deviceProfile, DeviceProfileUpdateMsg deviceProfileUpdateMsg);
+
+}

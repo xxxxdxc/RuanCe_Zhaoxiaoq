@@ -1,0 +1,8 @@
+# Production configuration template.
+# Do not store secrets in this file.
+edge:
+  local:
+    port: 8081
+  cloud:
+    host: coreservice
+    port: 7070

@@ -1,0 +1,121 @@
+// SPDX-FileCopyrightText: Copyright The SConnect Authors
+// SPDX-FileCopyrightText: Modifications Copyright SConnect, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+package com.sconnect.server.service.edge.rpc.processor.customer;
+
+import com.google.common.util.concurrent.Futures;
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import com.sconnect.server.common.data.Customer;
+import com.sconnect.server.common.data.EdgeUtils;
+import com.sconnect.server.common.data.EntityType;
+import com.sconnect.server.common.data.edge.Edge;
+import com.sconnect.server.common.data.edge.EdgeEvent;
+import com.sconnect.server.common.data.edge.EdgeEventActionType;
+import com.sconnect.server.common.data.edge.EdgeEventType;
+import com.sconnect.server.common.data.id.CustomerId;
+import com.sconnect.server.common.data.id.EdgeId;
+import com.sconnect.server.common.data.id.EntityGroupId;
+import com.sconnect.server.common.data.id.EntityId;
+import com.sconnect.server.common.data.id.EntityIdFactory;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.page.PageDataIterable;
+import com.sconnect.server.gen.edge.v1.CustomerUpdateMsg;
+import com.sconnect.server.gen.edge.v1.DownlinkMsg;
+import com.sconnect.server.gen.edge.v1.EdgeVersion;
+import com.sconnect.server.gen.edge.v1.UpdateMsgType;
+import com.sconnect.server.gen.transport.TransportProtos;
+import com.sconnect.server.queue.util.ScCoreComponent;
+import com.sconnect.server.service.edge.EdgeMsgConstructorUtils;
+import com.sconnect.server.service.edge.rpc.processor.BaseEdgeProcessor;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Slf4j
+@Component
+@ScCoreComponent
+public class CustomerEdgeProcessor extends BaseEdgeProcessor {
+
+    @Override
+    public DownlinkMsg convertEdgeEventToDownlink(EdgeEvent edgeEvent, EdgeVersion edgeVersion) {
+        CustomerId customerId = new CustomerId(edgeEvent.getEntityId());
+        switch (edgeEvent.getAction()) {
+            case ADDED, UPDATED -> {
+                Customer customer = edgeCtx.getCustomerService().findCustomerById(edgeEvent.getTenantId(), customerId);
+                if (customer != null) {
+                    EntityGroupId entityGroupId = edgeEvent.getEntityGroupId() != null ? new EntityGroupId(edgeEvent.getEntityGroupId()) : null;
+                    UpdateMsgType msgType = getUpdateMsgType(edgeEvent.getAction());
+                    CustomerUpdateMsg customerUpdateMsg = EdgeMsgConstructorUtils.constructCustomerUpdatedMsg(msgType, customer, entityGroupId);
+                    return DownlinkMsg.newBuilder()
+                            .setDownlinkMsgId(EdgeUtils.nextPositiveInt())
+                            .addCustomerUpdateMsg(customerUpdateMsg)
+                            .build();
+                }
+            }
+            case DELETED -> {
+                // case CHANGE_OWNER: TODO: implement
+                CustomerUpdateMsg customerUpdateMsg = EdgeMsgConstructorUtils.constructCustomerDeleteMsg(customerId);
+                return DownlinkMsg.newBuilder()
+                        .setDownlinkMsgId(EdgeUtils.nextPositiveInt())
+                        .addCustomerUpdateMsg(customerUpdateMsg)
+                        .build();
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public ListenableFuture<Void> processEntityNotification(TenantId tenantId, TransportProtos.EdgeNotificationMsgProto edgeNotificationMsg) {
+        EdgeEventActionType actionType = EdgeEventActionType.valueOf(edgeNotificationMsg.getAction());
+        EdgeEventType type = EdgeEventType.valueOf(edgeNotificationMsg.getType());
+        UUID uuid = new UUID(edgeNotificationMsg.getEntityIdMSB(), edgeNotificationMsg.getEntityIdLSB());
+        CustomerId customerId = new CustomerId(EntityIdFactory.getByEdgeEventTypeAndUuid(type, uuid).getId());
+        switch (actionType) {
+            case ADDED:
+                Customer customerById = edgeCtx.getCustomerService().findCustomerById(tenantId, customerId);
+                if (customerById != null && customerById.isPublic()) {
+                    EntityId ownerId = customerById.getOwnerId();
+                    if (EntityType.TENANT.equals(ownerId.getEntityType())) {
+                        List<ListenableFuture<Void>> futures = new ArrayList<>();
+                        PageDataIterable<Edge> edges = new PageDataIterable<>(link -> edgeCtx.getEdgeService().findEdgesByTenantId(tenantId, link), 1024);
+                        for (Edge edge : edges) {
+                            futures.add(saveEdgeEvent(tenantId, edge.getId(), type, actionType, customerId, null));
+                        }
+                        return Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);
+                    } else {
+                        List<EdgeId> edgesByCustomerId = edgeCtx.getCustomersHierarchyEdgeService().findAllEdgesInHierarchyByCustomerId(tenantId, new CustomerId(ownerId.getId()));
+                        List<ListenableFuture<Void>> futures = new ArrayList<>();
+                        if (edgesByCustomerId != null) {
+                            for (EdgeId edgeId : edgesByCustomerId) {
+                                futures.add(saveEdgeEvent(tenantId, edgeId, type, actionType, customerId, null));
+                            }
+                        }
+                        return Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);
+                    }
+                }
+                return Futures.immediateFuture(null);
+            case UPDATED:
+                List<EdgeId> edgesByCustomerId = edgeCtx.getCustomersHierarchyEdgeService().findAllEdgesInHierarchyByCustomerId(tenantId, customerId);
+                List<ListenableFuture<Void>> futures = new ArrayList<>();
+                if (edgesByCustomerId != null) {
+                    for (EdgeId edgeId : edgesByCustomerId) {
+                        futures.add(saveEdgeEvent(tenantId, edgeId, type, actionType, customerId, null));
+                    }
+                }
+                return Futures.transform(Futures.allAsList(futures), voids -> null, dbCallbackExecutorService);
+            case DELETED:
+                return processActionForAllEdges(tenantId, type, actionType, customerId, null, null);
+            default:
+                return Futures.immediateFuture(null);
+        }
+    }
+
+    @Override
+    public EdgeEventType getEdgeEventType() {
+        return EdgeEventType.CUSTOMER;
+    }
+
+}

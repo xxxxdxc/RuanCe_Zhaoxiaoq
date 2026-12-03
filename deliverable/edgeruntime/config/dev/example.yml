@@ -1,0 +1,7 @@
+# Development configuration template.
+edge:
+  local:
+    port: 8081
+  cloud:
+    host: localhost
+    port: 7070

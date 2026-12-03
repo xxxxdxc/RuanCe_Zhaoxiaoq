@@ -1,0 +1,73 @@
+# Dependencies and package manager files (keep pnpm-lock.yaml tracked)
+node_modules
+.pnpm-store
+package-lock.json
+yarn.lock
+
+# Build output and deployment archives
+dist
+dist-ssr
+dev-dist
+.nitro
+.output
+dist.zip
+dist.tar
+dist.war
+*-dist.zip
+*-dist.tar
+*-dist.war
+
+# Caches, temporary files, and coverage
+.cache
+.temp
+.turbo
+.eslintcache
+.stylelintcache
+**/.vitepress/cache
+coverage
+vite.config.js.*
+vite.config.ts.*
+vite.config.mjs.*
+vite.config.mts.*
+
+# Local configuration and mock data (includes .env.*.local and .local/)
+*.local
+**/backend-mock/data
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Operating system and editor files
+.DS_Store
+.idea
+.history
+.VSCodeCounter
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# AI and local tool data
+.agent
+.agents
+.atomcode
+.claude/
+.codex/
+.cursor
+.omx
+.playwright-mcp
+CLAUDE.local.md
+datalog
+skills-lock.json
+
+# Repository-local changesets and documentation
+/.changeset/
+/.docs/
+/docs/

@@ -1,0 +1,70 @@
+// SPDX-FileCopyrightText: Copyright The SConnect Authors
+// SPDX-License-Identifier: Apache-2.0
+package com.sconnect.server.service.cloud.rpc.processor;
+
+import com.google.common.util.concurrent.ListenableFuture;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import com.sconnect.common.util.JacksonUtil;
+import com.sconnect.server.common.data.EdgeUtils;
+import com.sconnect.server.common.data.cloud.CloudEvent;
+import com.sconnect.server.common.data.cloud.CloudEventType;
+import com.sconnect.server.common.data.id.EntityId;
+import com.sconnect.server.common.data.id.EntityIdFactory;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.relation.EntityRelation;
+import com.sconnect.server.gen.edge.v1.RelationRequestMsg;
+import com.sconnect.server.gen.edge.v1.RelationUpdateMsg;
+import com.sconnect.server.gen.edge.v1.UpdateMsgType;
+import com.sconnect.server.gen.edge.v1.UplinkMsg;
+import com.sconnect.server.queue.util.ScCoreComponent;
+import com.sconnect.server.service.edge.EdgeMsgConstructorUtils;
+import com.sconnect.server.service.edge.rpc.processor.relation.BaseRelationProcessor;
+
+@Slf4j
+@Component
+@ScCoreComponent
+public class RelationCloudProcessor extends BaseRelationProcessor {
+
+    public ListenableFuture<Void> processRelationMsgFromCloud(TenantId tenantId, RelationUpdateMsg relationUpdateMsg) {
+        try {
+            cloudSynchronizationManager.getSync().set(true);
+
+            return processRelationMsg(tenantId, relationUpdateMsg);
+        } finally {
+            cloudSynchronizationManager.getSync().remove();
+        }
+    }
+
+    public UplinkMsg convertRelationRequestEventToUplink(CloudEvent cloudEvent) {
+        EntityId entityId = EntityIdFactory.getByCloudEventTypeAndUuid(cloudEvent.getType(), cloudEvent.getEntityId());
+        RelationRequestMsg relationRequestMsg = RelationRequestMsg.newBuilder()
+                .setEntityIdMSB(entityId.getId().getMostSignificantBits())
+                .setEntityIdLSB(entityId.getId().getLeastSignificantBits())
+                .setEntityType(entityId.getEntityType().name())
+                .build();
+        UplinkMsg.Builder builder = UplinkMsg.newBuilder()
+                .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                .addRelationRequestMsg(relationRequestMsg);
+        return builder.build();
+    }
+
+    @Override
+    public UplinkMsg convertCloudEventToUplink(CloudEvent cloudEvent) {
+        UpdateMsgType msgType = getUpdateMsgType(cloudEvent.getAction());
+        EntityRelation entityRelation = JacksonUtil.convertValue(cloudEvent.getEntityBody(), EntityRelation.class);
+        if (entityRelation != null) {
+            RelationUpdateMsg relationUpdateMsg = EdgeMsgConstructorUtils.constructRelationUpdatedMsg(msgType, entityRelation);
+            return UplinkMsg.newBuilder()
+                    .setUplinkMsgId(EdgeUtils.nextPositiveInt())
+                    .addRelationUpdateMsg(relationUpdateMsg).build();
+        }
+        return null;
+    }
+
+    @Override
+    public CloudEventType getCloudEventType() {
+        return CloudEventType.RELATION;
+    }
+
+}

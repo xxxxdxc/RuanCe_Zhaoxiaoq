@@ -1,0 +1,266 @@
+// SPDX-FileCopyrightText: Copyright The SConnect Authors
+// SPDX-FileCopyrightText: Modifications Copyright SConnect, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+package com.sconnect.server.service.cloud;
+
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
+import com.sconnect.common.util.JacksonUtil;
+import com.sconnect.server.common.data.EdgeUtils;
+import com.sconnect.server.common.data.EntityType;
+import com.sconnect.server.common.data.alarm.Alarm;
+import com.sconnect.server.common.data.alarm.AlarmComment;
+import com.sconnect.server.common.data.cloud.CloudEventType;
+import com.sconnect.server.common.data.edge.EdgeEventActionType;
+import com.sconnect.server.common.data.id.EntityGroupId;
+import com.sconnect.server.common.data.id.EntityId;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.relation.EntityRelation;
+import com.sconnect.server.common.data.relation.RelationTypeGroup;
+import com.sconnect.server.common.data.rpc.Rpc;
+import com.sconnect.server.common.data.rpc.RpcStatus;
+import com.sconnect.server.dao.cloud.CloudEventService;
+import com.sconnect.server.dao.cloud.CloudSynchronizationManager;
+import com.sconnect.server.dao.eventsourcing.ActionEntityEvent;
+import com.sconnect.server.dao.eventsourcing.DeleteEntityEvent;
+import com.sconnect.server.dao.eventsourcing.RelationActionEvent;
+import com.sconnect.server.dao.eventsourcing.SaveEntityEvent;
+import com.sconnect.server.dao.tenant.TenantService;
+
+import javax.annotation.PostConstruct;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * This event listener does not support async event processing because relay on ThreadLocal
+ * Another possible approach is to implement a special annotation and a bunch of classes similar to TransactionalApplicationListener
+ * This class is the simplest approach to maintain cloud synchronization within the single class.
+ * <p>
+ * For async event publishers, you have to decide whether publish event on creating async task in the same thread where dao method called
+ * @Autowired
+ * EdgeEventSynchronizationManager edgeSynchronizationManager
+ * ...
+ *   //some async write action make future
+ *   if (!edgeSynchronizationManager.isSync()) {
+ *     future.addCallback(eventPublisher.publishEvent(...))
+ *   }
+ * */
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class CloudEventSourcingListener {
+
+    private final CloudEventService cloudEventService;
+    private final TenantService tenantService;
+    private final CloudSynchronizationManager cloudSynchronizationManager;
+
+    private static final List<EntityType> COMMON_ENTITY_TYPES = Arrays.asList(
+            EntityType.DEVICE,
+            EntityType.DEVICE_PROFILE,
+            EntityType.ENTITY_VIEW,
+            EntityType.ASSET,
+            EntityType.ASSET_PROFILE,
+            EntityType.DASHBOARD,
+            EntityType.RULE_CHAIN,
+            EntityType.SC_RESOURCE,
+            EntityType.CALCULATED_FIELD,
+            EntityType.SCHEDULER_EVENT,
+            EntityType.REPORT_TEMPLATE,
+            EntityType.USER,
+            EntityType.AI_MODEL,
+            EntityType.API_KEY);
+
+    private final List<EntityType> supportableEntityTypes = new ArrayList<>(COMMON_ENTITY_TYPES) {{
+        add(EntityType.ALARM);
+    }};
+
+    private final List<EntityType> baseEventSupportableEntityTypes = new ArrayList<>(COMMON_ENTITY_TYPES);
+
+    @PostConstruct
+    public void init() {
+        log.info("CloudEventSourcingListener initiated");
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
+    public void handleEvent(SaveEntityEvent<?> event) {
+        if (cloudSynchronizationManager.isSync()) {
+            return;
+        }
+        try {
+            if (event.getEntityId() != null && !baseEventSupportableEntityTypes.contains(event.getEntityId().getEntityType())
+                    && !(event.getEntity() instanceof AlarmComment)
+                    && !(event.getEntity() instanceof Rpc)) {
+                return;
+            }
+            log.trace("SaveEntityEvent called: {}", event);
+            boolean isCreated = Boolean.TRUE.equals(event.getCreated());
+            String body = getBodyMsgForSaveEntityEvent(event.getEntity());
+            CloudEventType cloudEventType = getCloudEventTypeForEntityEvent(event.getEntity());
+            EdgeEventActionType action = getActionForEntityEvent(event.getEntity(), isCreated);
+            EntityId entityId = event.getEntity() instanceof Rpc rpc ? rpc.getDeviceId() : event.getEntityId();
+            saveCloudEvent(event.getTenantId(), entityId, body, cloudEventType, action, null);
+        } catch (Exception e) {
+            log.error("failed to process SaveEntityEvent: {}", event);
+        }
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
+    public void handleEvent(DeleteEntityEvent<?> event) {
+        if (cloudSynchronizationManager.isSync()) {
+            return;
+        }
+        TenantId tenantId = event.getTenantId();
+        if (!tenantId.isSysTenantId() && !tenantService.tenantExists(tenantId)) {
+            log.debug("[{}] Ignoring DeleteEntityEvent because tenant does not exist: {}", tenantId, event);
+            return;
+        }
+        try {
+            if (event.getEntityId() != null && !supportableEntityTypes.contains(event.getEntityId().getEntityType())
+                    && !(event.getEntity() instanceof AlarmComment)
+                    && !(event.getEntity() instanceof Rpc)) {
+                return;
+            }
+            log.trace("DeleteEntityEvent called: {}", event);
+            String body = getBodyMsgForDeleteEntityEvent(event.getEntity());
+            CloudEventType type = getCloudEventTypeForEntityEvent(event.getEntity());
+            EdgeEventActionType actionType = getEdgeEventActionTypeForEntityEvent(event.getEntity());
+            EntityId entityId = getNfTargetEntityId(event);
+            saveCloudEvent(event.getTenantId(), entityId, body, type, actionType, null);
+        } catch (Exception e) {
+            log.error("failed to process DeleteEntityEvent: {}", event, e);
+        }
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
+    public void handleEvent(ActionEntityEvent<?> event) {
+        if (cloudSynchronizationManager.isSync()) {
+            return;
+        }
+        try {
+            if (event.getEntityId() != null && !baseEventSupportableEntityTypes.contains(event.getEntityId().getEntityType())) {
+                return;
+            }
+            if (event.getEntityGroup() != null) {
+                if (event.getEntityGroup().isGroupAll()) {
+                    log.trace("skipping entity in case of 'All' group: {}", event);
+                    return;
+                }
+            }
+            log.trace("ActionEntityEvent called: {}", event);
+            EntityGroupId entityGroupId = event.getEntityGroup() != null ? event.getEntityGroup().getId() : null;
+            saveCloudEvent(event.getTenantId(), event.getEntityId(), event.getBody(), null,
+                    EdgeUtils.getEdgeEventActionTypeByActionType(event.getActionType()), entityGroupId);
+        } catch (Exception e) {
+            log.error("failed to process ActionEntityEvent: {}", event);
+        }
+    }
+
+    @TransactionalEventListener(fallbackExecution = true)
+    public void handleEvent(RelationActionEvent event) {
+        if (cloudSynchronizationManager.isSync()) {
+            return;
+        }
+        try {
+            EntityRelation relation = event.getRelation();
+            if (relation == null) {
+                log.trace("[{}] skipping RelationActionEvent event in case relation is null: {}", event.getTenantId(), event);
+                return;
+            }
+            if (!RelationTypeGroup.COMMON.equals(relation.getTypeGroup())) {
+                log.trace("[{}] skipping RelationActionEvent event in case NOT COMMON relation type group: {}", event.getTenantId(), event);
+                return;
+            }
+            log.trace("RelationActionEvent called: {}", event);
+            saveCloudEvent(event.getTenantId(), null,
+                    JacksonUtil.toString(event.getRelation()), CloudEventType.RELATION, EdgeUtils.getEdgeEventActionTypeByActionType(event.getActionType()), null);
+        } catch (Exception e) {
+            log.error("failed to process RelationActionEvent: {}", event);
+        }
+    }
+
+
+    private void saveCloudEvent(TenantId tenantId, EntityId entityId, String body,
+                                CloudEventType cloudEventType, EdgeEventActionType action,
+                                EntityGroupId entityGroupId) {
+        CloudEventType type = cloudEventType;
+        if (type == null && entityId != null) {
+            type = CloudEventType.valueOf(entityId.getEntityType().name());
+        }
+        if (type == null) {
+            throw new IllegalArgumentException("Unable to resolve cloud event type for entity " + entityId);
+        }
+        com.fasterxml.jackson.databind.JsonNode bodyNode = body == null ? null : JacksonUtil.toJsonNode(body);
+        cloudEventService.saveCloudEventAsync(tenantId, type, action, entityId, bodyNode, entityGroupId);
+    }
+
+    private EntityId getNfTargetEntityId(DeleteEntityEvent<?> event) {
+        if (event.getEntity() instanceof Rpc rpc) {
+            return rpc.getDeviceId();
+        }
+        return event.getEntityId();
+    }
+
+    private CloudEventType getCloudEventTypeForEntityEvent(Object entity) {
+        if (entity instanceof AlarmComment) {
+            return CloudEventType.ALARM_COMMENT;
+        } else if (entity instanceof Rpc) {
+            return CloudEventType.DEVICE;
+        }
+        return null;
+    }
+
+    private EdgeEventActionType getEdgeEventActionTypeForEntityEvent(Object entity) {
+        if (entity instanceof AlarmComment) {
+            return EdgeEventActionType.DELETED_COMMENT;
+        } else if (entity instanceof Alarm) {
+            return EdgeEventActionType.ALARM_DELETE;
+        } else if (entity instanceof Rpc) {
+            return EdgeEventActionType.RPC_CALL;
+        }
+        return EdgeEventActionType.DELETED;
+    }
+
+    private String getBodyMsgForSaveEntityEvent(Object entity) {
+        if (entity instanceof AlarmComment) {
+            return JacksonUtil.toString(entity);
+        }
+        if (entity instanceof Rpc rpc) {
+            // RPC v2 (persistent) status sync Edge -> Cloud. Reuses the DEVICE/RPC_CALL uplink channel;
+            // the cloud Rpc entity shares the same id (== request UUID), so it can be located and updated.
+            ObjectNode body = JacksonUtil.newObjectNode();
+            body.put("requestUUID", rpc.getId().getId().toString());
+            body.put("rpcStatus", rpc.getStatus().name());
+            if (rpc.getResponse() != null) {
+                // serialized as a JSON string: the uplink reads "response" via asText(), which is empty for object nodes
+                body.put("response", JacksonUtil.toString(rpc.getResponse()));
+            }
+            return JacksonUtil.toString(body);
+        }
+        return null;
+    }
+
+    private String getBodyMsgForDeleteEntityEvent(Object entity) {
+        if (entity instanceof Rpc rpc) {
+            // RPC v2 (persistent) delete propagation Edge -> Cloud over the DEVICE/RPC_CALL channel.
+            ObjectNode body = JacksonUtil.newObjectNode();
+            body.put("requestUUID", rpc.getId().getId().toString());
+            body.put("rpcStatus", RpcStatus.DELETED.name());
+            return JacksonUtil.toString(body);
+        }
+        return JacksonUtil.toString(entity);
+    }
+
+    private EdgeEventActionType getActionForEntityEvent(Object entity, boolean isCreated) {
+        if (entity instanceof AlarmComment) {
+            return isCreated ? EdgeEventActionType.ADDED_COMMENT : EdgeEventActionType.UPDATED_COMMENT;
+        } else if (entity instanceof Rpc) {
+            return EdgeEventActionType.RPC_CALL;
+        }
+        return isCreated ? EdgeEventActionType.ADDED : EdgeEventActionType.UPDATED;
+    }
+
+}

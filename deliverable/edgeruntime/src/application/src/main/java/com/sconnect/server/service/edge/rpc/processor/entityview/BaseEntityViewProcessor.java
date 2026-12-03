@@ -1,0 +1,92 @@
+// SPDX-FileCopyrightText: Copyright The SConnect Authors
+// SPDX-FileCopyrightText: Modifications Copyright SConnect, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+package com.sconnect.server.service.edge.rpc.processor.entityview;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
+import com.sconnect.common.util.JacksonUtil;
+import com.sconnect.server.common.data.EntityView;
+import com.sconnect.server.common.data.edge.Edge;
+import com.sconnect.server.common.data.exception.SconnectException;
+import com.sconnect.server.common.data.id.CustomerId;
+import com.sconnect.server.common.data.id.EntityGroupId;
+import com.sconnect.server.common.data.id.EntityViewId;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.msg.ScMsgType;
+import com.sconnect.server.dao.service.DataValidator;
+import com.sconnect.server.gen.edge.v1.EntityViewUpdateMsg;
+import com.sconnect.server.service.edge.rpc.processor.BaseEdgeProcessor;
+
+import java.util.UUID;
+
+@Slf4j
+public abstract class BaseEntityViewProcessor extends BaseEdgeProcessor {
+
+    @Autowired
+    private DataValidator<EntityView> entityViewValidator;
+
+    protected Pair<Boolean, Boolean> saveOrUpdateEntityView(TenantId tenantId, EntityViewId entityViewId, EntityViewUpdateMsg entityViewUpdateMsg) throws SconnectException {
+        boolean created = false;
+        boolean entityViewNameUpdated = false;
+        EntityView entityView = JacksonUtil.fromString(entityViewUpdateMsg.getEntity(), EntityView.class, true);
+        if (entityView == null) {
+            throw new RuntimeException("[{" + tenantId + "}] entityViewUpdateMsg {" + entityViewUpdateMsg + "} cannot be converted to entity view");
+        }
+        EntityView entityViewById = edgeCtx.getEntityViewService().findEntityViewById(tenantId, entityViewId);
+        if (entityViewById == null) {
+            created = true;
+            entityView.setId(null);
+        } else {
+            entityView.setId(entityViewId);
+            changeOwnerIfRequired(tenantId, entityViewById.getCustomerId(), entityViewId);
+        }
+        if (isSaveRequired(entityViewById, entityView)) {
+            entityViewNameUpdated = updateEntityViewNameIfDuplicateExists(tenantId, entityViewId, entityView);
+            setCustomerId(tenantId, created ? null : entityViewById.getCustomerId(), entityView, entityViewUpdateMsg);
+
+            entityViewValidator.validate(entityView, EntityView::getTenantId);
+            if (created) {
+                entityView.setId(entityViewId);
+            }
+            EntityView savedEntityView = edgeCtx.getEntityViewService().saveEntityView(entityView, false);
+            if (created) {
+                edgeCtx.getEntityGroupService().addEntityToEntityGroupAll(savedEntityView.getTenantId(), savedEntityView.getOwnerId(), savedEntityView.getId());
+            }
+        }
+        safeAddToEntityGroup(tenantId, entityViewUpdateMsg, entityViewId);
+        return Pair.of(created, entityViewNameUpdated);
+    }
+
+    private void safeAddToEntityGroup(TenantId tenantId, EntityViewUpdateMsg entityViewUpdateMsg, EntityViewId entityViewId) {
+        if (entityViewUpdateMsg.hasEntityGroupIdMSB() && entityViewUpdateMsg.hasEntityGroupIdLSB()) {
+            UUID entityGroupUUID = safeGetUUID(entityViewUpdateMsg.getEntityGroupIdMSB(),
+                    entityViewUpdateMsg.getEntityGroupIdLSB());
+            safeAddEntityToGroup(tenantId, new EntityGroupId(entityGroupUUID), entityViewId);
+        }
+    }
+
+    private boolean updateEntityViewNameIfDuplicateExists(TenantId tenantId, EntityViewId entityViewId, EntityView entityView) {
+        EntityView entityViewByName = edgeCtx.getEntityViewService().findEntityViewByTenantIdAndName(tenantId, entityView.getName());
+
+        return generateUniqueNameIfDuplicateExists(tenantId, entityViewId, entityView, entityViewByName).map(uniqueName -> {
+            entityView.setName(uniqueName);
+            return true;
+        }).orElse(false);
+    }
+
+    protected abstract void setCustomerId(TenantId tenantId, CustomerId customerId, EntityView entityView, EntityViewUpdateMsg entityViewUpdateMsg);
+
+    protected void deleteEntityView(TenantId tenantId, EntityViewId entityViewId) {
+        deleteEntityView(tenantId, null, entityViewId);
+    }
+
+    protected void deleteEntityView(TenantId tenantId, Edge edge, EntityViewId entityViewId) {
+        EntityView entityViewById = edgeCtx.getEntityViewService().findEntityViewById(tenantId, entityViewId);
+        if (entityViewById != null) {
+            edgeCtx.getEntityViewService().deleteEntityView(tenantId, entityViewId);
+            pushEntityEventToRuleEngine(tenantId, edge, entityViewById, ScMsgType.ENTITY_DELETED);
+        }
+    }
+}

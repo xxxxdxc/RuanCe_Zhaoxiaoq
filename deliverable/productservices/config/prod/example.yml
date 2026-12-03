@@ -1,0 +1,4 @@
+# Production configuration template.
+# Do not store secrets in this file.
+server:
+  port: 8082

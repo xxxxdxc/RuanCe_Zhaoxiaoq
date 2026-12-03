@@ -1,0 +1,190 @@
+// SPDX-FileCopyrightText: Copyright The ThingsBoard Authors
+// SPDX-FileCopyrightText: Modifications Copyright ThingsBoard, Inc.
+// SPDX-License-Identifier: Apache-2.0 AND BUSL-1.1
+package com.sconnect.server.dao.notification;
+
+import com.google.common.util.concurrent.FluentFuture;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import com.sconnect.server.common.data.EntityType;
+import com.sconnect.server.common.data.User;
+import com.sconnect.server.common.data.id.CustomerId;
+import com.sconnect.server.common.data.id.EntityId;
+import com.sconnect.server.common.data.id.HasId;
+import com.sconnect.server.common.data.id.NotificationTargetId;
+import com.sconnect.server.common.data.id.TenantId;
+import com.sconnect.server.common.data.id.UserId;
+import com.sconnect.server.common.data.notification.NotificationRequestStatus;
+import com.sconnect.server.common.data.notification.NotificationType;
+import com.sconnect.server.common.data.notification.info.RuleOriginatedNotificationInfo;
+import com.sconnect.server.common.data.notification.targets.NotificationTarget;
+import com.sconnect.server.common.data.notification.targets.NotificationTargetConfig;
+import com.sconnect.server.common.data.notification.targets.platform.PlatformUsersNotificationTargetConfig;
+import com.sconnect.server.common.data.notification.targets.platform.UsersFilter;
+import com.sconnect.server.common.data.notification.targets.platform.UsersFilterType;
+import com.sconnect.server.common.data.page.PageData;
+import com.sconnect.server.common.data.page.PageLink;
+import com.sconnect.server.dao.entity.AbstractEntityService;
+import com.sconnect.server.dao.entity.EntityDaoService;
+import com.sconnect.server.dao.eventsourcing.DeleteEntityEvent;
+import com.sconnect.server.dao.eventsourcing.SaveEntityEvent;
+import com.sconnect.server.dao.user.UserService;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import static com.google.common.util.concurrent.MoreExecutors.directExecutor;
+import static org.apache.commons.collections4.CollectionUtils.isNotEmpty;
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class DefaultNotificationTargetService extends AbstractEntityService implements NotificationTargetService, EntityDaoService {
+
+    private final NotificationTargetDao notificationTargetDao;
+    private final NotificationRequestDao notificationRequestDao;
+    private final NotificationRuleDao notificationRuleDao;
+    private final UserService userService;
+
+    @Override
+    public NotificationTarget saveNotificationTarget(TenantId tenantId, NotificationTarget notificationTarget) {
+        try {
+            NotificationTarget savedTarget = notificationTargetDao.saveAndFlush(tenantId, notificationTarget);
+            eventPublisher.publishEvent(SaveEntityEvent.builder().tenantId(tenantId).entityId(savedTarget.getId())
+                    .created(notificationTarget.getId() == null).build());
+            return savedTarget;
+        } catch (Exception e) {
+            checkConstraintViolation(e, "uq_notification_target_name", "Recipients group with such name already exists");
+            throw e;
+        }
+    }
+
+    @Override
+    public NotificationTarget findNotificationTargetById(TenantId tenantId, NotificationTargetId id) {
+        return notificationTargetDao.findById(tenantId, id.getId());
+    }
+
+    @Override
+    public PageData<NotificationTarget> findNotificationTargetsByTenantId(TenantId tenantId, PageLink pageLink) {
+        return notificationTargetDao.findByTenantIdAndPageLink(tenantId, pageLink);
+    }
+
+    @Override
+    public PageData<NotificationTarget> findNotificationTargetsByTenantIdAndSupportedNotificationType(TenantId tenantId, NotificationType notificationType, PageLink pageLink) {
+        return notificationTargetDao.findByTenantIdAndSupportedNotificationTypeAndPageLink(tenantId, notificationType, pageLink);
+    }
+
+    @Override
+    public List<NotificationTarget> findNotificationTargetsByTenantIdAndIds(TenantId tenantId, List<NotificationTargetId> ids) {
+        return notificationTargetDao.findByTenantIdAndIds(tenantId, ids);
+    }
+
+    @Override
+    public List<NotificationTarget> findNotificationTargetsByTenantIdAndUsersFilterType(TenantId tenantId, UsersFilterType filterType) {
+        return notificationTargetDao.findByTenantIdAndUsersFilterType(tenantId, filterType);
+    }
+
+    @Override
+    public PageData<User> findRecipientsForNotificationTarget(TenantId tenantId, CustomerId customerId, NotificationTargetId targetId, PageLink pageLink) {
+        NotificationTarget notificationTarget = findNotificationTargetById(tenantId, targetId);
+        Objects.requireNonNull(notificationTarget, "Notification target [" + targetId + "] not found");
+        NotificationTargetConfig configuration = notificationTarget.getConfiguration();
+        return findRecipientsForNotificationTargetConfig(notificationTarget.getTenantId(), (PlatformUsersNotificationTargetConfig) configuration, pageLink);
+    }
+
+    @Override
+    public PageData<User> findRecipientsForNotificationTargetConfig(TenantId tenantId, PlatformUsersNotificationTargetConfig targetConfig, PageLink pageLink) {
+        UsersFilter usersFilter = targetConfig.getUsersFilter();
+        return userService.findUsersByFilter(tenantId, usersFilter, pageLink);
+    }
+
+    @Override
+    public PageData<User> findRecipientsForRuleNotificationTargetConfig(TenantId tenantId, PlatformUsersNotificationTargetConfig targetConfig, RuleOriginatedNotificationInfo info, PageLink pageLink) {
+        switch (targetConfig.getUsersFilter().getType()) {
+            case ORIGINATOR_ENTITY_OWNER_USERS -> {
+                CustomerId customerId = info.getAffectedCustomerId();
+                if (customerId != null && !customerId.isNullUid()) {
+                    return userService.findCustomerUsers(tenantId, customerId, pageLink);
+                } else {
+                    return userService.findTenantAdmins(tenantId, pageLink);
+                }
+            }
+            case AFFECTED_USER -> {
+                UserId userId = info.getAffectedUserId();
+                if (userId != null) {
+                    return new PageData<>(List.of(userService.findUserById(tenantId, userId)), 1, 1, false);
+                }
+            }
+            case AFFECTED_TENANT_ADMINISTRATORS -> {
+                TenantId affectedTenantId = info.getAffectedTenantId();
+                if (affectedTenantId == null) {
+                    affectedTenantId = tenantId;
+                }
+                if (!affectedTenantId.isNullUid()) {
+                    return userService.findTenantAdmins(affectedTenantId, pageLink);
+                }
+            }
+            default -> throw new IllegalArgumentException("Recipient type not supported");
+        }
+        return new PageData<>();
+    }
+
+    @Override
+    public void deleteNotificationTargetById(TenantId tenantId, NotificationTargetId id) {
+        deleteEntity(tenantId, id, false);
+    }
+
+    @Override
+    public void deleteEntity(TenantId tenantId, EntityId id, boolean force) {
+        NotificationTargetId targetId = (NotificationTargetId) id;
+        if (!force && notificationRequestDao.existsByTenantIdAndStatusAndTargetId(tenantId, NotificationRequestStatus.SCHEDULED, targetId)) {
+            throw new IllegalArgumentException("Recipients group is referenced by scheduled notification request");
+        }
+        if (!force && notificationRuleDao.existsByTenantIdAndTargetId(tenantId, targetId)) {
+            throw new IllegalArgumentException("Recipients group is being used in notification rule");
+        }
+        notificationTargetDao.removeById(tenantId, id.getId());
+        eventPublisher.publishEvent(DeleteEntityEvent.builder().tenantId(tenantId).entityId(id).build());
+    }
+
+    @Override
+    public void deleteNotificationTargetsByTenantId(TenantId tenantId) {
+        notificationTargetDao.removeByTenantId(tenantId);
+    }
+
+    @Override
+    public void deleteByTenantId(TenantId tenantId) {
+        deleteNotificationTargetsByTenantId(tenantId);
+    }
+
+    @Override
+    public long countNotificationTargetsByTenantId(TenantId tenantId) {
+        return notificationTargetDao.countByTenantId(tenantId);
+    }
+
+    @Override
+    public Optional<HasId<?>> findEntity(TenantId tenantId, EntityId entityId) {
+        return Optional.ofNullable(findNotificationTargetById(tenantId, new NotificationTargetId(entityId.getId())));
+    }
+
+    @Override
+    public FluentFuture<Optional<HasId<?>>> findEntityAsync(TenantId tenantId, EntityId entityId) {
+        return FluentFuture.from(notificationTargetDao.findByIdAsync(tenantId, entityId.getId()))
+                .transform(Optional::ofNullable, directExecutor());
+    }
+
+    @Override
+    public EntityType getEntityType() {
+        return EntityType.NOTIFICATION_TARGET;
+    }
+
+
+    @Override
+    public NotificationTarget findNotificationTargetByTenantIdAndName(TenantId tenantId, String name) {
+        return notificationTargetDao.findByTenantIdAndName(tenantId.getId(), name);
+    }
+
+}
