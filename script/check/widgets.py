@@ -15,6 +15,8 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
+import json
 import re
 import sys
 from pathlib import Path
@@ -24,8 +26,42 @@ CONSOLE = ROOT / "deliverable/webconsole/src/apps/console/src"
 REGISTRY = CONSOLE / "views/console/dashboard/viewer/widget-support.ts"
 DOC = ROOT / "doc/widgets.md"
 PARITY = ROOT / "doc/parity.md"
+WIDGET_DATA = ROOT / "deliverable/core/src/application/src/main/data/json/system/widget_types"
 
 ENTRY_SPLIT = re.compile(r"\n  \{\n")
+
+
+def check_widget_previews() -> list[str]:
+    """Every system widget ships an inline base64 preview; a corrupt one aborts the installer.
+
+    The installer decodes these with `java.util.Base64.getDecoder()`, which rejects a
+    payload whose length is not a multiple of four. One truncated or rewritten preview
+    therefore fails `xinfra.sh seed` half way through the system data — which is how the
+    dashboards preview was silently broken by a string rename that replaced `XY` with a
+    longer word inside the base64 blob.
+    """
+    problems: list[str] = []
+    for path in sorted(WIDGET_DATA.glob("*.json")):
+        try:
+            widget_type = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            problems.append(f"{path.name}: not valid JSON ({error})")
+            continue
+        for index, resource in enumerate(widget_type.get("resources") or []):
+            payload = resource.get("data") or ""
+            if not payload:
+                continue
+            if len(payload) % 4:
+                problems.append(
+                    f"{path.name}: resources[{index}].data is {len(payload)} characters, "
+                    "which is not a multiple of 4"
+                )
+                continue
+            try:
+                base64.b64decode(payload, validate=True)
+            except ValueError as error:
+                problems.append(f"{path.name}: resources[{index}].data is not valid base64 ({error})")
+    return problems
 
 
 def _default_keys(chunk: str) -> str:
@@ -149,6 +185,13 @@ def main() -> int:
     parser.add_argument("--write", action="store_true", help="Rewrite doc/widgets.md")
     parser.add_argument("--check", action="store_true", help="Fail when doc/widgets.md is stale")
     args = parser.parse_args()
+
+    problems = check_widget_previews()
+    if problems:
+        print("widgets: system widget preview images are corrupt:")
+        for problem in problems:
+            print(f"  - {problem}")
+        return 1
 
     if not REGISTRY.exists():
         print(f"widgets: registry missing at {REGISTRY.relative_to(ROOT)}")
