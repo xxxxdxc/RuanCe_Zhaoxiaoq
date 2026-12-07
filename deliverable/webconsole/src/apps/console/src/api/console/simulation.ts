@@ -18,17 +18,6 @@ export interface SimulationFailure {
 
 export type SimulationResult = SimulationFailure | SimulationSuccess;
 
-// Temporary contract from feat/simulation-backend (0c90dd3). Remove this
-// augmentation when the live backend's OpenAPI client is regenerated.
-// Keep the generated paths.ts and schema.d.ts untouched.
-declare module '#/api/generated/paths' {
-  interface OpenApiPaths {
-    '/api/simulation/run': {
-      post: { body: { case_id: string }; response: unknown };
-    };
-  }
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
