@@ -46,3 +46,6 @@
 # instance is in development mode.
 /api/system/info
 /api/noauth/system/development
+
+# 第一阶段新增：仿真接口。OpenAPI 文档尚未同步，页面按前端对照表手写调用。
+/api/simulation/run
