@@ -48,6 +48,14 @@ function setupCommonGuard(router: Router) {
  */
 function setupAccessGuard(router: Router) {
   router.beforeEach(async (to, from) => {
+    // 独立开发预览不创建登录会话，也不请求后端初始化状态。
+    if (
+      import.meta.env.DEV &&
+      (to.name === 'SimulationPreview' || to.name === 'SimulationEntrancePreview')
+    ) {
+      return true;
+    }
+
     const accessStore = useAccessStore();
     const userStore = useUserStore();
     const authStore = useAuthStore();

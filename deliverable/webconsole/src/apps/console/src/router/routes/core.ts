@@ -22,6 +22,22 @@ const fallbackNotFoundRoute: RouteRecordRaw = {
 
 /** 基本路由，这些路由是必须存在的 */
 const coreRoutes: RouteRecordRaw[] = [
+  ...(import.meta.env.DEV
+    ? [
+        {
+          name: 'SimulationEntrancePreview',
+          path: '/dev/entrance',
+          component: () => import('#/views/preview/simulation.vue'),
+          meta: { title: '登录后入口 · 本地预览', hideInMenu: true },
+        },
+        {
+          name: 'SimulationPreview',
+          path: '/dev/simulation',
+          component: () => import('#/views/preview/simulation.vue'),
+          meta: { title: '仿真页面 · 本地预览', hideInMenu: true },
+        },
+      ]
+    : []),
   /**
    * 根路由
    * 使用基础布局，作为所有页面的父级容器，子级就不必配置BasicLayout。

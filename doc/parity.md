@@ -7,6 +7,10 @@ points at something that runs.
 
 ## How to read this file
 
+Course extension (2026-12-06): grid simulation is `part`. A development-only page at `/dev/simulation` provides a fixed case selector, preview run button, labeled sample voltage, and an error-message placeholder. The real role, menu integration, backend computation, and real error handling are not implemented or verified yet.
+
+The development entrance at `/dev/entrance` demonstrates the planned login-after view and navigation with an explicitly labeled preview identity; it does not authenticate users or verify authorization.
+
 | Column | Meaning |
 | --- | --- |
 | API | `yes` when a REST controller exists and is reachable in the running core |

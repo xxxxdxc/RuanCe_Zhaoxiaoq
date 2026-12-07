@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06
+
+- Added development-only entrance and simulation previews at `/dev/entrance` and `/dev/simulation`, with a labeled preview identity, sidebar navigation, a fixed IEEE 9-node case, sample Bus 5 voltage (336.54 kV), and an error-message placeholder. No authentication or computation is performed; real permissions and API integration remain pending.
+- Documented backend-free preview startup and the distinction between preview routes and the real platform initialization flow in the console README.
+
 ## 2026-11-26 (source release archive and clean-build entry point)
 
 - Added `script/release-package.sh` (and the PowerShell counterpart) with
