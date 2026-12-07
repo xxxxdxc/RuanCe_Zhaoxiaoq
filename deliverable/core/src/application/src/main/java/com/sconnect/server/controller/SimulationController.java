@@ -7,10 +7,13 @@ import com.sconnect.server.common.data.exception.SconnectErrorCode;
 import com.sconnect.server.common.data.exception.SconnectException;
 import com.sconnect.server.common.data.permission.Operation;
 import com.sconnect.server.common.data.permission.Resource;
+import com.sconnect.server.common.data.simulation.SimulationRunRequest;
 import com.sconnect.server.config.annotations.ApiOperation;
 import com.sconnect.server.queue.util.ScCoreComponent;
 import com.sconnect.server.service.security.model.SecurityUser;
 import com.sconnect.server.service.simulation.SimulationService;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,13 +45,18 @@ public class SimulationController extends BaseController {
     @ApiOperation(value = "Run a simulation case (runSimulation)",
             notes = "Executes the power flow for the given case and returns the agreed node voltage. " +
                     "Requires the simulation permission, granted to the simulation engineer role as SIMULATION:WRITE.")
+    @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "The case to run.",
+            content = @Content(schema = @Schema(implementation = SimulationRunRequest.class)))
     @PreAuthorize("hasAnyAuthority('TENANT_ADMIN', 'CUSTOMER_USER')")
     @PostMapping(value = "/simulation/run")
     public JsonNode runSimulation(@RequestBody(required = false) JsonNode body) throws SconnectException {
-        // Parsed by hand rather than bound to a DTO: an unexpected body (a number, an
-        // array, a non-object) then falls into this 400 instead of Jackson failing the
-        // bind and the platform turning it into a 500 - which testers read as "the
-        // simulation kernel is broken".
+        // Parsed by hand rather than bound to SimulationRunRequest: an unexpected body (a
+        // number, an array, a non-object) then falls into this 400 instead of Jackson
+        // failing the bind and the platform turning it into a 500 - which testers read as
+        // "the simulation kernel is broken". The record above exists only so the OpenAPI
+        // document, and therefore the generated console client, sees {case_id: string}
+        // rather than JsonNode.
         String caseId = extractCaseId(body);
         SecurityUser currentUser = getCurrentUser();
         checkSimulationAccess(currentUser);
