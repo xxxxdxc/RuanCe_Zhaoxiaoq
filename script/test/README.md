@@ -92,6 +92,16 @@ python3 script/test/test_parity.py --write-baseline   # needs .tmp/source/things
 
 ## Interface contracts (`ui`)
 
+The UI suite also runs `simulation-ui.test.mjs` with Node's test runner (frontend
+dependencies must be installed). It verifies the simulation API request, response
+validation, timeouts, error states, clearing stale results, duplicate clicks and
+cancelling requests on account changes or leaving the page. It uses an in-memory
+transport, requires no backend and does not prove real API integration:
+
+```bash
+node --experimental-vm-modules --test script/test/simulation-ui.test.mjs
+```
+
 `test_ui_contract.py` parses the components and the router, so it needs no browser and no
 dev server. It catches the mistakes that a TypeScript build does not: an event handler
 that was renamed, an import of an API function that no longer exists, a route that points

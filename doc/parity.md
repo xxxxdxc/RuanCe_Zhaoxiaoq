@@ -7,9 +7,18 @@ points at something that runs.
 
 ## How to read this file
 
-Course extension (2026-12-06): grid simulation is `part`. A development-only page at `/dev/simulation` provides a fixed case selector, preview run button, labeled sample voltage, and an error-message placeholder. The real role, menu integration, backend computation, and real error handling are not implemented or verified yet.
+Course extension (2026-12-07): grid simulation is `part`. The development page at
+`/dev/simulation` now calls the authenticated simulation API from the separate
+backend branch, validates results, and displays loading, success and error states.
+It no longer supplies sample voltages. Offline tests cover request/state handling;
+real backend calls and role/permission behaviour are not verified. The API is absent
+from this branch's core until backend integration; contract checks should report
+that gap. No exception is added to conceal it.
 
-The development entrance at `/dev/entrance` demonstrates the planned login-after view and navigation with an explicitly labeled preview identity; it does not authenticate users or verify authorization.
+The development entrance at `/dev/entrance` displays the current platform session
+and a login link. Formal role-aware menu integration is still pending. The manual
+OpenApiPaths augmentation in `api/console/simulation.ts` is temporary and must be
+removed when the backend OpenAPI declarations are regenerated.
 
 | Column | Meaning |
 | --- | --- |

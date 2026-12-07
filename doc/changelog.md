@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07
+
+- Replaced simulation preview values with authenticated `POST /api/simulation/run`
+  calls using the shared client. Added loading, HTTP/calculation error handling,
+  result validation, raw voltage precision and cancellation on session changes.
+- Added offline simulation UI tests. Real backend, permission and menu integration
+  remain pending; the development routes are still separate from the real menu.
+
 ## 2026-12-06
 
 - Added development-only entrance and simulation previews at `/dev/entrance` and `/dev/simulation`, with a labeled preview identity, sidebar navigation, a fixed IEEE 9-node case, sample Bus 5 voltage (336.54 kV), and an error-message placeholder. No authentication or computation is performed; real permissions and API integration remain pending.
