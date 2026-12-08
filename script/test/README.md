@@ -98,6 +98,10 @@ validation, timeouts, error states, clearing stale results, duplicate clicks and
 cancelling requests on account changes or leaving the page. It uses an in-memory
 transport, requires no backend and does not prove real API integration:
 
+It also covers granting SIMULATION:WRITE with existing backend APIs: current-tenant
+validation, minimal role permissions, dedicated group ownership, idempotent retries,
+and rejection of groups containing other accounts or unrelated permissions.
+
 ```bash
 node --experimental-vm-modules --test script/test/simulation-ui.test.mjs
 ```

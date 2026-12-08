@@ -195,3 +195,194 @@ test('leaving the page aborts a request and ignores its late result', async () =
   await pending;
   assert.equal(state.result.value, null);
 });
+
+function grantBackend(overrides = {}) {
+  const operator = { id: { id: 'admin' }, tenantId: { id: 'tenant' }, authority: 'TENANT_ADMIN' };
+  const target = { id: { id: 'user' }, tenantId: { id: 'tenant' }, customerId: { id: 'customer' }, authority: 'CUSTOMER_USER', email: 'selected@example.com' };
+  const state = { operator, target, roles: [], groups: [], members: [], bindings: [], calls: [], ...overrides };
+  state.apiCall = async (method, url, options = {}) => {
+    state.calls.push({ method, url, options });
+    if (url === '/api/auth/user') return state.operator;
+    if (url === '/api/user/{userId}') return state.target;
+    if (url === '/api/roles') return { data: state.roles, hasNext: false };
+    if (url === '/api/role') {
+      const role = { ...options.body, id: { id: 'role', entityType: 'ROLE' }, tenantId: { id: 'tenant' } };
+      state.roles.push(role); return role;
+    }
+    if (url === '/api/entityGroups/{ownerType}/{ownerId}/{groupType}') return { data: state.groups, hasNext: false };
+    if (url === '/api/entityGroup') {
+      const group = { ...options.body, id: { id: 'group', entityType: 'ENTITY_GROUP' } };
+      state.groups.push(group); return group;
+    }
+    if (url === '/api/entityGroup/{entityGroupId}/users') return { data: state.members, hasNext: false };
+    if (url === '/api/userGroup/{userGroupId}/groupPermissions') return [...state.bindings];
+    if (url === '/api/groupPermission') {
+      state.bindings.push(options.body); return options.body;
+    }
+    if (url === '/api/entityGroup/{entityGroupId}/addEntities') {
+      assert.equal(JSON.stringify(options.body), '["user"]');
+      state.members.push(state.target); return;
+    }
+    if (url === '/api/entityGroups/{entityType}/{entityId}') return state.members.length ? [{ id: 'group' }] : [];
+    throw new Error(`Unexpected endpoint ${method} ${url}`);
+  };
+  return state;
+}
+
+async function loadGrant(backend) {
+  return load('api/console/simulation-permission.ts', {
+    '#/api/generated/client': { apiCall: backend.apiCall },
+  });
+}
+
+test('grant creates only SIMULATION:WRITE and a target-owned, dedicated user group', async () => {
+  const backend = grantBackend();
+  const api = await loadGrant(backend);
+  const result = await api.grantSimulationPermission('user');
+  assert.equal(result.email, 'selected@example.com');
+  const writes = backend.calls.filter(call => call.method === 'post');
+  assert.deepEqual(writes.map(call => call.url), ['/api/role', '/api/entityGroup', '/api/groupPermission', '/api/entityGroup/{entityGroupId}/addEntities']);
+  assert.equal(JSON.stringify(writes[0].options.body.permissions), '{"SIMULATION":["WRITE"]}');
+  assert.equal(writes[1].options.body.ownerId.id, 'customer');
+  assert.equal(writes[1].options.body.ownerId.entityType, 'CUSTOMER');
+  assert.equal(writes[1].options.body.name, '仿真授权-user');
+  assert.equal(writes[2].options.body.entityGroupId, undefined);
+  assert.equal(writes[2].options.body.roleId.id, 'role');
+});
+
+test('retrying an already completed grant does not duplicate roles, groups or assignments', async () => {
+  const backend = grantBackend();
+  const api = await loadGrant(backend);
+  await api.grantSimulationPermission('user');
+  backend.calls.length = 0;
+  const result = await api.grantSimulationPermission('user');
+  assert.equal(result.alreadyGranted, true);
+  assert.equal(backend.calls.filter(call => call.method === 'post').length, 0);
+});
+
+test('grant rejects SYS_ADMIN, non-admin operators, other tenants and system-admin targets', async () => {
+  for (const overrides of [
+    { operator: { tenantId: { id: 'tenant' }, authority: 'SYS_ADMIN' } },
+    { operator: { tenantId: { id: 'tenant' }, authority: 'CUSTOMER_USER' } },
+    { target: { id: { id: 'user' }, tenantId: { id: 'another-tenant' }, authority: 'CUSTOMER_USER' } },
+    { target: { id: { id: 'user' }, tenantId: { id: 'tenant' }, authority: 'SYS_ADMIN' } },
+  ]) {
+    const backend = grantBackend(overrides);
+    const api = await loadGrant(backend);
+    await assert.rejects(api.grantSimulationPermission('user'), /租户管理员|当前租户/);
+    assert.equal(backend.calls.filter(call => call.method === 'post').length, 0);
+  }
+});
+
+test('a conflicting role is never overwritten to grant broader or different permissions', async () => {
+  const backend = grantBackend({ roles: [{ name: '仿真工程师', type: 'GENERIC', tenantId: { id: 'tenant' }, permissions: { ALL: ['ALL'] } }] });
+  const api = await loadGrant(backend);
+  await assert.rejects(api.grantSimulationPermission('user'), /同名角色/);
+  assert.equal(backend.calls.filter(call => call.method === 'post').length, 0);
+});
+
+test('a group containing another account is not granted simulation permissions', async () => {
+  const backend = grantBackend({
+    groups: [{ id: { id: 'group' }, name: '仿真授权-user', type: 'USER', ownerId: { id: 'customer', entityType: 'CUSTOMER' } }],
+    members: [{ id: { id: 'other-user' } }],
+  });
+  const api = await loadGrant(backend);
+  await assert.rejects(api.grantSimulationPermission('user'), /其他账号/);
+  assert.equal(backend.calls.filter(call => call.url === '/api/groupPermission' || call.url.endsWith('/addEntities')).length, 0);
+});
+
+test('a group with other role bindings never receives the selected user', async () => {
+  const backend = grantBackend({
+    groups: [{ id: { id: 'group' }, name: '仿真授权-user', type: 'USER', ownerId: { id: 'customer', entityType: 'CUSTOMER' } }],
+    bindings: [{ roleId: { id: 'broader-role' } }],
+  });
+  const api = await loadGrant(backend);
+  await assert.rejects(api.grantSimulationPermission('user'), /其他权限配置/);
+  assert.equal(backend.calls.filter(call => call.url.endsWith('/addEntities')).length, 0);
+});
+
+test('a tenant-owned target receives a tenant-owned group, never a null-customer group', async () => {
+  const backend = grantBackend();
+  backend.target.authority = 'TENANT_ADMIN';
+  backend.target.customerId.id = '00000000-0000-0000-0000-000000000000';
+  const api = await loadGrant(backend);
+  await api.grantSimulationPermission('user');
+  assert.equal(backend.groups[0].ownerId.entityType, 'TENANT');
+  assert.equal(backend.groups[0].ownerId.id, 'tenant');
+});
+
+
+test('simulation permission matches server generic permissions and excludes SYS_ADMIN', async () => {
+  const access = await load('utils/simulation-access.ts', {});
+  const info = (genericPermissions) => ({ userPermissions: { genericPermissions } });
+  for (const grants of [{ SIMULATION: ['WRITE'] }, { SIMULATION: ['ALL'] }, { ALL: ['WRITE'] }, { ALL: ['ALL'] }]) {
+    assert.equal(access.hasSimulationPermission('CUSTOMER_USER', info(grants)), true);
+    assert.equal(access.hasSimulationPermission('TENANT_ADMIN', info(grants)), true);
+    assert.equal(access.hasSimulationPermission('SYS_ADMIN', info(grants)), false);
+  }
+  for (const grants of [{}, { ALL: ['READ'] }, { SIMULATION: ['READ'] }]) {
+    assert.equal(access.hasSimulationPermission('CUSTOMER_USER', info(grants)), false);
+  }
+  assert.equal(access.hasSimulationPermission('CUSTOMER_USER', { userPermissions: { groupPermissions: { a: { operations: ['WRITE'] } } } }), false);
+});
+
+test('actual router guard protects formal and legacy paths and separates grant administration', async () => {
+  const helper = await load('utils/simulation-access.ts', {});
+  const access = { accessToken: 'token', isAccessChecked: true };
+  const user = { userInfo: { roles: [] } };
+  const callbacks = [];
+  const router = { beforeEach: (fn) => callbacks.push(fn), afterEach() {} };
+  const guard = await load('router/guard.ts', {
+    '@vben/constants': { LOGIN_PATH: '/auth/login' },
+    '@vben/preferences': { preferences: { transition: { progress: false }, app: { defaultHomePath: '/home' } } },
+    '@vben/stores': { resetAllStores() {}, useAccessStore: () => access, useUserStore: () => user },
+    '@vben/utils': { startProgress() {}, stopProgress() {} },
+    '#/router/routes': { accessRoutes: [], coreRouteNames: ['Login', 'SimulationForbidden'] },
+    '#/store': { useAuthStore: () => ({ sessionVersion: 0 }) },
+    '#/store/setup': { useSetupStore: () => ({ load: async () => 'READY' }) },
+    '#/utils/auth': { getLoginRedirect: (path) => path, takeLoginCallback: () => null },
+    '#/utils/simulation-access': { canAccessSimulationPath: helper.canAccessSimulationPath },
+    './access': { generateAccess() { throw new Error('unexpected generation'); } },
+  });
+  guard.createRouterGuard(router);
+  const navigate = (path) => callbacks[1]({ path, fullPath: path, query: {}, meta: {} }, { query: {} });
+  for (const path of ['/simulation/workspace', '/simulation/run', '/dev/entrance', '/dev/simulation']) {
+    access.accessToken = null;
+    assert.equal((await navigate(path)).path, '/auth/login');
+    access.accessToken = 'token';
+    user.userInfo.roles = ['CUSTOMER_USER'];
+    assert.equal((await navigate(path)).name, 'SimulationForbidden');
+    user.userInfo.roles = ['CUSTOMER_USER', 'SIMULATION_ENGINEER'];
+    assert.equal(await navigate(path), true);
+    user.userInfo.roles = ['SYS_ADMIN'];
+    assert.equal((await navigate(path)).name, 'SimulationForbidden');
+  }
+  user.userInfo.roles = ['CUSTOMER_USER', 'SIMULATION_ENGINEER'];
+  assert.equal((await navigate('/simulation/permissions')).name, 'SimulationForbidden');
+  user.userInfo.roles = ['TENANT_ADMIN'];
+  assert.equal(await navigate('/simulation/permissions'), true);
+});
+
+
+test('simulation menu has two permission-filtered pages and no workspace page', async () => {
+  const current = { userInfo: { roles: ['TENANT_ADMIN'] } };
+  const routes = await load('router/routes/modules/simulation.ts', {
+    '@vben/stores': { useUserStore: () => current },
+    '#/utils/simulation-access': { SIMULATION_ENGINEER: 'SIMULATION_ENGINEER' },
+  });
+  const parent = routes.default[0];
+  assert.equal(routes.default.length, 1);
+  assert.equal(parent.meta.title, '仿真工作台');
+  assert.equal(parent.component, undefined);
+  assert.equal(parent.children.length, 2);
+  const visible = (roles) => parent.children.filter((route) => route.meta.authority.some((role) => roles.includes(role)));
+  assert.deepEqual(Array.from(visible(['CUSTOMER_USER']), (route) => route.name), []);
+  assert.deepEqual(Array.from(visible(['CUSTOMER_USER', 'SIMULATION_ENGINEER']), (route) => route.name), ['SimulationRun']);
+  assert.deepEqual(Array.from(visible(['TENANT_ADMIN']), (route) => route.name), ['SimulationPermissions']);
+  assert.deepEqual(Array.from(visible(['TENANT_ADMIN', 'SIMULATION_ENGINEER']), (route) => route.name), ['SimulationRun', 'SimulationPermissions']);
+  assert.equal(parent.redirect(), '/simulation/permissions');
+  current.userInfo.roles = ['CUSTOMER_USER', 'SIMULATION_ENGINEER'];
+  assert.equal(parent.redirect(), '/simulation/run');
+  assert.ok(parent.children[0].alias.includes('/simulation/workspace'));
+  assert.ok(parent.children[0].alias.includes('/dev/entrance'));
+});

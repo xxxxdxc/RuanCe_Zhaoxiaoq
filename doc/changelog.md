@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08
+
+- Added a simulation workspace parent menu with grid simulation and tenant-admin-only permission management pages, using existing backend APIs.
+- Display the simulation engineer identity from effective generic permissions. Guard both formal and legacy dev URLs, and register routes in production builds.
+- Added scoped-grant, retry, role/menu and route-guard tests. Real-account browser integration remains to be verified.
+
 ## 2026-12-07
 
 - Replaced simulation preview values with authenticated `POST /api/simulation/run`

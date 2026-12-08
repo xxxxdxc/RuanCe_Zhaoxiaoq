@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { useRoute } from 'vue-router';
 
 import { useAccessStore, useUserStore } from '@vben/stores';
 
@@ -8,14 +8,29 @@ import { runSimulation } from '#/api/console/simulation';
 import { useAuthStore } from '#/store';
 
 import { useSimulation } from './use-simulation';
+import SimulationPermission from './simulation-permission.vue';
 
 const route = useRoute();
 const accessStore = useAccessStore();
 const userStore = useUserStore();
 const authStore = useAuthStore();
-const isEntrance = computed(() => route.name === 'SimulationEntrancePreview');
+const isEngineer = computed(() =>
+  Boolean(userStore.userInfo?.roles?.includes('SIMULATION_ENGINEER')),
+);
 const caseId = ref('ieee9_wscc');
 const loggedIn = computed(() => Boolean(accessStore.accessToken));
+const canGrant = computed(
+  () =>
+    loggedIn.value &&
+    Boolean(userStore.userInfo?.roles?.includes('TENANT_ADMIN')),
+);
+const isPermissionPanel = computed(
+  () => route.name === 'SimulationPermissions',
+);
+const permissionSessionKey = computed(
+  () =>
+    `${authStore.sessionVersion}:${userStore.userInfo?.userId ?? ''}:${loggedIn.value}`,
+);
 const accountName = computed(
   () => userStore.userInfo?.username || '已登录账号',
 );
@@ -26,7 +41,7 @@ const { error, reset, result, run, running } = useSimulation({
       : '',
   runCase: runSimulation,
 });
-// Entrance and simulation share this component; navigation may reuse the instance.
+// Simulation and permission pages share this component; reset on navigation.
 watch(() => route.name, reset, { flush: 'sync' });
 const statusLabel = computed(() =>
   running.value
@@ -45,77 +60,29 @@ async function handleRun() {
 
 <template>
   <div class="preview-shell">
-    <aside class="preview-sidebar">
-      <strong class="brand">SConnect</strong>
-      <p>第一阶段 · 仿真接口接入页</p>
-      <nav aria-label="预览导航">
-        <RouterLink
-          class="preview-link"
-          :class="{ selected: isEntrance }"
-          :aria-current="isEntrance ? 'page' : undefined"
-          to="/dev/entrance"
-        >
-          工作台
-        </RouterLink>
-        <RouterLink
-          class="preview-link"
-          :class="{ selected: !isEntrance }"
-          :aria-current="!isEntrance ? 'page' : undefined"
-          to="/dev/simulation"
-        >
-          电网仿真
-        </RouterLink>
-      </nav>
-      <div class="sidebar-note">入口路径<br />工作台 → 左侧菜单 → 电网仿真</div>
-    </aside>
     <main id="simulation-preview" class="preview-main">
       <header class="workspace-header">
         <div class="breadcrumb">
-          SConnect / {{ isEntrance ? '工作台' : '电网仿真' }}
+          SConnect /
+          {{ isPermissionPanel ? '仿真权限授权' : '电网仿真' }}
         </div>
         <div class="preview-identity" aria-label="当前登录状态">
           <span class="avatar" aria-hidden="true">用</span>
           <div>
             <strong>{{ loggedIn ? accountName : '未登录' }}</strong
-            ><span>仿真权限由后端校验 · 正式菜单待集成</span>
+            ><span>{{
+              isEngineer ? '仿真工程师 · 可运行仿真' : '租户管理员 · 权限管理'
+            }}</span>
           </div>
         </div>
       </header>
-      <div class="preview-notice" role="status">
-        开发入口已接入计算
-        API，结果仅来自后端响应；真实接口与权限尚待联调，当前入口不代表拥有仿真权限。
-        <template v-if="!loggedIn">
-          请先
-          <RouterLink
-            :to="{
-              path: '/auth/login',
-              query: { redirect: '/dev/simulation' },
-            }"
-            >登录平台</RouterLink
-          >。
-        </template>
-      </div>
-      <template v-if="isEntrance">
-        <h1>电网仿真工作台</h1>
-        <p class="subtitle">开发入口 · 计算接口待联调</p>
-        <section class="preview-card" aria-labelledby="entrance-heading">
-          <h2 id="entrance-heading">从这里进入电网仿真</h2>
-          <p>点击左侧菜单“电网仿真”，进入算例选择与节点电压展示页面。</p>
-          <p>本轮范围：一个固定算例、一个指定节点、一项电压结果。</p>
-          <RouterLink class="run-button entrance-button" to="/dev/simulation"
-            >进入电网仿真 →</RouterLink
-          >
-        </section>
-        <section class="error-placeholder" aria-labelledby="permission-heading">
-          <h2 id="permission-heading">权限交接约定（待联调验证）</h2>
-          <p>
-            目标行为：仿真工程师可见并可进入仿真入口；普通账号不显示入口，直接访问时应拒绝进入。此行为须与组员
-            3 确认，并由服务端校验计算接口权限。
-          </p>
-          <p>
-            当前显示平台登录状态；计算接口要求
-            SIMULATION:WRITE。开发入口仍可直接访问，正式菜单和页面权限尚未集成，不能作为权限通过的证据。
-          </p>
+      <template v-if="isPermissionPanel">
+        <SimulationPermission
+          v-if="canGrant"
+          :session-key="permissionSessionKey"
+        />
+        <section v-else class="preview-card" role="alert">
+          仅已登录的租户管理员可使用仿真权限授权。请先登录租户管理员账号。
         </section>
       </template>
       <template v-else>
@@ -124,7 +91,7 @@ async function handleRun() {
         <section class="preview-card" aria-labelledby="case-heading">
           <div class="section-heading">
             <h2 id="case-heading">仿真算例</h2>
-            <span class="example-badge">真实接口模式 · 待联调</span>
+            <span class="example-badge">真实计算</span>
           </div>
           <label class="field-label" for="simulation-case">示例电网</label>
           <select
@@ -222,7 +189,7 @@ async function handleRun() {
 
 <style scoped>
 .preview-shell {
-  min-height: 100vh;
+  min-height: 100%;
   display: flex;
   background: #f5f7fa;
   color: #1f2937;

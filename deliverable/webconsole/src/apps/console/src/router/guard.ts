@@ -10,6 +10,7 @@ import { useAuthStore } from '#/store';
 import { useSetupStore } from '#/store/setup';
 import { getLoginRedirect, takeLoginCallback } from '#/utils/auth';
 
+import { canAccessSimulationPath } from '#/utils/simulation-access';
 import { generateAccess } from './access';
 
 /**
@@ -48,14 +49,6 @@ function setupCommonGuard(router: Router) {
  */
 function setupAccessGuard(router: Router) {
   router.beforeEach(async (to, from) => {
-    // 独立开发预览不创建登录会话，也不请求后端初始化状态。
-    if (
-      import.meta.env.DEV &&
-      (to.name === 'SimulationPreview' || to.name === 'SimulationEntrancePreview')
-    ) {
-      return true;
-    }
-
     const accessStore = useAccessStore();
     const userStore = useUserStore();
     const authStore = useAuthStore();
@@ -145,6 +138,8 @@ function setupAccessGuard(router: Router) {
 
     // 是否已经生成过动态路由
     if (accessStore.isAccessChecked) {
+      if (!canAccessSimulationPath(to.path, userStore.userInfo?.roles ?? []))
+        return { name: 'SimulationForbidden', replace: true };
       return true;
     }
 
@@ -164,6 +159,8 @@ function setupAccessGuard(router: Router) {
         replace: true,
       };
     }
+    if (!canAccessSimulationPath(to.path, userInfo.roles ?? []))
+      return { name: 'SimulationForbidden', replace: true };
     // 生成菜单和路由
     const { accessibleMenus, accessibleRoutes } = await generateAccess({
       roles: userInfo.roles ?? [],
