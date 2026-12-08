@@ -7,6 +7,8 @@ points at something that runs.
 
 ## How to read this file
 
+2026-12-08 frontend update: simulation remains `part` pending real-account browser integration. The production-registered simulation workspace menu contains grid simulation and tenant-admin permission management pages. Effective generic SIMULATION:WRITE (including supported ALL wildcards) controls menu visibility, engineer identity and page guards. Legacy dev URLs use the same guards. Existing backend role/group APIs grant scoped permissions; offline tests cover grants, conflicts, menus and route access. No backend changes are included.
+
 Course extension (2026-12-07): grid simulation is `part`. The development page at
 `/dev/simulation` now calls the authenticated simulation API from the separate
 backend branch, validates results, and displays loading, success and error states.
