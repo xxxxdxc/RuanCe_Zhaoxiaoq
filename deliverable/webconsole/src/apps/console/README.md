@@ -1,104 +1,124 @@
-# SConnect web application
+# SConnect 前端启动与仿真联调说明
 
-This directory contains the Vben Admin v5 frontend for SConnect.
+本文说明当前前端的启动、正式菜单和访问权限。数据库、Java 后端及 Python 仿真内核需按后端交接文档单独启动；执行前端命令不会自动启动它们。
 
-- [English setup and deployment guide](../../README.md)
-- [中文安装与部署说明](../../README.zh-CN.md)
+- [前端工作区英文说明](../../README.md)
+- [前端工作区中文说明](../../README.zh-CN.md)
 
-Run the workspace commands from the repository root:
+## 1. 启动前准备
+
+- Node.js：`^22.18.0 || ^24.12.0`；pnpm：`11.16.0`（与工作区 packageManager 一致）。
+- 使用包含当前仿真前端的代码。完整前后端联调使用 `integration/simulation` 分支；`feat/simulation-ui` 是前端交付分支，运行时也需要连接提供相应接口的后端。
+- 后端与配套服务已运行。普通登录需要平台初始化、认证等接口；运行仿真还需要计算接口及 Python 内核可用。
+- 平台已完成初始化，并有可登录账号。首次运行若进入初始化页面，请按后端交接说明完成初始化或 seed。
+
+没有 pnpm 时，在已有 Node.js/npm 的终端执行：
 
 ```bash
-pnpm install
-pnpm dev
-pnpm check:sconnect
-pnpm build
+npm install -g pnpm@11.16.0
 ```
 
-Configure the development backend in `apps/console/.env.development.local` with `VITE_XY_TARGET=http://localhost:8080`. The development server uses port `3001`; the production output is `apps/console/dist`.
+## 2. 安装依赖并配置后端
 
-当前目录为 SConnect 主应用。完整功能范围、版本说明、默认账号、环境配置和部署示例请以根目录中英文 README 为准。
-
-## 第一阶段：仿真接口接入页
-
-页面仍可在无后端时打开，但运行仿真需要真实登录和提供仿真接口的后端。环境要求：Node.js `^22.18.0 || ^24.12.0`，pnpm `11.16.0`（与工作区 `packageManager` 一致）。
-
-在克隆仓库后进入前端工作区；以下路径相对于 Git 仓库根目录：
+从 Git 仓库根目录进入前端工作区：
 
 ```bash
 cd deliverable/webconsole/src
 pnpm install
-pnpm dev
 ```
 
-保持终端运行，然后在浏览器打开：
-
-- 入口预览：[http://localhost:3001/dev/entrance](http://localhost:3001/dev/entrance)
-- 仿真页面：[http://localhost:3001/dev/simulation](http://localhost:3001/dev/simulation)
-
-停止服务按 `Ctrl+C`。首次启动需要处理依赖，后续开发保持服务运行即可。
-
-### 联调前配置
-
-在 `apps/console/.env.development.local` 中填写后端地址（文件不提交）：
+在该工作区的 `apps/console/.env.development.local` 中配置后端地址：
 
 ```dotenv
 VITE_XY_TARGET=http://localhost:28180
 ```
 
-修改后重启 `pnpm dev`。Windows PowerShell 也可临时设置：
+`28180` 是本项目联调示例端口，请以实际后端监听地址为准。这个本地配置文件不提交到仓库。未配置时 Vite 默认代理到 `http://localhost:8080`，若实际后端使用 28180，就会连接失败。
 
-```powershell
-$env:VITE_XY_TARGET='http://localhost:28180'
-pnpm dev
+## 3. 启动前端并登录
+
+在 `deliverable/webconsole/src` 中执行：
+
+```bash
+pnpm dev:sconnect
 ```
 
-1. 后端需包含 `feat/simulation-backend` 的接口及Python内核，主分支当前没有仿真接口。后端启动步骤以组员3确认的可用版本为准。
-2. 先通过 `/auth/login` 登录已有账号，再打开 `/dev/simulation`；未登录时可点击页面的“登录平台”链接，登录后应返回仿真页。账号必须具备 `SIMULATION:WRITE`，不假定某个默认账号已有权限。
-3. 选择算例并点击运行。页面提交 `{ "case_id": "ieee9_wscc" }` 到 `POST /api/simulation/run`，复用现有登录态和 `X-Authorization`，没有自行读取或保存令牌。
-4. 成功后展示后端返回的节点、电压与单位，显示电压保留两位小数，另保留原始返回精度供测试核对。页面没有固定电压兜底。
-5. 403显示权限不足；不收敛显示后端原因；网络、HTTP错误或结果格式异常均不保留旧结果。运行中禁止重复提交；账号改变或离开页面时取消前端等待（不保证后端计算停止）。
+`pnpm dev` 与 `pnpm dev:sconnect` 当前执行相同的主应用启动命令，任选一个即可。修改后端代理配置后需重启前端。保持终端运行，停止服务按 `Ctrl+C`。
 
-浏览器Network通常仍显示 `localhost:3001/api/simulation/run`，由Vite代理转发到28180；不能据浏览器URL端口判断代理是否生效。仿真请求单独使用250秒超时，覆盖内核预热和计算等待，其他接口保持原设置。
+默认访问地址：
 
-上述地址现为正式路由的兼容别名，需要后端启动、平台完成初始化并登录具备仿真权限的账号。开发与生产构建均注册，且均受守卫控制。
+- 平台首页：<http://localhost:3001/>
+- 登录页面：<http://localhost:3001/auth/login>
 
-### 从工作台授予仿真权限
+若 3001 端口被占用，请使用终端实际输出的地址。
 
-先登录租户管理员账号，点击平台左侧“仿真权限授权”，或访问 `/simulation/permissions`。未登录跳转登录页，非租户管理员访问被拒绝。
+当前所有仿真页面均受平台初始化、登录和权限守卫管理。前端进程启动成功不代表后端已连接；无法获取初始化状态时，应先检查后端及代理地址。
 
-查询并选择本租户账号，点击“授予仿真权限”，核对邮箱后点击“确认授权”。
-前端通过已有后端接口创建或复用租户级 GENERIC 角色“仿真工程师”，权限仅为
-`{"SIMULATION":["WRITE"]}`；每个账号使用独立的“仿真授权-用户ID”用户组，
-归属与目标账号相同，再通过 groupPermission 关联角色并将账号加入该组。
-不修改目标账号原有角色，不授予 ALL 等额外权限，不修改数据库或后端实现。
+## 4. 使用正式仿真菜单
 
-如已有同名角色权限不同、专用组归属不符、有其他成员或其他授权，操作停止，
-不会覆盖已有配置。部分请求成功后发生网络错误时可能留下角色或分组，
-重新操作会复用合适的配置；不会自动删除资源。成功提示表示已读回并确认
-成员关系和角色绑定，不表示已代替目标账号运行仿真；目标账号重新登录后
-仍需实测 200/403。应保留未授权的对照账号，不要把所有客户账号都授权。
+登录后展开平台左侧的“仿真工作台”，进入对应子页面。“仿真工作台”只作为父菜单，没有单独的工作台页面。
 
-调用的接口：`GET /api/auth/user`、`GET /api/userInfos/all`、`GET /api/user/{userId}`、
-`GET /api/roles`、`POST /api/role`、用户组查询/创建/成员查询接口、
-`GET /api/userGroup/{userGroupId}/groupPermissions`、`POST /api/groupPermission`、
-`POST /api/entityGroup/{entityGroupId}/addEntities` 和按用户查询所属组接口。
-后端继续检查管理员实际的角色/用户组管理权限，前端可见性不能替代鉴权。
+| 子菜单 | 页面地址 | 可访问账号 |
+| --- | --- | --- |
+| 电网仿真 | `/simulation/run` | 具有有效 GENERIC `SIMULATION:WRITE` 的租户或客户账号，包括后端支持的 ALL 通配权限 |
+| 仿真权限授权 | `/simulation/permissions` | 租户管理员；实际操作仍需后端角色和用户组管理权限 |
 
-### 联调成功证据
+默认本地地址：
 
-页面显示结果、Network返回200及原始计算响应，并在后端日志找到对应用户、算例、节点和电压的本次计算记录后，才记录为真实联调通过。目前仅完成前端实现与离线检查，尚未连接真实接口。
+- 电网仿真：<http://localhost:3001/simulation/run>
+- 仿真权限授权：<http://localhost:3001/simulation/permissions>
 
-当前API类型是交接契约的临时扩展，未手改生成的 `paths.ts` 或 `schema.d.ts`。后端可运行后应重新生成OpenAPI客户端并移除临时扩展。本分支尚无后端控制器，离线接口契约检查会报告 `/api/simulation/run` 未提供，待后端分支集成后核对，不能通过放宽检查掩盖。
+拥有有效仿真权限时，角色区域显示“仿真工程师”；这是当前登录账号的能力标识，不是固定演示账号。系统管理员 SYS_ADMIN 不自动获得仿真权限。租户管理员的基础身份本身也不替代仿真权限检查。
 
-若未安装 pnpm，可在已有 Node.js/npm 的终端执行 `npm install -g pnpm@11.16.0` 后重新打开终端。安装依赖时不要提交本地安装产物或无关锁文件变化。
+未登录访问页面会跳转登录；无权限时菜单隐藏，直接访问受限页面进入 403。授权或撤销后请重新登录，刷新菜单与角色展示；计算接口仍由服务端逐次检查权限。
 
+旧地址 `/dev/simulation`、`/dev/entrance` 和 `/simulation/workspace` 仅兼容打开电网仿真页面，同样受守卫管理，不作为当前启动入口，也不能跳过登录。
 
-### 正式仿真菜单与访问权限
+### 授予仿真权限
 
-登录后，具有有效 GENERIC `SIMULATION:WRITE`（包括服务端支持的 ALL 通配权限）的租户/客户账号，会在平台的“仿真工作台”下拉菜单中看到“电网仿真”，角色区域显示“仿真工程师”。这是有效权限对应的前端身份标识，不修改账号的基础角色。SYS_ADMIN 不自动获得仿真权限。
+1. 使用租户管理员账号登录，打开“仿真工作台 → 仿真权限授权”。
+2. 查询并选择本租户目标账号，点击“授予仿真权限”。
+3. 核对邮箱后点击“确认授权”。
+4. 使用被授权账号重新登录，确认可看到电网仿真菜单，并实际运行计算验证。
 
-“仿真工作台”仅作为父菜单，包含“电网仿真”（`/simulation/run`）和“仿真权限授权”（`/simulation/permissions`）两个页面，按各自权限显示。旧工作台地址 `/simulation/workspace` 已兼容到电网仿真页面，不再展示单独的工作台。旧地址 `/dev/entrance`、`/dev/simulation` 是同一路由的兼容别名，均执行初始化、登录和权限守卫；不再匿名放行。无权限直接访问进入 403 页面。授权管理独立在 `/simulation/permissions`，仅租户管理员可用。权限授予或撤销后，重新登录刷新菜单与身份；服务端始终逐次校验计算请求。
+前端通过现有后端角色、用户组和成员接口，创建或复用租户级 GENERIC 角色“仿真工程师”，权限为 `{"SIMULATION":["WRITE"]}`。每个目标账号使用独立用户组，归属与目标账号一致；保留其原有权限，不增加 ALL 等额外权限。
 
-这些路由不再依赖 DEV 开关，开发和生产构建均注册。部署时需配置 SPA history 回退，并将 API 指向运行中的后端。仅完成前端构建不代表部署成功或联调验收通过。
+已有同名角色或专用组配置冲突时会停止，不覆盖现有配置。网络错误可能留下部分已创建资源，重试会复用符合要求的配置。成功提示表示成员关系和角色绑定已读回确认，不代表已代替目标账号完成真实计算验收。
 
-仿真权限查询为可降级步骤：最多等待 5 秒；超时、网络或服务端错误时保留普通登录与基础角色，隐藏电网仿真入口及仿真工程师身份，直接访问仍被拒绝。401 认证失效和 423 初始化要求继续交由原登录流程处理。系统管理员不查询仿真权限。权限恢复后重新登录以刷新。
+### 权限查询暂时失败
+
+登录时仿真权限查询最多等待 5 秒。超时、网络错误、403 或服务端错误时，保留普通账号的正常登录及基础权限，隐藏电网仿真入口和仿真工程师身份；直接访问仍被拒绝。权限服务恢复后重新登录刷新。
+
+401 认证失效和 423 平台需要初始化的响应仍执行原登录处理，不按普通权限查询故障忽略。系统管理员不发起仿真权限查询。
+
+## 5. 运行仿真与核对结果
+
+在“电网仿真”页面选择 IEEE 9 节点算例，点击“运行仿真”。页面提交 `{"case_id":"ieee9_wscc"}` 到 `POST /api/simulation/run`，复用当前平台登录态和 `X-Authorization`。
+
+成功后展示后端返回的节点、电压和单位；显示电压保留两位小数，并保留原始精度供核对。页面不使用固定电压兜底。运行时禁止重复提交，失败时清除旧结果；切换账号或离开页面会取消前端等待，不保证后端计算同时停止。
+
+首次计算可能涉及内核预热，仿真请求单独设置 250 秒超时。无权限、不收敛、网络故障和无效结果会显示相应提示。
+
+浏览器 Network 显示 `localhost:3001/api/simulation/run` 是正常的：开发服务器将其代理到配置的后端地址。不能仅根据浏览器请求中的 3001 端口判断代理失败。
+
+联调验证应同时检查：实际账号的菜单与角色展示、未授权账号的页面拦截、计算请求状态和原始响应，以及后端对应的本次计算日志。自动测试通过不能替代实际账号的端到端验收。
+
+## 6. 检查与生产构建
+
+从 `deliverable/webconsole/src` 执行：
+
+```bash
+pnpm -F webconsole typecheck
+pnpm -F webconsole build
+```
+
+生产构建输出位于 `apps/console/dist`。正式仿真菜单与路由也包含在生产构建中，仍要求初始化、登录和权限。部署时应配置 SPA history 回退及 `/api` 的后端代理；开发用的 `VITE_XY_TARGET` 不会自动配置生产服务器代理。
+
+前端功能和登录回归测试从 Git 仓库根目录执行：
+
+```bash
+node --experimental-vm-modules --test script/test/simulation-ui.test.mjs
+python script/test/test_ui_contract.py
+```
+
+这些测试无需运行后端，覆盖计算交互、授权配置、菜单与守卫，以及权限查询故障下的登录回归。仿真 API 客户端类型已随代码提交，不再依赖早期的临时类型扩展。
