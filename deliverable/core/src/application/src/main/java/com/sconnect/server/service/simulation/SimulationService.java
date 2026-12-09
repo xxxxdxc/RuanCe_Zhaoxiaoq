@@ -22,6 +22,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -62,6 +63,9 @@ public class SimulationService {
 
     private final ObjectMapper objectMapper;
     private final Map<String, JsonNode> caseCache = new ConcurrentHashMap<>();
+
+    /** PIDs of kernels this instance actually started; never scan by process name. */
+    private final Set<Long> ownedKernelPids = ConcurrentHashMap.newKeySet();
 
     @Value("${simulation.python.executable:python}")
     private String pythonExecutable;
@@ -226,6 +230,7 @@ public class SimulationService {
         builder.redirectError(ProcessBuilder.Redirect.INHERIT);
         try {
             kernel = builder.start();
+            ownedKernelPids.add(kernel.pid());
             kernelIn = new BufferedWriter(new OutputStreamWriter(kernel.getOutputStream(), StandardCharsets.UTF_8));
             kernelOut = new BufferedReader(new InputStreamReader(kernel.getInputStream(), StandardCharsets.UTF_8));
             log.info("Simulation kernel started: {} {}", pythonExecutable, scriptPath);
@@ -258,8 +263,10 @@ public class SimulationService {
      *
      * <p>{@code @PreDestroy} never runs when the JVM is killed outright (taskkill / -9),
      * so a hard stop leaves the interpreter blocked on an inherited stdin pipe. Without
-     * this sweep every restart would leak another ~160 MB process. Matching on the
-     * worker script name keeps the sweep from touching unrelated Python processes.
+     * this sweep every restart would leak another ~160 MB process. Only PIDs this
+     * instance actually started are reaped: scanning all processes by script name
+     * would kill a kernel owned by another environment (and on Windows Java may
+     * not expose other processes' command lines at all).
      */
     private void closeQuietly(Closeable stream, String name) {
         if (stream == null) {
@@ -273,18 +280,15 @@ public class SimulationService {
     }
 
     private void reapOrphanedKernels() {
-        try {
-            ProcessHandle.allProcesses()
-                    .filter(handle -> handle.info().commandLine()
-                            .map(cmd -> cmd.contains("simulate_worker.py"))
-                            .orElse(false))
-                    .forEach(handle -> {
-                        handle.descendants().forEach(ProcessHandle::destroyForcibly);
-                        handle.destroyForcibly();
-                    });
-        } catch (Exception e) {
-            log.debug("Failed to reap orphaned simulation kernels: {}", e.getMessage());
-        }
+        ownedKernelPids.forEach(pid -> ProcessHandle.of(pid).ifPresent(handle -> {
+            try {
+                handle.descendants().forEach(ProcessHandle::destroyForcibly);
+                handle.destroyForcibly();
+            } catch (Exception e) {
+                log.debug("Failed to reap owned kernel {}: {}", pid, e.getMessage());
+            }
+        }));
+        ownedKernelPids.clear();
     }
 
     /**
@@ -320,6 +324,7 @@ public class SimulationService {
             log.debug("Failed to enumerate simulation kernel descendants: {}", e.getMessage());
         }
         current.destroyForcibly();
+        ownedKernelPids.remove(current.pid());
 
         closeQuietly(stdin, "stdin");
         closeQuietly(stdout, "stdout");

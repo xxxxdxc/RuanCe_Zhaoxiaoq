@@ -65,12 +65,18 @@ cp_args="$app_dir/target/install-cp.args"
 # Two Windows-specific details here, both fatal if wrong:
 #   - the separator is ';', not ':' — with ':' the drive letter in C://... splits the entry
 #   - the classes directory is given in Windows form; pwd returns /d/... under Git Bash
+#   - the whole classpath is quoted in the JDK argument file, so a space in any
+#     path component stays inside the single -cp argument (java @file splits on
+#     whitespace otherwise)
 win_target="$(cd "$app_dir/target" && pwd -W 2>/dev/null || pwd)"
 cp_sep=":"
 case "$win_target" in [A-Za-z]:*) cp_sep=";" ;; esac
 {
   printf -- '-cp\n'
-  printf '%s\n' "$win_target/classes${cp_sep}$(cat "$app_dir/target/cp.txt")"
+  cp_value="$win_target/classes${cp_sep}$(cat "$app_dir/target/cp.txt")"
+  # Java argument files treat backslash as an escape character inside quotes;
+  # mvn emits Windows paths with backslashes, so normalize them to forward slashes.
+  printf '"%s"\n' "${cp_value//\\//}"
 } > "$cp_args"
 
 java "@$cp_args" \
