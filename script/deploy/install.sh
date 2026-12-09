@@ -69,8 +69,14 @@ cp_args="$app_dir/target/install-cp.args"
 #     path component stays inside the single -cp argument (java @file splits on
 #     whitespace otherwise)
 win_target="$(cd "$app_dir/target" && pwd -W 2>/dev/null || pwd)"
+# cp.txt is produced by Maven on Windows and always uses ';'. The separator must
+# follow that, not the shape of win_target: if pwd -W is unavailable the fallback
+# is /d/... (MSYS form), which is still a Windows classpath and still needs ';'.
+# Only a genuine POSIX path (not /x/... drive form) uses ':'.
 cp_sep=":"
-case "$win_target" in [A-Za-z]:*) cp_sep=";" ;; esac
+case "$win_target" in
+  [A-Za-z]:*|/[A-Za-z]/*) cp_sep=";" ;;
+esac
 {
   printf -- '-cp\n'
   cp_value="$win_target/classes${cp_sep}$(cat "$app_dir/target/cp.txt")"

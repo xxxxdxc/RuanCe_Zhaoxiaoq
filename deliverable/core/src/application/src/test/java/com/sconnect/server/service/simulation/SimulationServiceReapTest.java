@@ -3,42 +3,94 @@ package com.sconnect.server.service.simulation;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Verifies that orphan reaping never touches a kernel owned by another instance. */
+/**
+ * Verifies orphan reaping is scoped to this deployment: it kills kernels this instance
+ * recorded (even across a simulated JVM restart) and leaves every other kernel alive.
+ */
 class SimulationServiceReapTest {
+
+    @TempDir
+    Path tmp;
 
     @Test
     @SuppressWarnings("unchecked")
-    void reapKillsOnlyKernelsOwnedByThisInstance() throws Exception {
-        String python = hasPython();
-        Assumptions.assumeTrue(python != null, "python is required for the two-instance reap test");
+    void reapKillsOwnKernelsIncludingAfterRestartButNeverOthers() throws Exception {
+        String python = usablePython();
+        Assumptions.assumeTrue(python != null, "a working python is required for the reap test");
 
-        SimulationService first = new SimulationService(new ObjectMapper());
-        SimulationService second = new SimulationService(new ObjectMapper());
-        Process firstKernel = startFakeKernel(python);
-        Process secondKernel = startFakeKernel(python);
+        Path firstPidFile = tmp.resolve("first.pids");
+        Path secondPidFile = tmp.resolve("second.pids");
+
+        SimulationService first = serviceWithPidFile(firstPidFile);
+        SimulationService second = serviceWithPidFile(secondPidFile);
+        Process firstKernel = startSleeper(python);
+        Process secondKernel = startSleeper(python);
         try {
-            // Each instance remembers only the kernel it started.
+            // Both instances remember only the kernel they started.
             ownedPids(first).add(firstKernel.pid());
             ownedPids(second).add(secondKernel.pid());
+            persist(first);
+            persist(second);
 
-            invokeReap(first);
+            // Simulate a JVM restart: fresh objects, no in-memory PIDs, pid files retained.
+            SimulationService firstAfterRestart = serviceWithPidFile(firstPidFile);
+            SimulationService secondAfterRestart = serviceWithPidFile(secondPidFile);
+
+            invokeReap(firstAfterRestart);
 
             assertTrue(firstKernel.waitFor(3, TimeUnit.SECONDS),
-                    "this instance's orphan should be reaped");
-            assertTrue(secondKernel.isAlive(), "another instance's kernel must survive");
-            assertTrue(ownedPids(first).isEmpty(), "reaped PIDs must be cleared");
+                    "this deployment's orphan should be reaped after restart");
+            assertTrue(secondKernel.isAlive(), "another deployment's kernel must survive");
+            assertTrue(ownedPids(firstAfterRestart).isEmpty(), "reaped PIDs must be cleared");
+            assertFalse(Files.exists(firstPidFile), "reaped deployment's pid file must be removed");
+            assertTrue(Files.exists(secondPidFile), "other deployment's pid file must be untouched");
         } finally {
             secondKernel.destroyForcibly();
             firstKernel.destroyForcibly();
         }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void recycledPidWithDifferentStartInstantIsNotReaped() throws Exception {
+        String python = usablePython();
+        Assumptions.assumeTrue(python != null, "a working python is required for the reap test");
+
+        Path pidFile = tmp.resolve("recycled.pids");
+        SimulationService service = serviceWithPidFile(pidFile);
+        Process foreignKernel = startSleeper(python);
+        try {
+            // Record a stale PID with a deliberately wrong start instant: the OS has
+            // since recycled that PID for an unrelated process.
+            Files.writeString(pidFile, foreignKernel.pid() + ":1\n", StandardCharsets.UTF_8);
+
+            invokeReap(service);
+
+            assertTrue(foreignKernel.isAlive(), "a recycled PID must not be killed");
+        } finally {
+            foreignKernel.destroyForcibly();
+        }
+    }
+
+    private static SimulationService serviceWithPidFile(Path pidFile) throws Exception {
+        SimulationService service = new SimulationService(new ObjectMapper());
+        Field field = SimulationService.class.getDeclaredField("kernelPidFile");
+        field.setAccessible(true);
+        field.set(service, pidFile.toString());
+        return service;
     }
 
     private static Set<Long> ownedPids(SimulationService service) throws Exception {
@@ -47,24 +99,31 @@ class SimulationServiceReapTest {
         return (Set<Long>) field.get(service);
     }
 
+    private static void persist(SimulationService service) throws Exception {
+        Method method = SimulationService.class.getDeclaredMethod("persistOwnedPids");
+        method.setAccessible(true);
+        method.invoke(service);
+    }
+
     private static void invokeReap(SimulationService service) throws Exception {
         Method reap = SimulationService.class.getDeclaredMethod("reapOrphanedKernels");
         reap.setAccessible(true);
         reap.invoke(service);
     }
 
-    private static Process startFakeKernel(String python) throws Exception {
-        // A harmless sleeper stands in for a kernel; only its PID matters here.
+    private static Process startSleeper(String python) throws Exception {
         return new ProcessBuilder(python, "-c", "import time; time.sleep(30)").start();
     }
 
-    private static String hasPython() {
+    /** Rejects the Windows Store stub that exits 0 for --version without running code. */
+    private static String usablePython() {
         for (String candidate : new String[]{"python", "python3"}) {
             try {
-                Process p = new ProcessBuilder(candidate, "--version").start();
-                if (p.waitFor(2, TimeUnit.SECONDS)) {
+                Process check = new ProcessBuilder(candidate, "-c", "print(1)").start();
+                if (check.waitFor(3, TimeUnit.SECONDS) && check.exitValue() == 0) {
                     return candidate;
                 }
+                check.destroyForcibly();
             } catch (Exception ignored) {
                 // try next candidate
             }
