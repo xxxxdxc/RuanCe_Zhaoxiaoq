@@ -115,15 +115,20 @@ class SimulationServiceReapTest {
         return new ProcessBuilder(python, "-c", "import time; time.sleep(30)").start();
     }
 
-    /** Rejects the Windows Store stub that exits 0 for --version without running code. */
+    /** Rejects the Windows Store stub: running code must actually print the marker. */
     private static String usablePython() {
         for (String candidate : new String[]{"python", "python3"}) {
             try {
-                Process check = new ProcessBuilder(candidate, "-c", "print(1)").start();
-                if (check.waitFor(3, TimeUnit.SECONDS) && check.exitValue() == 0) {
+                Process check = new ProcessBuilder(candidate, "-c", "print('SIM_OK')").start();
+                if (!check.waitFor(3, TimeUnit.SECONDS) || check.exitValue() != 0) {
+                    check.destroyForcibly();
+                    continue;
+                }
+                String output = new String(check.getInputStream().readAllBytes(),
+                        java.nio.charset.StandardCharsets.UTF_8);
+                if (output.contains("SIM_OK")) {
                     return candidate;
                 }
-                check.destroyForcibly();
             } catch (Exception ignored) {
                 // try next candidate
             }
