@@ -64,6 +64,10 @@ jobs:
             -am install -DskipTests -Dpkg.package.phase=none
 
       - name: Run Java module tests
+        # SC_TEST_ONLINE makes run.sh drop `mvn -o`: a fresh runner has not
+        # cached surefire's runtime provider or all build plugins yet.
+        env:
+          SC_TEST_ONLINE: '1'
         run: bash script/test/run.sh java
 
   powershell:

@@ -43,11 +43,16 @@ run_suite() {
 
 java_tests() {
   local status=0
+  # Local runs use offline Maven (deps are already cached). CI sets
+  # SC_TEST_ONLINE=1 because a fresh runner has not downloaded surefire's
+  # runtime provider or the build plugins yet — offline mode fails there.
+  local mvn_mode=(-o)
+  if [ "${SC_TEST_ONLINE:-0}" = "1" ]; then mvn_mode=(); fi
   for entry in "${module_tests[@]}"; do
     local module="${entry%%:*}"
     local tests="${entry#*:}"
     echo "--- $module: $tests"
-    if ! mvn -o -q -f deliverable/core/src/pom.xml -pl "$module" \
+    if ! mvn "${mvn_mode[@]}" -q -f deliverable/core/src/pom.xml -pl "$module" \
         -Dtest="$tests" -DfailIfNoSpecifiedTests=false test >/tmp/sc-test.log 2>&1; then
       echo "    FAILED"
       grep -E "Tests run:|ERROR\]|FAILURE" /tmp/sc-test.log | head -20
