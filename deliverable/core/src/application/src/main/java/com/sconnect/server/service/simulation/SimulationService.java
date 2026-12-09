@@ -21,6 +21,11 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.Instant;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,6 +71,14 @@ public class SimulationService {
 
     /** PIDs of kernels this instance actually started; never scan by process name. */
     private final Set<Long> ownedKernelPids = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Persisted PID+startInstant pairs so a restarted JVM can reap its own orphans.
+     * startInstant guards against PID reuse: a recycled PID has a different start time
+     * and is therefore skipped, so another environment's kernel is never killed.
+     */
+    @Value("${simulation.kernel.pid-file:script/deploy/pids/simulation-kernel.pids}")
+    private String kernelPidFile;
 
     @Value("${simulation.python.executable:python}")
     private String pythonExecutable;
@@ -231,6 +244,7 @@ public class SimulationService {
         try {
             kernel = builder.start();
             ownedKernelPids.add(kernel.pid());
+            persistOwnedPids();
             kernelIn = new BufferedWriter(new OutputStreamWriter(kernel.getOutputStream(), StandardCharsets.UTF_8));
             kernelOut = new BufferedReader(new InputStreamReader(kernel.getInputStream(), StandardCharsets.UTF_8));
             log.info("Simulation kernel started: {} {}", pythonExecutable, scriptPath);
@@ -258,16 +272,7 @@ public class SimulationService {
         }
     }
 
-    /**
-     * Kills any kernel left behind by a previous run.
-     *
-     * <p>{@code @PreDestroy} never runs when the JVM is killed outright (taskkill / -9),
-     * so a hard stop leaves the interpreter blocked on an inherited stdin pipe. Without
-     * this sweep every restart would leak another ~160 MB process. Only PIDs this
-     * instance actually started are reaped: scanning all processes by script name
-     * would kill a kernel owned by another environment (and on Windows Java may
-     * not expose other processes' command lines at all).
-     */
+    /** Closes a kernel stream without masking the original failure. */
     private void closeQuietly(Closeable stream, String name) {
         if (stream == null) {
             return;
@@ -279,8 +284,49 @@ public class SimulationService {
         }
     }
 
+    /**
+     * Kills kernels left behind by a previous run of this deployment.
+     *
+     * <p>{@code @PreDestroy} never runs when the JVM is killed outright (taskkill / -9),
+     * so a hard stop leaves the interpreter blocked on an inherited stdin pipe. Without
+     * this sweep every restart would leak another ~160 MB process. The PIDs this instance
+     * started are persisted to {@link #kernelPidFile} together with each process's start
+     * instant; on the next start only PIDs whose start instant still matches are reaped.
+     * That keeps the sweep scoped to this deployment: a recycled PID (different start
+     * instant) or a kernel owned by another environment is left untouched.
+     */
     private void reapOrphanedKernels() {
-        ownedKernelPids.forEach(pid -> ProcessHandle.of(pid).ifPresent(handle -> {
+        Set<Long> toReap = new HashSet<>(ownedKernelPids);
+        Path path = Paths.get(kernelPidFile);
+        if (Files.exists(path)) {
+            try {
+                for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
+                    String[] parts = line.trim().split(":");
+                    if (parts.length != 2) {
+                        continue;
+                    }
+                    try {
+                        long pid = Long.parseLong(parts[0]);
+                        long recordedStart = Long.parseLong(parts[1]);
+                        ProcessHandle.of(pid).ifPresent(handle -> {
+                            long actual = handle.info().startInstant()
+                                    .map(Instant::toEpochMilli).orElse(-1L);
+                            // 2s tolerance for clock/format drift; a different start instant
+                            // means the PID was recycled and must not be killed.
+                            if (actual >= 0 && Math.abs(actual - recordedStart) <= 2000) {
+                                toReap.add(pid);
+                            }
+                        });
+                    } catch (NumberFormatException ignored) {
+                        // malformed line - skip
+                    }
+                }
+                Files.deleteIfExists(path);
+            } catch (Exception e) {
+                log.debug("Failed to read simulation kernel pid file: {}", e.getMessage());
+            }
+        }
+        toReap.forEach(pid -> ProcessHandle.of(pid).ifPresent(handle -> {
             try {
                 handle.descendants().forEach(ProcessHandle::destroyForcibly);
                 handle.destroyForcibly();
@@ -289,6 +335,24 @@ public class SimulationService {
             }
         }));
         ownedKernelPids.clear();
+    }
+
+    /** Writes the currently owned PIDs and their start instants to the pid file. */
+    private void persistOwnedPids() {
+        Path path = Paths.get(kernelPidFile);
+        try {
+            Path parent = path.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
+            StringBuilder sb = new StringBuilder();
+            ownedKernelPids.forEach(pid -> ProcessHandle.of(pid).ifPresent(handle ->
+                    handle.info().startInstant().ifPresent(inst ->
+                            sb.append(pid).append(':').append(inst.toEpochMilli()).append('\n'))));
+            Files.writeString(path, sb.toString(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.debug("Failed to persist simulation kernel pids: {}", e.getMessage());
+        }
     }
 
     /**
@@ -324,7 +388,11 @@ public class SimulationService {
             log.debug("Failed to enumerate simulation kernel descendants: {}", e.getMessage());
         }
         current.destroyForcibly();
-        ownedKernelPids.remove(current.pid());
+        try {
+            ownedKernelPids.remove(current.pid());
+        } finally {
+            persistOwnedPids();
+        }
 
         closeQuietly(stdin, "stdin");
         closeQuietly(stdout, "stdout");
