@@ -298,43 +298,70 @@ public class SimulationService {
     private void reapOrphanedKernels() {
         Set<Long> toReap = new HashSet<>(ownedKernelPids);
         Path path = Paths.get(kernelPidFile);
+        // Keep the original line for each PID so a failed kill can be retried with its
+        // real start instant (a fabricated value would never match next time).
+        java.util.Map<Long, String> recordedLines = new java.util.HashMap<>();
+        StringBuilder retained = new StringBuilder();
         if (Files.exists(path)) {
             try {
                 for (String line : Files.readAllLines(path, StandardCharsets.UTF_8)) {
                     String[] parts = line.trim().split(":");
                     if (parts.length != 2) {
+                        retained.append(line).append('\n');
                         continue;
                     }
                     try {
                         long pid = Long.parseLong(parts[0]);
                         long recordedStart = Long.parseLong(parts[1]);
-                        ProcessHandle.of(pid).ifPresent(handle -> {
+                        boolean matched = ProcessHandle.of(pid).map(handle -> {
                             long actual = handle.info().startInstant()
                                     .map(Instant::toEpochMilli).orElse(-1L);
                             // 2s tolerance for clock/format drift; a different start instant
                             // means the PID was recycled and must not be killed.
-                            if (actual >= 0 && Math.abs(actual - recordedStart) <= 2000) {
-                                toReap.add(pid);
-                            }
-                        });
+                            return actual >= 0 && Math.abs(actual - recordedStart) <= 2000;
+                        }).orElse(false);
+                        if (matched) {
+                            toReap.add(pid);
+                            recordedLines.put(pid, line.trim());
+                        } else {
+                            // Process already gone or PID recycled: never kill it, and
+                            // do not keep a stale record that could hit a future process.
+                            continue;
+                        }
                     } catch (NumberFormatException ignored) {
-                        // malformed line - skip
+                        retained.append(line).append('\n');
                     }
                 }
-                Files.deleteIfExists(path);
             } catch (Exception e) {
                 log.debug("Failed to read simulation kernel pid file: {}", e.getMessage());
             }
         }
+        Set<Long> failed = new HashSet<>();
         toReap.forEach(pid -> ProcessHandle.of(pid).ifPresent(handle -> {
             try {
                 handle.descendants().forEach(ProcessHandle::destroyForcibly);
                 handle.destroyForcibly();
             } catch (Exception e) {
                 log.debug("Failed to reap owned kernel {}: {}", pid, e.getMessage());
+                failed.add(pid);
             }
         }));
-        ownedKernelPids.clear();
+        // Only drop records whose kernels were actually reaped. A failed kill (or a
+        // JVM crash mid-sweep) leaves the record intact so the next start retries.
+        try {
+            failed.forEach(pid -> retained.append(recordedLines.getOrDefault(pid,
+                    pid + ":0")).append('\n'));
+            if (retained.length() == 0) {
+                Files.deleteIfExists(path);
+            } else {
+                Files.writeString(path, retained.toString(), StandardCharsets.UTF_8);
+            }
+        } catch (Exception e) {
+            log.debug("Failed to update simulation kernel pid file: {}", e.getMessage());
+        }
+        // Keep only PIDs whose kill failed in memory; the rest are gone.
+        ownedKernelPids.removeAll(toReap);
+        ownedKernelPids.addAll(failed);
     }
 
     /** Writes the currently owned PIDs and their start instants to the pid file. */
