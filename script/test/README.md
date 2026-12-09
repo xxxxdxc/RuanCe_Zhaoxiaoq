@@ -130,3 +130,5 @@ script/test/run.sh ui                 # the runner skips them while Playwright i
   reason.
 - **A page** → handler/import/translation coverage is automatic; add a browser test in
   `ui/` when the behaviour, not the wiring, is what matters.
+
+Simulation login regression also exercises the real auth store and user mapping: permission timeout/network/HTTP failures preserve ordinary login without simulation access; invalid credentials and authentication expiry still reject login, and switching accounts clears old capabilities.

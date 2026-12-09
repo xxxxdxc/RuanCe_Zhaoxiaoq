@@ -17,13 +17,30 @@ export type ScUserInfo = UserInfo & { scUser: ScUser };
  */
 export async function getUserInfoApi(): Promise<ScUserInfo> {
   const user = await requestClient.get<ScUser>('/auth/user');
-  const permissions = await requestClient.get<AllowedPermissionsInfo>(
-    '/permissions/allowedPermissions',
-  );
-  const simulationEngineer = hasSimulationPermission(
-    user.authority,
-    permissions,
-  );
+  // Optional simulation capability must not make ordinary platform login fail.
+  let simulationEngineer = false;
+  if (['TENANT_ADMIN', 'CUSTOMER_USER'].includes(user.authority)) {
+    try {
+      const permissions = await requestClient.get<AllowedPermissionsInfo>(
+        '/permissions/allowedPermissions',
+        { timeout: 5000, skipErrorHandler: true },
+      );
+      simulationEngineer = hasSimulationPermission(user.authority, permissions);
+    } catch (error) {
+      const failure = error as {
+        response?: { status?: number };
+        message?: string;
+      };
+      // Keep authentication expiry, setup-required and session-switch handling intact.
+      if (
+        failure?.response?.status === 401 ||
+        failure?.response?.status === 423 ||
+        failure?.message === 'Session changed'
+      )
+        throw error;
+      // Fail closed for simulation only; preserve the account's base authority.
+    }
+  }
   const realName =
     [user.firstName, user.lastName].filter(Boolean).join(' ') ||
     user.name ||

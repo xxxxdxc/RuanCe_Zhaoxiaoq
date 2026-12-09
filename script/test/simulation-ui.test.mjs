@@ -20,7 +20,7 @@ async function load(relativePath, imports) {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
     fileName: filename,
   }).outputText;
-  const context = vm.createContext({ AbortController, console });
+  const context = vm.createContext({ AbortController, console, navigator: { language: 'zh-CN' } });
   const module = new vm.SourceTextModule(source, { context });
   await module.link((specifier) => {
     assert.ok(Object.hasOwn(imports, specifier), `Unexpected import: ${specifier}`);
@@ -385,4 +385,126 @@ test('simulation menu has two permission-filtered pages and no workspace page', 
   assert.equal(parent.redirect(), '/simulation/run');
   assert.ok(parent.children[0].alias.includes('/simulation/workspace'));
   assert.ok(parent.children[0].alias.includes('/dev/entrance'));
+});
+
+
+async function loginHarness({ loginError, permissionError, permissions, userError, authority = 'CUSTOMER_USER' } = {}) {
+  const helper = await load('utils/simulation-access.ts', {});
+  const calls = [];
+  const user = { userInfo: null, setUserInfo(value) { this.userInfo = value; } };
+  const access = {
+    accessToken: null, refreshToken: null, accessCodes: [], loginExpired: false,
+    setAccessToken(value) { this.accessToken = value; },
+    setRefreshToken(value) { this.refreshToken = value; },
+    setAccessCodes(value) { this.accessCodes = value; },
+    setLoginExpired(value) { this.loginExpired = value; },
+  };
+  let permissionFailure = permissionError;
+  const api = await load('api/core/user.ts', {
+    '#/utils/simulation-access': { hasSimulationPermission: helper.hasSimulationPermission, SIMULATION_ENGINEER: helper.SIMULATION_ENGINEER },
+    '#/api/request': { requestClient: { async get(path, config) {
+      calls.push({ path, config });
+      if (path === '/auth/user') {
+        if (userError) throw userError;
+        return { id: { id: 'user' }, email: 'user@example.test', authority };
+      }
+      if (permissionFailure) throw permissionFailure;
+      return permissions ?? { userPermissions: { genericPermissions: { SIMULATION: ['WRITE'] } } };
+    } } },
+  });
+  let store;
+  const module = await load('store/auth.ts', {
+    'vue': { ref: vue.ref },
+    'vue-router': { useRouter: () => ({ currentRoute: { value: { query: {}, fullPath: '/home' } }, replace: async () => {} }) },
+    '@vben/constants': { LOGIN_PATH: '/auth/login' },
+    '@vben/locales': { loadLocaleMessages: async () => {} },
+    '@vben/preferences': { updatePreferences() {} },
+    '@vben/stores': {
+      useAccessStore: () => access, useUserStore: () => user,
+      resetAllStores() { access.accessToken = null; access.refreshToken = null; access.accessCodes = []; user.userInfo = null; store?.$reset(); },
+    },
+    'antdv-next': { message: { error() {} }, notification: { success() {} } },
+    'pinia': { defineStore: (_id, setup) => () => (store ??= vue.reactive(setup())) },
+    '#/api': { getUserInfoApi: api.getUserInfoApi },
+    '#/api/console/auth': { loginApi: async () => { if (loginError) throw loginError; return {}; }, logoutApi: async () => {} },
+    '#/api/console/user': { getUserToken: async () => ({}) },
+    '#/locales': { $t: (key) => key },
+    '#/router': { resetRoutes() {} },
+    '#/utils/auth': { getLoginRedirect: (_redirect, home) => home, getTokenClaims: () => ({ scopes: [authority], exp: Date.now() / 1000 + 3600 }) },
+    './system': { useSystemStore: () => ({ loadSystemParams: async () => {} }) },
+  });
+  store = module.useAuthStore();
+  return { store, access, user, calls, helper, setPermissionFailure(value) { permissionFailure = value; } };
+}
+
+for (const [label, permissionError] of [
+  ['timeout', { code: 'ECONNABORTED', message: 'timeout exceeded' }],
+  ['network', { message: 'Network Error' }],
+  ['server', { response: { status: 500 } }],
+  ['forbidden', { response: { status: 403 } }],
+]) {
+  test(`ordinary login survives permission ${label} failure without simulation access`, async () => {
+    const h = await loginHarness({ permissionError });
+    const info = await h.store.loginWithToken({ token: 'valid', refreshToken: 'refresh' });
+    assert.equal(h.access.accessToken, 'valid');
+    assert.equal(h.user.userInfo.username, 'user@example.test');
+    assert.deepEqual(Array.from(info.roles), ['CUSTOMER_USER']);
+    assert.deepEqual(Array.from(h.access.accessCodes), ['CUSTOMER_USER']);
+    assert.equal(h.helper.canAccessSimulationPath('/simulation/run', info.roles), false);
+    const config = h.calls.find((call) => call.path.includes('allowedPermissions')).config;
+    assert.equal(config.timeout, 5000);
+    assert.equal(config.skipErrorHandler, true);
+  });
+}
+
+test('normal login keeps simulation capability, while switching to a failed lookup clears old capability', async () => {
+  const h = await loginHarness();
+  const pair = { token: 'first', refreshToken: 'refresh' };
+  const first = await h.store.loginWithToken(pair);
+  assert.equal(first.roles.includes('SIMULATION_ENGINEER'), true);
+  h.setPermissionFailure({ response: { status: 503 } });
+  const second = await h.store.loginWithToken({ ...pair, token: 'second' });
+  assert.deepEqual(Array.from(second.roles), ['CUSTOMER_USER']);
+  assert.equal(h.access.accessToken, 'second');
+  assert.equal(h.user.userInfo.roles.includes('SIMULATION_ENGINEER'), false);
+});
+
+test('invalid credentials and permission authentication failures still reject login', async () => {
+  for (const options of [
+    { userError: { response: { status: 401 } } },
+    { permissionError: { response: { status: 401 } } },
+    { permissionError: { response: { status: 423 } } },
+  ]) {
+    const h = await loginHarness(options);
+    await assert.rejects(h.store.loginWithToken({ token: 'invalid', refreshToken: 'refresh' }));
+    assert.equal(h.access.accessToken, null);
+    assert.equal(h.user.userInfo, null);
+  }
+});
+
+test('system admin login does not depend on simulation permission lookup', async () => {
+  const h = await loginHarness({ authority: 'SYS_ADMIN', permissionError: { message: 'Network Error' } });
+  const info = await h.store.loginWithToken({ token: 'admin', refreshToken: 'refresh' });
+  assert.deepEqual(Array.from(info.roles), ['SYS_ADMIN']);
+  assert.equal(h.calls.length, 1);
+});
+
+
+test('wrong password still fails before fetching user or optional permissions', async () => {
+  const h = await loginHarness({ loginError: { response: { status: 401 } } });
+  await h.store.authLogin({ username: 'user@example.test', password: 'wrong' });
+  assert.equal(h.access.accessToken, null);
+  assert.equal(h.user.userInfo, null);
+  assert.equal(h.calls.length, 0);
+});
+
+test('successful ordinary login has no simulation capability and tenant login preserves grant administration on lookup failure', async () => {
+  const ordinary = await loginHarness({ permissions: { userPermissions: { genericPermissions: { ALL: ['READ'] } } } });
+  const user = await ordinary.store.loginWithToken({ token: 'ordinary', refreshToken: 'refresh' });
+  assert.deepEqual(Array.from(user.roles), ['CUSTOMER_USER']);
+  const tenant = await loginHarness({ authority: 'TENANT_ADMIN', permissionError: { message: 'Network Error' } });
+  const admin = await tenant.store.loginWithToken({ token: 'tenant', refreshToken: 'refresh' });
+  assert.deepEqual(Array.from(admin.roles), ['TENANT_ADMIN']);
+  assert.equal(tenant.helper.canAccessSimulationPath('/simulation/run', admin.roles), false);
+  assert.equal(tenant.helper.canAccessSimulationPath('/simulation/permissions', admin.roles), true);
 });

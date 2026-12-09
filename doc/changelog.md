@@ -655,3 +655,5 @@
   - Existing SPDX copyright lines were restored to their original `ThingsBoard` attribution; only new names were changed.
 - Removed the Angular UI module, the `ui-ngx` Maven dependency, the `tools` module dependency, and the PE client dependency from the POM.
 - The full backend checkout could not be completed: GitHub was unreachable during two attempts (`GnuTLS recv error`, then connection timeout). `deliverable/core/src` therefore currently contains the modules that were available in the sparse checkout; missing modules and SQL resources must be re-imported when the network is available.
+
+- 2026-12-09：仿真权限查询增加 5 秒超时与失败降级，保留普通登录并隐藏仿真能力；保留认证失效处理，补充真实登录流程的离线回归测试。
