@@ -75,6 +75,10 @@ ui_contract_tests() {
   python3 -m unittest discover -s script/test -p 'test_ui_contract.py' -v
 }
 
+ui_simulation_tests() {
+  node --experimental-vm-modules --test script/test/simulation-ui.test.mjs
+}
+
 ui_browser_tests() {
   if [[ ! -e "deliverable/webconsole/src/node_modules/@playwright/test" ]]; then
     echo "skipped: @playwright/test is not installed"
@@ -106,12 +110,13 @@ case "${1:-all}" in
   java-all) run_suite "java reactor" java_tests_all ;;
   api) run_suite "api contracts" api_tests ;;
   parity) run_suite "upstream parity" parity_tests ;;
-  ui) run_suite "interface contracts" ui_contract_tests; run_suite "browser tests" ui_browser_tests ;;
+  ui) run_suite "interface contracts" ui_contract_tests; run_suite "simulation UI behaviour" ui_simulation_tests; run_suite "browser tests" ui_browser_tests ;;
   all)
     run_suite "java module tests" java_tests
     run_suite "api contracts" api_tests
     run_suite "upstream parity" parity_tests
     run_suite "interface contracts" ui_contract_tests
+    run_suite "simulation UI behaviour" ui_simulation_tests
     run_suite "browser tests" ui_browser_tests
     ;;
   *) usage; exit 2 ;;
