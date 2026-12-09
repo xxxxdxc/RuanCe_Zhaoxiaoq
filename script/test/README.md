@@ -92,6 +92,20 @@ python3 script/test/test_parity.py --write-baseline   # needs .tmp/source/things
 
 ## Interface contracts (`ui`)
 
+The UI suite also runs `simulation-ui.test.mjs` with Node's test runner (frontend
+dependencies must be installed). It verifies the simulation API request, response
+validation, timeouts, error states, clearing stale results, duplicate clicks and
+cancelling requests on account changes or leaving the page. It uses an in-memory
+transport, requires no backend and does not prove real API integration:
+
+It also covers granting SIMULATION:WRITE with existing backend APIs: current-tenant
+validation, minimal role permissions, dedicated group ownership, idempotent retries,
+and rejection of groups containing other accounts or unrelated permissions.
+
+```bash
+node --experimental-vm-modules --test script/test/simulation-ui.test.mjs
+```
+
 `test_ui_contract.py` parses the components and the router, so it needs no browser and no
 dev server. It catches the mistakes that a TypeScript build does not: an event handler
 that was renamed, an import of an API function that no longer exists, a route that points
@@ -116,3 +130,5 @@ script/test/run.sh ui                 # the runner skips them while Playwright i
   reason.
 - **A page** → handler/import/translation coverage is automatic; add a browser test in
   `ui/` when the behaviour, not the wiring, is what matters.
+
+Simulation login regression also exercises the real auth store and user mapping: permission timeout/network/HTTP failures preserve ordinary login without simulation access; invalid credentials and authentication expiry still reject login, and switching accounts clears old capabilities.

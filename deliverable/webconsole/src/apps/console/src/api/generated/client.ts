@@ -72,6 +72,8 @@ export type CallArgs<O> = {
     | { indexes?: null | boolean };
   signal?: AbortSignal;
   skipErrorHandler?: boolean;
+  /** Per-operation timeout, e.g. long-running simulation kernel startup. */
+  timeout?: number;
 } & ([RequiredBody<O>] extends [never]
   ? { body?: OptionalBody<O> }
   : { body: RequiredBody<O> });
@@ -110,6 +112,7 @@ export async function apiCall<P extends OpenApiPath, M extends OpenApiMethod>(
     query,
     signal,
     skipErrorHandler,
+    timeout,
   } = (args ?? {}) as {
     body?: unknown;
     headers?: Record<string, string>;
@@ -120,6 +123,7 @@ export async function apiCall<P extends OpenApiPath, M extends OpenApiMethod>(
     query?: Record<string, unknown>;
     signal?: AbortSignal;
     skipErrorHandler?: boolean;
+    timeout?: number;
   };
   const data = await requestClient.request(buildUrl(String(path), params), {
     data: body,
@@ -129,6 +133,7 @@ export async function apiCall<P extends OpenApiPath, M extends OpenApiMethod>(
     paramsSerializer,
     signal,
     skipErrorHandler,
+    timeout,
   });
   return data as OperationResponse<Operation<P, M>>;
 }
