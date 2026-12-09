@@ -44,13 +44,24 @@ jobs:
 
       - name: Prime local Maven repo
         run: |
-          # netty-mqtt is a sibling reactor, not part of core/src/pom.xml
-          mvn -B -f deliverable/connectivity/src/netty-mqtt/pom.xml install -DskipTests
-          # run.sh java uses `mvn -o -pl`, so every module must be in the local repo.
-          # -DskipTests (not maven.test.skip) keeps dao's test-jar, which
-          # application depends on.
-          mvn -B -f deliverable/core/src/pom.xml install \
+          # Order matters (verified against a clean local repo):
+          # 1. the root parent POM — netty-mqtt and every core module inherit it,
+          #    and a fresh runner does not have it in ~/.m2
+          mvn -B -N -f deliverable/core/src/pom.xml install -DskipTests
+          # 2. common/util — netty-mqtt depends on it
+          mvn -B -f deliverable/core/src/pom.xml -pl common/util -am install \
             -DskipTests -Dpkg.package.phase=none
+          # 3. netty-mqtt — a sibling reactor, not part of core/src/pom.xml,
+          #    but application depends on it
+          mvn -B -f deliverable/connectivity/src/netty-mqtt/pom.xml install -DskipTests
+          # 4. only the modules run.sh java actually exercises (plus their
+          #    dependencies via -am), not the whole reactor. run.sh uses
+          #    `mvn -o -pl`, so each must be in the local repo. -DskipTests
+          #    (not maven.test.skip) keeps dao's test-jar, which application
+          #    depends on.
+          mvn -B -f deliverable/core/src/pom.xml \
+            -pl common/data,common/transport/mqtt,common/transport/lwm2m,application,common/queue \
+            -am install -DskipTests -Dpkg.package.phase=none
 
       - name: Run Java module tests
         run: bash script/test/run.sh java
