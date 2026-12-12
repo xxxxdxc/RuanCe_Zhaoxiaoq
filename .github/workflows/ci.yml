@@ -21,6 +21,55 @@ jobs:
       - name: Check names
         run: bash script/check/naming.sh
 
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Install winsw (not in public Maven repos)
+        run: |
+          curl -fsSL -o /tmp/winsw.exe \
+            https://github.com/winsw/winsw/releases/download/v2.0.1/WinSW.NET4.exe
+          mvn -B install:install-file \
+            -Dfile=/tmp/winsw.exe \
+            -DgroupId=com.sun.winsw -DartifactId=winsw \
+            -Dversion=2.0.1 -Dpackaging=exe -Dclassifier=bin
+
+      - name: Prime local Maven repo
+        run: |
+          # Order matters (verified against a clean local repo):
+          # 1. the root parent POM — netty-mqtt and every core module inherit it,
+          #    and a fresh runner does not have it in ~/.m2
+          mvn -B -N -f deliverable/core/src/pom.xml install -DskipTests
+          # 2. common/util — netty-mqtt depends on it
+          mvn -B -f deliverable/core/src/pom.xml -pl common/util -am install \
+            -DskipTests -Dpkg.package.phase=none
+          # 3. netty-mqtt — a sibling reactor, not part of core/src/pom.xml,
+          #    but application depends on it
+          mvn -B -f deliverable/connectivity/src/netty-mqtt/pom.xml install -DskipTests
+          # 4. only the modules run.sh java actually exercises (plus their
+          #    dependencies via -am), not the whole reactor. run.sh uses
+          #    `mvn -o -pl`, so each must be in the local repo. -DskipTests
+          #    (not maven.test.skip) keeps dao's test-jar, which application
+          #    depends on.
+          mvn -B -f deliverable/core/src/pom.xml \
+            -pl common/data,common/transport/mqtt,common/transport/lwm2m,application,common/queue \
+            -am install -DskipTests -Dpkg.package.phase=none
+
+      - name: Run Java module tests
+        # SC_TEST_ONLINE makes run.sh drop `mvn -o`: a fresh runner has not
+        # cached surefire's runtime provider or all build plugins yet.
+        env:
+          SC_TEST_ONLINE: '1'
+        run: bash script/test/run.sh java
+
   powershell:
     runs-on: windows-latest
     steps:

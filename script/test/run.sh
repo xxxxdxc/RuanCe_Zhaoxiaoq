@@ -6,6 +6,7 @@
 #   script/test/run.sh api          # project-level API contracts
 #   script/test/run.sh parity       # alignment with the upstream release
 #   script/test/run.sh ui           # interface contracts (+ browser tests when available)
+#   script/test/run.sh sim          # simulation kernel behaviour (needs pandapower)
 #   script/test/run.sh list         # what each suite covers
 #
 # Nothing here starts ThingsBoard. The Java tests use mocks, the Python suites read
@@ -21,7 +22,7 @@ module_tests=(
   "common/data:PermissionModelTest,SchedulerScheduleTest"
   "common/transport/mqtt:MqttTopicMatchingTest"
   "common/transport/lwm2m:LwM2MTopicParsingTest"
-  "application:ReportStoreContractTest,CustomerAssignmentRoutesTest"
+  "application:ReportStoreContractTest,CustomerAssignmentRoutesTest,SimulationControllerTest,SimulationServiceReapTest"
   "common/queue:PropertyUtilsTest,QueueKeyTest,PartitionChangeEventTest"
 )
 
@@ -42,11 +43,16 @@ run_suite() {
 
 java_tests() {
   local status=0
+  # Local runs use offline Maven (deps are already cached). CI sets
+  # SC_TEST_ONLINE=1 because a fresh runner has not downloaded surefire's
+  # runtime provider or the build plugins yet — offline mode fails there.
+  local mvn_mode=(-o)
+  if [ "${SC_TEST_ONLINE:-0}" = "1" ]; then mvn_mode=(); fi
   for entry in "${module_tests[@]}"; do
     local module="${entry%%:*}"
     local tests="${entry#*:}"
     echo "--- $module: $tests"
-    if ! mvn -o -q -f deliverable/core/src/pom.xml -pl "$module" \
+    if ! mvn "${mvn_mode[@]}" -q -f deliverable/core/src/pom.xml -pl "$module" \
         -Dtest="$tests" -DfailIfNoSpecifiedTests=false test >/tmp/sc-test.log 2>&1; then
       echo "    FAILED"
       grep -E "Tests run:|ERROR\]|FAILURE" /tmp/sc-test.log | head -20
@@ -73,6 +79,22 @@ parity_tests() {
 
 ui_contract_tests() {
   python3 -m unittest discover -s script/test -p 'test_ui_contract.py' -v
+}
+
+# The simulation kernel's own behaviour tests live next to the kernel, not under
+# script/test, because they import the kernel module directly. They need pandapower,
+# so they run only when a suitable interpreter is configured or on PATH.
+simulation_tests() {
+  local py="${SIMULATION_PYTHON_EXECUTABLE:-python3}"
+  if ! command -v "$py" >/dev/null 2>&1 && [[ ! -x "$py" ]]; then
+    echo "skipped: \$SIMULATION_PYTHON_EXECUTABLE is not an executable path"
+    return 0
+  fi
+  if ! "$py" -c "import pytest, pandapower" >/dev/null 2>&1; then
+    echo "skipped: $py lacks pytest or pandapower (see script/simulation/README.md)"
+    return 0
+  fi
+  "$py" -m pytest script/simulation -q
 }
 
 ui_browser_tests() {
@@ -107,12 +129,14 @@ case "${1:-all}" in
   api) run_suite "api contracts" api_tests ;;
   parity) run_suite "upstream parity" parity_tests ;;
   ui) run_suite "interface contracts" ui_contract_tests; run_suite "browser tests" ui_browser_tests ;;
+  sim) run_suite "simulation kernel" simulation_tests ;;
   all)
     run_suite "java module tests" java_tests
     run_suite "api contracts" api_tests
     run_suite "upstream parity" parity_tests
     run_suite "interface contracts" ui_contract_tests
     run_suite "browser tests" ui_browser_tests
+    run_suite "simulation kernel" simulation_tests
     ;;
   *) usage; exit 2 ;;
 esac
