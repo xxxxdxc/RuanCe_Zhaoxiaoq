@@ -28,6 +28,27 @@ echo "[install] resolving runtime classpath"
 mvn -o -q -f "$core_src/pom.xml" -pl application dependency:build-classpath \
   -Dmdep.outputFile="$app_dir/target/cp.txt" >/dev/null
 
+# xaccount has to come first: core.env refers to ${INFRA_PG_PASSWORD} and falls back
+# to the literal 'postgres' when it is unset, which authenticates against nothing.
+# The other deploy scripts source it; this one did not.
+set -a
+# shellcheck disable=SC1091
+. "$root/script/xaccount"
+# deploy.env carries the port assignments as D_*; core.env expects them unprefixed,
+# and INFRA_PG_PORT in particular is not in xaccount at all — without this the URL
+# falls back to 5432 while the container listens on 28150.
+# shellcheck disable=SC1091
+. "$deploy_dir/deploy.env"
+set +a
+# deploy.env declares every host-side port as D_INFRA_*; core.env refers to them
+# without the prefix and falls back to the container-internal default (5432, 9042)
+# when they are absent. Copy them all across rather than listing them one by one -
+# the installer talks to Postgres and Cassandra, and missing either one hangs.
+for _v in $(compgen -v 2>/dev/null | grep '^D_INFRA_' || true); do
+  export "${_v#D_}=${!_v}"
+done
+export INFRA_PG_HOST="${INFRA_PG_HOST:-localhost}"
+export INFRA_CASSANDRA_HOST="${INFRA_CASSANDRA_HOST:-127.0.0.1}"
 set -a
 # shellcheck disable=SC1090
 source "$env_file"
@@ -37,7 +58,34 @@ echo "[install] running installer against $SPRING_DATASOURCE_URL"
 # The installer is not a server: binding the shared HTTP port would collide with
 # a running core container (or a host-run core) that already owns it. Port 0
 # keeps Spring's web context but picks a free port.
-java -cp "$app_dir/target/classes:$(cat "$app_dir/target/cp.txt")" \
+# The classpath is ~64 KB on Windows (640 jars), past the 32 KB command-line limit,
+# so it goes through a JDK argument file instead. Without this the installer dies
+# with "Argument list too long" and the database never gets its schema.
+cp_args="$app_dir/target/install-cp.args"
+# Two Windows-specific details here, both fatal if wrong:
+#   - the separator is ';', not ':' — with ':' the drive letter in C://... splits the entry
+#   - the classes directory is given in Windows form; pwd returns /d/... under Git Bash
+#   - the whole classpath is quoted in the JDK argument file, so a space in any
+#     path component stays inside the single -cp argument (java @file splits on
+#     whitespace otherwise)
+win_target="$(cd "$app_dir/target" && pwd -W 2>/dev/null || pwd)"
+# cp.txt is produced by Maven on Windows and always uses ';'. The separator must
+# follow that, not the shape of win_target: if pwd -W is unavailable the fallback
+# is /d/... (MSYS form), which is still a Windows classpath and still needs ';'.
+# Only a genuine POSIX path (not /x/... drive form) uses ':'.
+cp_sep=":"
+case "$win_target" in
+  [A-Za-z]:*|/[A-Za-z]/*) cp_sep=";" ;;
+esac
+{
+  printf -- '-cp\n'
+  cp_value="$win_target/classes${cp_sep}$(cat "$app_dir/target/cp.txt")"
+  # Java argument files treat backslash as an escape character inside quotes;
+  # mvn emits Windows paths with backslashes, so normalize them to forward slashes.
+  printf '"%s"\n' "${cp_value//\\//}"
+} > "$cp_args"
+
+java "@$cp_args" \
   com.sconnect.server.SconnectInstallApplication \
   "--install.data_dir=$stage_dir" \
   "--server.port=0" \

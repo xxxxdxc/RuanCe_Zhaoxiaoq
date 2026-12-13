@@ -53,6 +53,7 @@ public enum Resource {
     GROUP_PERMISSION(EntityType.GROUP_PERMISSION),
     WHITE_LABELING(),
     AUDIT_LOG(),
+    SIMULATION(),
     API_USAGE_STATE(EntityType.API_USAGE_STATE),
     SC_RESOURCE(EntityType.SC_RESOURCE),
     OTA_PACKAGE(EntityType.OTA_PACKAGE),
@@ -164,6 +165,11 @@ public enum Resource {
         operationsByResource.put(Resource.AGENT, Operation.defaultEntityOperations);
         operationsByResource.put(Resource.AGENT_APP_PROFILE, Operation.crudOperations);
         operationsByResource.put(Resource.AGENT_PROFILE, Operation.crudOperations);
+        // 仿真不是增删改查：没有实体可写。执行的语义由 WRITE 承载——
+        // 单独加 Operation.EXECUTE 会牵动 operationsByResource、resourcesByAuthority
+        // 与前端权限常量三处，收益不抵风险。
+        // ALL 在这里表示"该资源支持全部操作"，是其他资源的一致写法，不是给持有者全权。
+        operationsByResource.put(Resource.SIMULATION, Set.of(Operation.ALL, Operation.WRITE));
 
         resourcesByAuthority.put(Authority.SYS_ADMIN, Set.of(
                 Resource.ALL,
@@ -194,6 +200,7 @@ public enum Resource {
 
         resourcesByAuthority.put(Authority.TENANT_ADMIN, Set.of(
                 Resource.ALL,
+                Resource.SIMULATION,
                 Resource.PROFILE,
                 Resource.ALARM,
                 Resource.DEVICE,
@@ -251,6 +258,7 @@ public enum Resource {
 
         resourcesByAuthority.put(Authority.CUSTOMER_USER, Set.of(
                 Resource.ALL,
+                Resource.SIMULATION,
                 Resource.PROFILE,
                 Resource.ALARM,
                 Resource.DEVICE,

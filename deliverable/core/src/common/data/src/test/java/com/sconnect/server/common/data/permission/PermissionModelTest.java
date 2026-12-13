@@ -62,7 +62,11 @@ class PermissionModelTest {
                 Resource.API_USAGE_STATE,
                 Resource.CUSTOM_MENU,
                 Resource.VERSION_CONTROL,
-                Resource.QUEUE);
+                Resource.QUEUE,
+                // Simulation is an action, not a creatable entity: its execution
+                // semantics are carried by WRITE (see docs/adr/0002). It exposes
+                // ALL+WRITE but has no CREATE, so it belongs in this exemption list.
+                Resource.SIMULATION);
         Set<Resource> withoutCreate = new HashSet<>();
         for (Resource resource : Resource.values()) {
             if (resource == Resource.ALL || singletonsAndReadOnly.contains(resource)) {

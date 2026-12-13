@@ -1,0 +1,147 @@
+{
+  "case_id": "ieee9_wscc",
+  "base_mva": 100.0,
+  "f_hz": 60.0,
+  "check_bus_id": 5,
+  "bus_vn_kv": {
+    "1": 345.0,
+    "2": 345.0,
+    "3": 345.0,
+    "4": 345.0,
+    "5": 345.0,
+    "6": 345.0,
+    "7": 345.0,
+    "8": 345.0,
+    "9": 345.0
+  },
+  "bus_type": {
+    "1": "slack",
+    "2": "pv",
+    "3": "pv",
+    "4": "pq",
+    "5": "pq",
+    "6": "pq",
+    "7": "pq",
+    "8": "pq",
+    "9": "pq"
+  },
+  "slack": [
+    {
+      "bus": 1,
+      "vm_pu": 1.0,
+      "va_degree": 0.0
+    }
+  ],
+  "generators": [
+    {
+      "bus": 2,
+      "p_mw": 163.0,
+      "vm_pu": 1.0
+    },
+    {
+      "bus": 3,
+      "p_mw": 85.0,
+      "vm_pu": 1.0
+    }
+  ],
+  "loads": [
+    {
+      "bus": 5,
+      "p_mw": 90.0,
+      "q_mvar": 30.0
+    },
+    {
+      "bus": 7,
+      "p_mw": 100.0,
+      "q_mvar": 35.0
+    },
+    {
+      "bus": 9,
+      "p_mw": 125.0,
+      "q_mvar": 50.0
+    }
+  ],
+  "lines": [
+    {
+      "from_bus": 1,
+      "to_bus": 4,
+      "length_km": 1.0,
+      "r_ohm_per_km": 0.0,
+      "x_ohm_per_km": 68.55839999999999,
+      "c_nf_per_km": 0.0,
+      "max_i_ka": 0.41836976028234
+    },
+    {
+      "from_bus": 4,
+      "to_bus": 5,
+      "length_km": 1.0,
+      "r_ohm_per_km": 20.23425,
+      "x_ohm_per_km": 109.503,
+      "c_nf_per_km": 352.1176364702019,
+      "max_i_ka": 0.41836976028234
+    },
+    {
+      "from_bus": 5,
+      "to_bus": 6,
+      "length_km": 1.0,
+      "r_ohm_per_km": 46.41975,
+      "x_ohm_per_km": 202.3425,
+      "c_nf_per_km": 797.8361636476725,
+      "max_i_ka": 0.2510218561694
+    },
+    {
+      "from_bus": 3,
+      "to_bus": 6,
+      "length_km": 1.0,
+      "r_ohm_per_km": 0.0,
+      "x_ohm_per_km": 69.74865,
+      "c_nf_per_km": 0.0,
+      "max_i_ka": 0.50204371233881
+    },
+    {
+      "from_bus": 6,
+      "to_bus": 7,
+      "length_km": 1.0,
+      "r_ohm_per_km": 14.163975,
+      "x_ohm_per_km": 119.9772,
+      "c_nf_per_km": 465.7758609004569,
+      "max_i_ka": 0.2510218561694
+    },
+    {
+      "from_bus": 7,
+      "to_bus": 8,
+      "length_km": 1.0,
+      "r_ohm_per_km": 10.117125,
+      "x_ohm_per_km": 85.698,
+      "c_nf_per_km": 332.0603027472157,
+      "max_i_ka": 0.41836976028234
+    },
+    {
+      "from_bus": 8,
+      "to_bus": 2,
+      "length_km": 1.0,
+      "r_ohm_per_km": 0.0,
+      "x_ohm_per_km": 74.390625,
+      "c_nf_per_km": 0.0,
+      "max_i_ka": 0.41836976028234
+    },
+    {
+      "from_bus": 8,
+      "to_bus": 9,
+      "length_km": 1.0,
+      "r_ohm_per_km": 38.088,
+      "x_ohm_per_km": 191.63025000000002,
+      "c_nf_per_km": 681.9493465815301,
+      "max_i_ka": 0.41836976028234
+    },
+    {
+      "from_bus": 9,
+      "to_bus": 4,
+      "length_km": 1.0,
+      "r_ohm_per_km": 11.9025,
+      "x_ohm_per_km": 101.17125,
+      "c_nf_per_km": 392.23230391617426,
+      "max_i_ka": 0.41836976028234
+    }
+  ]
+}
