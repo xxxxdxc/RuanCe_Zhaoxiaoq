@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-08
+
+- Added a simulation workspace parent menu with grid simulation and tenant-admin-only permission management pages, using existing backend APIs.
+- Display the simulation engineer identity from effective generic permissions. Guard both formal and legacy dev URLs, and register routes in production builds.
+- Added scoped-grant, retry, role/menu and route-guard tests. Real-account browser integration remains to be verified.
+
+## 2026-12-07
+
+- Replaced simulation preview values with authenticated `POST /api/simulation/run`
+  calls using the shared client. Added loading, HTTP/calculation error handling,
+  result validation, raw voltage precision and cancellation on session changes.
+- Added offline simulation UI tests. Real backend, permission and menu integration
+  remain pending; the development routes are still separate from the real menu.
+
+## 2026-12-06
+
+- Added development-only entrance and simulation previews at `/dev/entrance` and `/dev/simulation`, with a labeled preview identity, sidebar navigation, a fixed IEEE 9-node case, sample Bus 5 voltage (336.54 kV), and an error-message placeholder. No authentication or computation is performed; real permissions and API integration remain pending.
+- Documented backend-free preview startup and the distinction between preview routes and the real platform initialization flow in the console README.
+
 ## 2026-11-26 (source release archive and clean-build entry point)
 
 - Added `script/release-package.sh` (and the PowerShell counterpart) with
@@ -636,3 +655,5 @@
   - Existing SPDX copyright lines were restored to their original `ThingsBoard` attribution; only new names were changed.
 - Removed the Angular UI module, the `ui-ngx` Maven dependency, the `tools` module dependency, and the PE client dependency from the POM.
 - The full backend checkout could not be completed: GitHub was unreachable during two attempts (`GnuTLS recv error`, then connection timeout). `deliverable/core/src` therefore currently contains the modules that were available in the sparse checkout; missing modules and SQL resources must be re-imported when the network is available.
+
+- 2026-12-09：仿真权限查询增加 5 秒超时与失败降级，保留普通登录并隐藏仿真能力；保留认证失效处理，补充真实登录流程的离线回归测试。

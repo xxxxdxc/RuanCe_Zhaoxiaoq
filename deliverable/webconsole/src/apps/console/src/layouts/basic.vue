@@ -20,7 +20,10 @@ const authStore = useAuthStore();
 const router = useRouter();
 const roleLabel = computed(() => {
   const role = userStore.userInfo?.roles?.[0];
-  return role ? $t(`console.authority.${role}`) : '';
+  const base = role ? $t(`console.authority.${role}`) : '';
+  return userStore.userInfo?.roles?.includes('SIMULATION_ENGINEER')
+    ? `${base} · 仿真工程师`
+    : base;
 });
 const menus = computed(() => [
   {

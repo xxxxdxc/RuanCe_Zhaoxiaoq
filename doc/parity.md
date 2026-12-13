@@ -7,6 +7,21 @@ points at something that runs.
 
 ## How to read this file
 
+2026-12-08 frontend update: simulation remains `part` pending real-account browser integration. The production-registered simulation workspace menu contains grid simulation and tenant-admin permission management pages. Effective generic SIMULATION:WRITE (including supported ALL wildcards) controls menu visibility, engineer identity and page guards. Legacy dev URLs use the same guards. Existing backend role/group APIs grant scoped permissions; offline tests cover grants, conflicts, menus and route access. No backend changes are included.
+
+Course extension (2026-12-07): grid simulation is `part`. The development page at
+`/dev/simulation` now calls the authenticated simulation API from the separate
+backend branch, validates results, and displays loading, success and error states.
+It no longer supplies sample voltages. Offline tests cover request/state handling;
+real backend calls and role/permission behaviour are not verified. The API is absent
+from this branch's core until backend integration; contract checks should report
+that gap. No exception is added to conceal it.
+
+The development entrance at `/dev/entrance` displays the current platform session
+and a login link. Formal role-aware menu integration is still pending. The manual
+OpenApiPaths augmentation in `api/console/simulation.ts` is temporary and must be
+removed when the backend OpenAPI declarations are regenerated.
+
 | Column | Meaning |
 | --- | --- |
 | API | `yes` when a REST controller exists and is reachable in the running core |
@@ -316,3 +331,5 @@ Planned targets:
 
 Nothing is dropped yet. Every entry added here needs a reason and a date, and
 must be reflected in `readme.md`.
+
+- 2026-12-09：前端仿真权限查询失败时保留基础账号登录，默认不授予仿真能力。离线登录回归覆盖超时、网络/HTTP 错误、认证失效、普通账号及切换账号；实际浏览器故障注入验证待完成。
