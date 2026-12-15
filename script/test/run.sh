@@ -22,7 +22,7 @@ module_tests=(
   "common/data:PermissionModelTest,SchedulerScheduleTest"
   "common/transport/mqtt:MqttTopicMatchingTest"
   "common/transport/lwm2m:LwM2MTopicParsingTest"
-  "application:ReportStoreContractTest,CustomerAssignmentRoutesTest,SimulationControllerTest,SimulationServiceReapTest"
+  "application:ReportStoreContractTest,CustomerAssignmentRoutesTest,SimulationControllerTest,SimulationServiceReapTest,SimulationServiceContractTest"
   "common/queue:PropertyUtilsTest,QueueKeyTest,PartitionChangeEventTest"
 )
 
@@ -48,11 +48,14 @@ java_tests() {
   # runtime provider or the build plugins yet — offline mode fails there.
   local mvn_mode=(-o)
   if [ "${SC_TEST_ONLINE:-0}" = "1" ]; then mvn_mode=(); fi
+  # Shallow clones and detached worktrees cannot resolve the git commit for the
+  # git-commit-id plugin; these tests do not read that property.
+  local git_mode=(-Dmaven.gitcommitid.skip=true)
   for entry in "${module_tests[@]}"; do
     local module="${entry%%:*}"
     local tests="${entry#*:}"
     echo "--- $module: $tests"
-    if ! mvn "${mvn_mode[@]}" -q -f deliverable/core/src/pom.xml -pl "$module" \
+    if ! mvn "${mvn_mode[@]}" "${git_mode[@]}" -q -f deliverable/core/src/pom.xml -pl "$module" \
         -Dtest="$tests" -DfailIfNoSpecifiedTests=false test >/tmp/sc-test.log 2>&1; then
       echo "    FAILED"
       grep -E "Tests run:|ERROR\]|FAILURE" /tmp/sc-test.log | head -20
@@ -69,16 +72,22 @@ java_tests_all() {
   mvn -o -f deliverable/core/src/pom.xml test
 }
 
+# python3 is the usual name; Windows Git Bash only ships `python`.
+python_runner() {
+  local py="${PYTHON:-python3}"
+  if command -v "$py" >/dev/null 2>&1; then echo "$py"; else echo python; fi
+}
+
 api_tests() {
-  python3 -m unittest discover -s script/test -p 'test_api_contract.py' -v
+  "$(python_runner)" -m unittest discover -s script/test -p 'test_api_contract.py' -v
 }
 
 parity_tests() {
-  python3 -m unittest discover -s script/test -p 'test_parity.py' -v
+  "$(python_runner)" -m unittest discover -s script/test -p 'test_parity.py' -v
 }
 
 ui_contract_tests() {
-  python3 -m unittest discover -s script/test -p 'test_ui_contract.py' -v
+  "$(python_runner)" -m unittest discover -s script/test -p 'test_ui_contract.py' -v
 }
 
 # The simulation kernel's own behaviour tests live next to the kernel, not under
@@ -98,7 +107,7 @@ simulation_tests() {
 }
 
 ui_simulation_tests() {
-  node --experimental-vm-modules --test script/test/simulation-ui.test.mjs
+  node --experimental-vm-modules --test script/test/simulation-ui.test.mjs script/test/simulation-nine-node.test.mjs
 }
 
 ui_browser_tests() {
