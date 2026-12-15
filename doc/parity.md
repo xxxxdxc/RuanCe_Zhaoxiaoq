@@ -333,3 +333,5 @@ Nothing is dropped yet. Every entry added here needs a reason and a date, and
 must be reflected in `readme.md`.
 
 - 2026-12-09：前端仿真权限查询失败时保留基础账号登录，默认不授予仿真能力。离线登录回归覆盖超时、网络/HTTP 错误、认证失效、普通账号及切换账号；实际浏览器故障注入验证待完成。
+
+- 2026-12-14：仿真页面与授权表单复用全局主题令牌，随平台明暗模式更新，不维护独立主题状态。

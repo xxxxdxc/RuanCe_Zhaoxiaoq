@@ -241,10 +241,13 @@ label {
 input,
 select {
   padding: 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid hsl(var(--border));
   border-radius: 8px;
-  background: #fff;
-  color: #1f2937;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+}
+input::placeholder {
+  color: hsl(var(--muted-foreground));
 }
 input {
   width: min(100%, 360px);
@@ -257,10 +260,10 @@ select {
 }
 button {
   padding: 10px 18px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid hsl(var(--border));
   border-radius: 8px;
-  background: #fff;
-  color: #334155;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
   cursor: pointer;
 }
 button:disabled {
@@ -268,9 +271,9 @@ button:disabled {
   opacity: 0.5;
 }
 .primary {
-  border-color: #6d28d9;
-  background: #6d28d9;
-  color: #fff;
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }
 .pagination {
   display: flex;
@@ -279,14 +282,14 @@ button:disabled {
   margin: 16px 0;
 }
 .hint {
-  color: #64748b;
+  color: hsl(var(--muted-foreground));
   font-size: 13px;
 }
 .confirmation {
   padding: 20px;
-  border: 1px solid #c4b5fd;
+  border: 1px solid hsl(var(--primary) / 40%);
   border-radius: 12px;
-  background: #f5f3ff;
+  background: hsl(var(--primary) / 8%);
 }
 .confirmation button {
   margin-right: 12px;
@@ -297,17 +300,17 @@ button:disabled {
   border-radius: 8px;
 }
 .error {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: hsl(var(--destructive) / 12%);
+  color: hsl(var(--foreground));
 }
 .success {
-  background: #ecfdf5;
-  color: #047857;
+  background: hsl(var(--success) / 12%);
+  color: hsl(var(--foreground));
 }
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #a78bfa;
+  outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
 </style>

@@ -657,3 +657,5 @@
 - The full backend checkout could not be completed: GitHub was unreachable during two attempts (`GnuTLS recv error`, then connection timeout). `deliverable/core/src` therefore currently contains the modules that were available in the sparse checkout; missing modules and SQL resources must be re-imported when the network is available.
 
 - 2026-12-09：仿真权限查询增加 5 秒超时与失败降级，保留普通登录并隐藏仿真能力；保留认证失效处理，补充真实登录流程的离线回归测试。
+
+- 2026-12-14：电网仿真和仿真权限授权页面使用平台主题变量，背景、文字、表单、按钮及提示状态跟随浅色/深色模式。
