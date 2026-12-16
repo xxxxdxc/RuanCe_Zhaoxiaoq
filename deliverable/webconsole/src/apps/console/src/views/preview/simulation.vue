@@ -34,7 +34,7 @@ const permissionSessionKey = computed(
 const accountName = computed(
   () => userStore.userInfo?.username || '已登录账号',
 );
-const { error, reset, result, run, running } = useSimulation({
+const { elapsedMs, error, reset, result, run, running } = useSimulation({
   getSessionKey: () =>
     loggedIn.value
       ? `${authStore.sessionVersion}:${userStore.userInfo?.userId ?? ''}`
@@ -88,6 +88,12 @@ function formatVoltage(value: number): string {
 function formatVmPu(value: number): string {
   return formatHalfUp(value, 6);
 }
+
+const elapsedText = computed(() => {
+  if (elapsedMs.value === null) return '';
+  return `${formatHalfUp(Math.max(0, elapsedMs.value) / 1000, 2)} s`;
+});
+const elapsedLabel = computed(() => `前端总耗时 ${elapsedText.value}`);
 
 const sortedBuses = computed(() =>
   [...(result.value?.buses ?? [])].sort((a, b) => a.id - b.id),
@@ -183,6 +189,15 @@ async function handleRun() {
               {{ statusLabel }}
             </span>
           </div>
+          <p
+            v-if="elapsedMs !== null"
+            class="elapsed"
+            data-testid="elapsed"
+            :aria-label="elapsedLabel"
+            :title="elapsedLabel"
+          >
+            前端总耗时：<strong>{{ elapsedText }}</strong>
+          </p>
           <div v-if="result" class="result-grid" aria-live="polite">
             <div>
               <span class="result-label">指定节点</span
@@ -479,6 +494,16 @@ h2 {
 .status.failed {
   background: #fef2f2;
   color: #b91c1c;
+}
+.elapsed {
+  margin: 0 0 16px;
+  color: #475569;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.elapsed strong {
+  color: #1f2937;
+  font-weight: 600;
 }
 .error-placeholder.has-error {
   border-color: #fca5a5;
