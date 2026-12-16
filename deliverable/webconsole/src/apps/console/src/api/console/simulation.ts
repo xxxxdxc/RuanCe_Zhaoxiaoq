@@ -142,11 +142,9 @@ function parseResult(value: unknown, caseId: string): SimulationResult {
     throw new Error(INVALID_RESULT_MESSAGE);
   }
   const buses = value.buses.map((bus) => parseBus(bus));
+  // parseBus bounds ids to 1..9, so nine unique ids cover every bus exactly once.
   const ids = new Set(buses.map((bus) => bus.id));
   if (ids.size !== EXPECTED_BUS_COUNT) throw new Error(INVALID_RESULT_MESSAGE);
-  for (let id = 1; id <= EXPECTED_BUS_COUNT; id++) {
-    if (!ids.has(id)) throw new Error(INVALID_RESULT_MESSAGE);
-  }
   if (node.bus_id !== CHECK_BUS_ID || !isFiniteNumber(node.vm_pu)) {
     throw new Error(INVALID_RESULT_MESSAGE);
   }
@@ -158,7 +156,6 @@ function parseResult(value: unknown, caseId: string): SimulationResult {
   ) {
     throw new Error(INVALID_RESULT_MESSAGE);
   }
-  buses.sort((a, b) => a.id - b.id);
   return {
     case_id: caseId,
     f_hz: EXPECTED_FREQUENCY_HZ,

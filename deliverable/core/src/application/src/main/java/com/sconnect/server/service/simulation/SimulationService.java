@@ -190,14 +190,14 @@ public class SimulationService {
         if (!converged.booleanValue()) {
             return result;
         }
-        requireMatchingCase(caseId, result);
+        requireMatchingCaseAndFrequency(caseId, result);
         JsonNode checkBus = requireNineBuses(result);
         requireConsistentCheckNode(result, checkBus);
         return result;
     }
 
     /** Top-level identification: the answer must be for the requested case at the fixed frequency. */
-    private void requireMatchingCase(String caseId, JsonNode result) throws SconnectException {
+    private void requireMatchingCaseAndFrequency(String caseId, JsonNode result) throws SconnectException {
         JsonNode caseNode = result.get("case_id");
         if (caseNode == null || !caseNode.isTextual() || !caseId.equals(caseNode.textValue())) {
             throw invalidKernelResult("case_id does not match the requested case " + caseId);
@@ -228,9 +228,6 @@ public class SimulationService {
                 throw invalidKernelResult("missing bus id " + id);
             }
         }
-        if (checkBus == null) {
-            throw invalidKernelResult("missing bus id " + CHECK_BUS_ID);
-        }
         return checkBus;
     }
 
@@ -245,9 +242,8 @@ public class SimulationService {
         }
         requireFiniteNumber(bus.get("vm_pu"), "buses[" + id + "].vm_pu");
         requireFiniteNumber(bus.get("va_degree"), "buses[" + id + "].va_degree");
-        JsonNode voltage = bus.get("voltage_kv");
-        if (voltage == null || !voltage.isNumber() || !Double.isFinite(voltage.doubleValue())
-                || voltage.doubleValue() <= 0) {
+        double voltage = requireFiniteNumber(bus.get("voltage_kv"), "buses[" + id + "].voltage_kv");
+        if (voltage <= 0) {
             throw invalidKernelResult("buses[" + id + "].voltage_kv must be a finite positive number");
         }
         JsonNode unit = bus.get("unit");
@@ -271,14 +267,12 @@ public class SimulationService {
         if (checkUnit == null || !checkUnit.isTextual() || !VOLTAGE_UNIT.equals(checkUnit.textValue())) {
             throw invalidKernelResult("check_node.unit must be " + VOLTAGE_UNIT);
         }
-        JsonNode checkVoltage = checkNode.get("voltage_kv");
-        if (checkVoltage == null || !checkVoltage.isNumber() || !Double.isFinite(checkVoltage.doubleValue())
-                || Double.compare(checkVoltage.doubleValue(), checkBus.get("voltage_kv").doubleValue()) != 0) {
+        double checkVoltage = requireFiniteNumber(checkNode.get("voltage_kv"), "check_node.voltage_kv");
+        if (Double.compare(checkVoltage, checkBus.get("voltage_kv").doubleValue()) != 0) {
             throw invalidKernelResult("check_node.voltage_kv must match Bus " + CHECK_BUS_ID);
         }
-        JsonNode checkVmPu = checkNode.get("vm_pu");
-        if (checkVmPu == null || !checkVmPu.isNumber() || !Double.isFinite(checkVmPu.doubleValue())
-                || Double.compare(checkVmPu.doubleValue(), checkBus.get("vm_pu").doubleValue()) != 0) {
+        double checkVmPu = requireFiniteNumber(checkNode.get("vm_pu"), "check_node.vm_pu");
+        if (Double.compare(checkVmPu, checkBus.get("vm_pu").doubleValue()) != 0) {
             throw invalidKernelResult("check_node.vm_pu must match Bus " + CHECK_BUS_ID);
         }
     }
@@ -294,10 +288,11 @@ public class SimulationService {
         return id;
     }
 
-    private void requireFiniteNumber(JsonNode node, String label) throws SconnectException {
+    private double requireFiniteNumber(JsonNode node, String label) throws SconnectException {
         if (node == null || !node.isNumber() || !Double.isFinite(node.doubleValue())) {
             throw invalidKernelResult(label + " must be a finite number");
         }
+        return node.doubleValue();
     }
 
     private SconnectException invalidKernelResult(String detail) {

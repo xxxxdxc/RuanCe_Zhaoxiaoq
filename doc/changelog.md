@@ -16,6 +16,8 @@
 - The server now validates the kernel output against the result contract: malformed
   or inconsistent output fails explicitly instead of returning a bad result marked
   `converged=true`.
+- Updated the grid simulation parity description (nine-node results, sorting,
+  elapsed time, result contract validation and current verification evidence).
 
 ## 2026-12-08
 
