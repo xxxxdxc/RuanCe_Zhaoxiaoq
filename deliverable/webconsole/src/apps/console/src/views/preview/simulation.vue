@@ -4,6 +4,8 @@ import { useRoute } from 'vue-router';
 
 import { useAccessStore, useUserStore } from '@vben/stores';
 
+import type { SimulationBus } from '#/api/console/simulation';
+
 import { runSimulation } from '#/api/console/simulation';
 import { useAuthStore } from '#/store';
 
@@ -95,12 +97,44 @@ const elapsedText = computed(() => {
 });
 const elapsedLabel = computed(() => `前端总耗时 ${elapsedText.value}`);
 
+type BusSortMode = 'id-asc' | 'id-desc' | 'voltage-asc' | 'voltage-desc';
+
+const DEFAULT_SORT_MODE: BusSortMode = 'id-asc';
+const sortMode = ref<BusSortMode>(DEFAULT_SORT_MODE);
+// A new batch of results (new run, case change, account switch) starts from id-asc.
+watch(result, () => {
+  sortMode.value = DEFAULT_SORT_MODE;
+});
+
+function compareBuses(a: SimulationBus, b: SimulationBus): number {
+  switch (sortMode.value) {
+    case 'id-desc': {
+      return b.id - a.id;
+    }
+    case 'voltage-asc': {
+      // Raw numeric values, not the rounded display strings; ties fall back to id asc.
+      return a.voltage_kv - b.voltage_kv || a.id - b.id;
+    }
+    case 'voltage-desc': {
+      return b.voltage_kv - a.voltage_kv || a.id - b.id;
+    }
+    default: {
+      return a.id - b.id;
+    }
+  }
+}
+
 const sortedBuses = computed(() =>
-  [...(result.value?.buses ?? [])].sort((a, b) => a.id - b.id),
+  [...(result.value?.buses ?? [])].sort(compareBuses),
 );
 const hasNineNodeResult = computed(() => sortedBuses.value.length > 0);
 
+function setSortMode(mode: BusSortMode) {
+  sortMode.value = mode;
+}
+
 async function handleRun() {
+  sortMode.value = DEFAULT_SORT_MODE;
   await run(caseId.value);
 }
 </script>
@@ -228,6 +262,48 @@ async function handleRun() {
           </p>
           <div v-if="hasNineNodeResult" class="nine-node">
             <h3 id="nine-node-heading">九节点电压结果</h3>
+            <div class="sort-toolbar" role="group" aria-label="九节点结果排序">
+              <button
+                type="button"
+                class="sort-button"
+                :class="{ selected: sortMode === 'id-asc' }"
+                :aria-pressed="sortMode === 'id-asc'"
+                data-testid="sort-id-asc"
+                @click="setSortMode('id-asc')"
+              >
+                编号升序
+              </button>
+              <button
+                type="button"
+                class="sort-button"
+                :class="{ selected: sortMode === 'id-desc' }"
+                :aria-pressed="sortMode === 'id-desc'"
+                data-testid="sort-id-desc"
+                @click="setSortMode('id-desc')"
+              >
+                编号降序
+              </button>
+              <button
+                type="button"
+                class="sort-button"
+                :class="{ selected: sortMode === 'voltage-asc' }"
+                :aria-pressed="sortMode === 'voltage-asc'"
+                data-testid="sort-voltage-asc"
+                @click="setSortMode('voltage-asc')"
+              >
+                电压升序
+              </button>
+              <button
+                type="button"
+                class="sort-button"
+                :class="{ selected: sortMode === 'voltage-desc' }"
+                :aria-pressed="sortMode === 'voltage-desc'"
+                data-testid="sort-voltage-desc"
+                @click="setSortMode('voltage-desc')"
+              >
+                电压降序
+              </button>
+            </div>
             <div class="nine-node-scroll">
               <table
                 class="nine-node-table"
@@ -545,6 +621,34 @@ h2 {
   margin: 0 0 12px;
   font-size: 16px;
   font-weight: 600;
+}
+.sort-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sort-button {
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  font-size: 13px;
+}
+.sort-button:hover {
+  border-color: #a78bfa;
+}
+.sort-button.selected {
+  border-color: #6d28d9;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-weight: 600;
+}
+.sort-button:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 2px;
 }
 .nine-node-scroll {
   overflow-x: auto;
