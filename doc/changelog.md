@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-16
+
+- Added the nine-node voltage result table to the simulation page: Bus 1-9 with the
+  actual voltage in kV (two decimals, with a separate kV unit column) and the
+  per-unit value `vm_pu` (six decimals). Rows default to bus-number ascending order,
+  including when the backend returns the buses out of order.
+- Added sorting by bus number or voltage, ascending and descending. Sorting compares
+  the raw numeric voltages, breaks ties by bus number ascending, never triggers a
+  new calculation, and a new run resets the order to bus number ascending.
+- Added the frontend total elapsed time (two-decimal seconds, frozen at the terminal
+  state and still recorded for failed runs).
+- Kept the existing Bus 5 result block and still show its raw voltage precision
+  (`336.5379`) for verification.
+- The server now validates the kernel output against the result contract: malformed
+  or inconsistent output fails explicitly instead of returning a bad result marked
+  `converged=true`.
+- Updated the grid simulation parity description (nine-node results, sorting,
+  elapsed time, result contract validation and current verification evidence).
+
 ## 2026-12-08
 
 - Added a simulation workspace parent menu with grid simulation and tenant-admin-only permission management pages, using existing backend APIs.

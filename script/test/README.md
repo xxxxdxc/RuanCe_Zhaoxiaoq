@@ -22,7 +22,9 @@ that failed rather than a bare assertion.
 | `api` | system-internal API: console calls, generated client, controller mappings | Python, reads sources |
 | `parity` | alignment with the upstream release this product is derived from | Python, reads sources + a committed baseline |
 | `ui` | human interface wiring: routes, handlers, imports, translations | Python, parses components |
+| `ui` (simulation) | frontend simulation API parsing and state contracts | Node test runner, in-memory VM |
 | `ui` (browser, optional) | rendered pages against a mocked API | Playwright |
+| `sim` | simulation kernel output (fixed 60 Hz IEEE 9-bus case) | pytest + pandapower |
 
 The runtime behaviour of a whole deployment — real transports, a real database, a real
 browser — stays where it was: `script/deploy/scenarios.py` (`dashboard`, `alarm`,
@@ -39,6 +41,9 @@ browser — stays where it was: `script/deploy/scenarios.py` (`dashboard`, `alar
 | `common/transport/lwm2m` | `LwM2MTopicParsingTest` | versioned paths (`/3_1.0/0/1`), version fallback, the bootstrap/registration trigger paths |
 | `application` | `ReportStoreContractTest` | `POST /api/v2/report` takes tenant and author from the session *before* the permission check, ignores them in the request body, stores the document byte for byte |
 | `application` | `CustomerAssignmentRoutesTest` | the four dashboard assignment routes exist, are tenant-admin only, and call the DAO with the dashboard tenant; un-publishing without a public customer is a no-op |
+| `application` | `SimulationControllerTest` | `POST /api/simulation/run` request validation, auth and status mapping |
+| `application` | `SimulationServiceReapTest` | idle kernel worker processes are reaped |
+| `application` | `SimulationServiceContractTest` | kernel output contract for the nine-node result: complete buses 1–9, finite positive volts, matching `check_node`, `case_id`, fixed 60 Hz, non-converged or malformed output never returned as `converged=true` |
 
 Add a module test next to the module (`src/test/java/...`) and register it in
 `script/test/run.sh` under `module_tests` so the runner picks it up. `script/test/run.sh
@@ -132,3 +137,26 @@ script/test/run.sh ui                 # the runner skips them while Playwright i
   `ui/` when the behaviour, not the wiring, is what matters.
 
 Simulation login regression also exercises the real auth store and user mapping: permission timeout/network/HTTP failures preserve ordinary login without simulation access; invalid credentials and authentication expiry still reject login, and switching accounts clears old capabilities.
+
+## Simulation nine-node contracts (S1-03)
+
+The IEEE 9-bus result-display work adds tests at four layers. The data, Java contract
+and browser tests are written to fail on the pre-implementation baseline and pass once
+the display and backend validation exist; the kernel and live-API tests already pass.
+
+| File | Layer | Command |
+| --- | --- | --- |
+| `script/simulation/test_nine_node_reference.py` | kernel vs PYPOWER 60 Hz reference, 0.5% per-node tolerance | `SIMULATION_PYTHON_EXECUTABLE=<venv-python> script/test/run.sh sim` |
+| `script/test/simulation-nine-node.test.mjs` | frontend result parsing and state (in-memory VM) | `node --experimental-vm-modules --test script/test/simulation-nine-node.test.mjs` |
+| `script/test/simulation-nine-node-api.test.mjs` | real `POST /api/simulation/run` contract, five-run stability | `node --test script/test/simulation-nine-node-api.test.mjs` (backend on `http://localhost:28180`; `S1_API_BASE`, `S1_API_USER`, `S1_API_PASSWORD`) |
+| `script/test/ui/simulation-nine-node.e2e.mjs` | browser E2E against the real backend + Vite dev server | `S1_UI_BASE=http://localhost:5173 PLAYWRIGHT_CORE_PATH=<dir with node_modules/playwright-core> node --test script/test/ui/simulation-nine-node.e2e.mjs` |
+| `Application:SimulationServiceContractTest` | Java service contract for bad kernel output | `script/test/run.sh java` |
+
+The API and browser suites skip when the backend (or browser tooling) is unreachable
+rather than reporting an environment problem as a product failure. The browser test
+replaces only `/api/simulation/run` responses via `page.route` for its error, sorting,
+timing and rounding cases; the first case uses the real backend end to end.
+
+`run.sh java` passes `-Dmaven.gitcommitid.skip=true` so tests run from shallow clones and
+detached worktrees. On PATH-less Windows setups, put Maven's `bin` on `PATH` and set
+`JAVA_HOME`; the Python suites fall back to `python` when `python3` is not present.

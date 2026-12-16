@@ -7,20 +7,22 @@ points at something that runs.
 
 ## How to read this file
 
-2026-12-08 frontend update: simulation remains `part` pending real-account browser integration. The production-registered simulation workspace menu contains grid simulation and tenant-admin permission management pages. Effective generic SIMULATION:WRITE (including supported ALL wildcards) controls menu visibility, engineer identity and page guards. Legacy dev URLs use the same guards. Existing backend role/group APIs grant scoped permissions; offline tests cover grants, conflicts, menus and route access. No backend changes are included.
-
-Course extension (2026-12-07): grid simulation is `part`. The development page at
-`/dev/simulation` now calls the authenticated simulation API from the separate
-backend branch, validates results, and displays loading, success and error states.
-It no longer supplies sample voltages. Offline tests cover request/state handling;
-real backend calls and role/permission behaviour are not verified. The API is absent
-from this branch's core until backend integration; contract checks should report
-that gap. No exception is added to conceal it.
-
-The development entrance at `/dev/entrance` displays the current platform session
-and a login link. Formal role-aware menu integration is still pending. The manual
-OpenApiPaths augmentation in `api/console/simulation.ts` is temporary and must be
-removed when the backend OpenAPI declarations are regenerated.
+Course extension (2026-12-16): grid simulation remains `part` pending the
+independent S1-05 test pass and browser fault-injection checks. The
+production-registered simulation workspace menu contains grid simulation and
+tenant-admin permission management pages. Effective generic SIMULATION:WRITE
+(including supported ALL wildcards) controls menu visibility, engineer identity and
+page guards; legacy dev URLs use the same guards. Existing backend role/group APIs
+grant scoped permissions, and `POST /api/simulation/run` runs the fixed `ieee9_wscc`
+case. The service validates the kernel result contract before returning it:
+malformed or inconsistent output fails explicitly, while a non-converged result is
+returned as `converged:false`. The page shows the nine-node table (Bus 1-9,
+two-decimal kV voltages, unit column and `vm_pu` at six decimals), sorting by bus
+number or voltage, the frontend total elapsed time and the preserved Bus 5 block
+with raw `336.5379` kV. Verified 2026-12-16 on `feat/s1-04-nine-node`: contract
+tests 10/10, frontend data 12/12, real API 5/5, browser E2E 38/38, existing suites
+still green. Known gaps: real-kernel end-to-end `converged:false`, permission-query
+failure during login and the independent S1-05 rerun.
 
 | Column | Meaning |
 | --- | --- |

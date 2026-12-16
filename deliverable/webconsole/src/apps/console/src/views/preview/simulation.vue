@@ -4,8 +4,11 @@ import { useRoute } from 'vue-router';
 
 import { useAccessStore, useUserStore } from '@vben/stores';
 
+import type { SimulationBus } from '#/api/console/simulation';
+
 import { runSimulation } from '#/api/console/simulation';
 import { useAuthStore } from '#/store';
+import { formatHalfUp } from '#/utils/decimal-format';
 
 import { useSimulation } from './use-simulation';
 import SimulationPermission from './simulation-permission.vue';
@@ -34,7 +37,7 @@ const permissionSessionKey = computed(
 const accountName = computed(
   () => userStore.userInfo?.username || '已登录账号',
 );
-const { error, reset, result, run, running } = useSimulation({
+const { elapsedMs, error, reset, result, run, running } = useSimulation({
   getSessionKey: () =>
     loggedIn.value
       ? `${authStore.sessionVersion}:${userStore.userInfo?.userId ?? ''}`
@@ -52,6 +55,68 @@ const statusLabel = computed(() =>
         ? '计算完成'
         : '待运行',
 );
+
+function formatVoltage(value: number): string {
+  return formatHalfUp(value, 2);
+}
+
+function formatVmPu(value: number): string {
+  return formatHalfUp(value, 6);
+}
+
+const elapsedText = computed(() => {
+  if (elapsedMs.value === null) return '';
+  return `${formatHalfUp(Math.max(0, elapsedMs.value) / 1000, 2)} s`;
+});
+const elapsedLabel = computed(() => `前端总耗时 ${elapsedText.value}`);
+
+type BusSortMode = 'id-asc' | 'id-desc' | 'voltage-asc' | 'voltage-desc';
+
+const DEFAULT_SORT_MODE: BusSortMode = 'id-asc';
+const SORT_OPTIONS: {
+  label: string;
+  mode: BusSortMode;
+  testId: string;
+}[] = [
+  { label: '编号升序', mode: 'id-asc', testId: 'sort-id-asc' },
+  { label: '编号降序', mode: 'id-desc', testId: 'sort-id-desc' },
+  { label: '电压升序', mode: 'voltage-asc', testId: 'sort-voltage-asc' },
+  { label: '电压降序', mode: 'voltage-desc', testId: 'sort-voltage-desc' },
+];
+const sortMode = ref<BusSortMode>(DEFAULT_SORT_MODE);
+// A new batch of results (new run, case change, account switch) starts from id-asc.
+watch(result, () => {
+  sortMode.value = DEFAULT_SORT_MODE;
+});
+
+function compareBuses(
+  a: SimulationBus,
+  b: SimulationBus,
+  mode: BusSortMode,
+): number {
+  switch (mode) {
+    case 'id-desc': {
+      return b.id - a.id;
+    }
+    case 'voltage-asc': {
+      // Raw numeric values, not the rounded display strings; ties fall back to id asc.
+      return a.voltage_kv - b.voltage_kv || a.id - b.id;
+    }
+    case 'voltage-desc': {
+      return b.voltage_kv - a.voltage_kv || a.id - b.id;
+    }
+    default: {
+      return a.id - b.id;
+    }
+  }
+}
+
+const sortedBuses = computed(() =>
+  [...(result.value?.buses ?? [])].sort((a, b) =>
+    compareBuses(a, b, sortMode.value),
+  ),
+);
+const hasNineNodeResult = computed(() => sortedBuses.value.length > 0);
 
 async function handleRun() {
   await run(caseId.value);
@@ -142,6 +207,15 @@ async function handleRun() {
               {{ statusLabel }}
             </span>
           </div>
+          <p
+            v-if="elapsedMs !== null"
+            class="elapsed"
+            data-testid="elapsed"
+            :aria-label="elapsedLabel"
+            :title="elapsedLabel"
+          >
+            前端总耗时：<strong>{{ elapsedText }}</strong>
+          </p>
           <div v-if="result" class="result-grid" aria-live="polite">
             <div>
               <span class="result-label">指定节点</span
@@ -150,7 +224,14 @@ async function handleRun() {
             <div>
               <span class="result-label">节点电压</span
               ><strong
-                >{{ result.check_node.voltage_kv.toFixed(2) }}
+                >{{ formatVoltage(result.check_node.voltage_kv) }}
+                <small>{{ result.check_node.unit }}</small></strong
+              >
+            </div>
+            <div>
+              <span class="result-label">原始电压（未舍入）</span
+              ><strong
+                >{{ result.check_node.voltage_kv }}
                 <small>{{ result.check_node.unit }}</small></strong
               >
             </div>
@@ -165,11 +246,56 @@ async function handleRun() {
             }}
           </p>
           <p v-if="result" class="helper">
-            算例：{{ result.case_id }}；后端原始电压：{{
-              result.check_node.voltage_kv
-            }}
-            {{ result.check_node.unit }}（保留返回精度，供核对）。
+            算例：{{ result.case_id }}；上方“原始电压”为后端返回精度，供核对。
           </p>
+          <div v-if="hasNineNodeResult" class="nine-node">
+            <h3 id="nine-node-heading">九节点电压结果</h3>
+            <div class="sort-toolbar" role="group" aria-label="九节点结果排序">
+              <button
+                v-for="option in SORT_OPTIONS"
+                :key="option.mode"
+                type="button"
+                class="sort-button"
+                :class="{ selected: sortMode === option.mode }"
+                :aria-pressed="sortMode === option.mode"
+                :data-testid="option.testId"
+                @click="sortMode = option.mode"
+              >
+                {{ option.label }}
+              </button>
+            </div>
+            <div class="nine-node-scroll">
+              <table
+                class="nine-node-table"
+                data-testid="nine-node-table"
+                aria-labelledby="nine-node-heading"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">节点编号</th>
+                    <th scope="col">实际电压</th>
+                    <th scope="col">单位</th>
+                    <th scope="col">标幺值 vm_pu</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="bus in sortedBuses"
+                    :key="bus.id"
+                    data-testid="bus-row"
+                    :data-bus-id="bus.id"
+                  >
+                    <td>Bus {{ bus.id }}</td>
+                    <td data-testid="bus-voltage">
+                      {{ formatVoltage(bus.voltage_kv) }}
+                    </td>
+                    <td data-testid="bus-unit">kV</td>
+                    <td data-testid="bus-vm-pu">{{ formatVmPu(bus.vm_pu) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
         <section
           class="error-placeholder"
@@ -405,6 +531,16 @@ h2 {
   background: #fef2f2;
   color: #b91c1c;
 }
+.elapsed {
+  margin: 0 0 16px;
+  color: #475569;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.elapsed strong {
+  color: #1f2937;
+  font-weight: 600;
+}
 .error-placeholder.has-error {
   border-color: #fca5a5;
   background: #fef2f2;
@@ -437,6 +573,69 @@ h2 {
 .result-grid small {
   font-size: 18px;
   font-weight: 400;
+}
+.nine-node {
+  margin-top: 24px;
+}
+.nine-node h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.sort-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sort-button {
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  font-size: 13px;
+}
+.sort-button:hover {
+  border-color: #a78bfa;
+}
+.sort-button.selected {
+  border-color: #6d28d9;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-weight: 600;
+}
+.sort-button:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 2px;
+}
+.nine-node-scroll {
+  overflow-x: auto;
+}
+.nine-node-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.nine-node-table th,
+.nine-node-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  white-space: nowrap;
+}
+.nine-node-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nine-node-table td {
+  font-size: 14px;
+}
+.nine-node-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 .error-placeholder {
   margin-top: 24px;
