@@ -100,14 +100,28 @@ const elapsedLabel = computed(() => `前端总耗时 ${elapsedText.value}`);
 type BusSortMode = 'id-asc' | 'id-desc' | 'voltage-asc' | 'voltage-desc';
 
 const DEFAULT_SORT_MODE: BusSortMode = 'id-asc';
+const SORT_OPTIONS: {
+  label: string;
+  mode: BusSortMode;
+  testId: string;
+}[] = [
+  { label: '编号升序', mode: 'id-asc', testId: 'sort-id-asc' },
+  { label: '编号降序', mode: 'id-desc', testId: 'sort-id-desc' },
+  { label: '电压升序', mode: 'voltage-asc', testId: 'sort-voltage-asc' },
+  { label: '电压降序', mode: 'voltage-desc', testId: 'sort-voltage-desc' },
+];
 const sortMode = ref<BusSortMode>(DEFAULT_SORT_MODE);
 // A new batch of results (new run, case change, account switch) starts from id-asc.
 watch(result, () => {
   sortMode.value = DEFAULT_SORT_MODE;
 });
 
-function compareBuses(a: SimulationBus, b: SimulationBus): number {
-  switch (sortMode.value) {
+function compareBuses(
+  a: SimulationBus,
+  b: SimulationBus,
+  mode: BusSortMode,
+): number {
+  switch (mode) {
     case 'id-desc': {
       return b.id - a.id;
     }
@@ -125,16 +139,13 @@ function compareBuses(a: SimulationBus, b: SimulationBus): number {
 }
 
 const sortedBuses = computed(() =>
-  [...(result.value?.buses ?? [])].sort(compareBuses),
+  [...(result.value?.buses ?? [])].sort((a, b) =>
+    compareBuses(a, b, sortMode.value),
+  ),
 );
 const hasNineNodeResult = computed(() => sortedBuses.value.length > 0);
 
-function setSortMode(mode: BusSortMode) {
-  sortMode.value = mode;
-}
-
 async function handleRun() {
-  sortMode.value = DEFAULT_SORT_MODE;
   await run(caseId.value);
 }
 </script>
@@ -268,44 +279,16 @@ async function handleRun() {
             <h3 id="nine-node-heading">九节点电压结果</h3>
             <div class="sort-toolbar" role="group" aria-label="九节点结果排序">
               <button
+                v-for="option in SORT_OPTIONS"
+                :key="option.mode"
                 type="button"
                 class="sort-button"
-                :class="{ selected: sortMode === 'id-asc' }"
-                :aria-pressed="sortMode === 'id-asc'"
-                data-testid="sort-id-asc"
-                @click="setSortMode('id-asc')"
+                :class="{ selected: sortMode === option.mode }"
+                :aria-pressed="sortMode === option.mode"
+                :data-testid="option.testId"
+                @click="sortMode = option.mode"
               >
-                编号升序
-              </button>
-              <button
-                type="button"
-                class="sort-button"
-                :class="{ selected: sortMode === 'id-desc' }"
-                :aria-pressed="sortMode === 'id-desc'"
-                data-testid="sort-id-desc"
-                @click="setSortMode('id-desc')"
-              >
-                编号降序
-              </button>
-              <button
-                type="button"
-                class="sort-button"
-                :class="{ selected: sortMode === 'voltage-asc' }"
-                :aria-pressed="sortMode === 'voltage-asc'"
-                data-testid="sort-voltage-asc"
-                @click="setSortMode('voltage-asc')"
-              >
-                电压升序
-              </button>
-              <button
-                type="button"
-                class="sort-button"
-                :class="{ selected: sortMode === 'voltage-desc' }"
-                :aria-pressed="sortMode === 'voltage-desc'"
-                data-testid="sort-voltage-desc"
-                @click="setSortMode('voltage-desc')"
-              >
-                电压降序
+                {{ option.label }}
               </button>
             </div>
             <div class="nine-node-scroll">

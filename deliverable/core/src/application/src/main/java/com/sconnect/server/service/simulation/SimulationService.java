@@ -190,6 +190,14 @@ public class SimulationService {
         if (!converged.booleanValue()) {
             return result;
         }
+        requireMatchingCase(caseId, result);
+        JsonNode checkBus = requireNineBuses(result);
+        requireConsistentCheckNode(result, checkBus);
+        return result;
+    }
+
+    /** Top-level identification: the answer must be for the requested case at the fixed frequency. */
+    private void requireMatchingCase(String caseId, JsonNode result) throws SconnectException {
         JsonNode caseNode = result.get("case_id");
         if (caseNode == null || !caseNode.isTextual() || !caseId.equals(caseNode.textValue())) {
             throw invalidKernelResult("case_id does not match the requested case " + caseId);
@@ -199,6 +207,10 @@ public class SimulationService {
                 || Double.compare(frequency.doubleValue(), EXPECTED_FREQUENCY_HZ) != 0) {
             throw invalidKernelResult("f_hz must be exactly " + EXPECTED_FREQUENCY_HZ);
         }
+    }
+
+    /** Buses 1-9 exactly once, each with finite values and a kV-unit voltage; returns Bus 5. */
+    private JsonNode requireNineBuses(JsonNode result) throws SconnectException {
         JsonNode buses = result.get("buses");
         if (buses == null || !buses.isArray() || buses.size() != EXPECTED_BUS_COUNT) {
             throw invalidKernelResult("buses must contain exactly " + EXPECTED_BUS_COUNT + " entries");
@@ -206,24 +218,7 @@ public class SimulationService {
         Set<Integer> seenIds = new HashSet<>();
         JsonNode checkBus = null;
         for (JsonNode bus : buses) {
-            if (bus == null || !bus.isObject()) {
-                throw invalidKernelResult("each buses entry must be an object");
-            }
-            int id = requireBusId(bus.get("id"));
-            if (!seenIds.add(id)) {
-                throw invalidKernelResult("duplicate bus id " + id);
-            }
-            requireFiniteNumber(bus.get("vm_pu"), "buses[" + id + "].vm_pu");
-            requireFiniteNumber(bus.get("va_degree"), "buses[" + id + "].va_degree");
-            JsonNode voltage = bus.get("voltage_kv");
-            if (voltage == null || !voltage.isNumber() || !Double.isFinite(voltage.doubleValue())
-                    || voltage.doubleValue() <= 0) {
-                throw invalidKernelResult("buses[" + id + "].voltage_kv must be a finite positive number");
-            }
-            JsonNode unit = bus.get("unit");
-            if (unit != null && !(unit.isTextual() && VOLTAGE_UNIT.equals(unit.textValue()))) {
-                throw invalidKernelResult("buses[" + id + "].unit must be " + VOLTAGE_UNIT);
-            }
+            int id = requireBusEntry(bus, seenIds);
             if (id == CHECK_BUS_ID) {
                 checkBus = bus;
             }
@@ -236,6 +231,34 @@ public class SimulationService {
         if (checkBus == null) {
             throw invalidKernelResult("missing bus id " + CHECK_BUS_ID);
         }
+        return checkBus;
+    }
+
+    /** Validates one bus row and records its id; returns the bus id. */
+    private int requireBusEntry(JsonNode bus, Set<Integer> seenIds) throws SconnectException {
+        if (bus == null || !bus.isObject()) {
+            throw invalidKernelResult("each buses entry must be an object");
+        }
+        int id = requireBusId(bus.get("id"));
+        if (!seenIds.add(id)) {
+            throw invalidKernelResult("duplicate bus id " + id);
+        }
+        requireFiniteNumber(bus.get("vm_pu"), "buses[" + id + "].vm_pu");
+        requireFiniteNumber(bus.get("va_degree"), "buses[" + id + "].va_degree");
+        JsonNode voltage = bus.get("voltage_kv");
+        if (voltage == null || !voltage.isNumber() || !Double.isFinite(voltage.doubleValue())
+                || voltage.doubleValue() <= 0) {
+            throw invalidKernelResult("buses[" + id + "].voltage_kv must be a finite positive number");
+        }
+        JsonNode unit = bus.get("unit");
+        if (unit != null && !(unit.isTextual() && VOLTAGE_UNIT.equals(unit.textValue()))) {
+            throw invalidKernelResult("buses[" + id + "].unit must be " + VOLTAGE_UNIT);
+        }
+        return id;
+    }
+
+    /** {@code check_node} must name Bus 5 in kV and repeat its voltage and per-unit value. */
+    private void requireConsistentCheckNode(JsonNode result, JsonNode checkBus) throws SconnectException {
         JsonNode checkNode = result.get("check_node");
         if (checkNode == null || !checkNode.isObject()) {
             throw invalidKernelResult("check_node must be an object");
@@ -258,7 +281,6 @@ public class SimulationService {
                 || Double.compare(checkVmPu.doubleValue(), checkBus.get("vm_pu").doubleValue()) != 0) {
             throw invalidKernelResult("check_node.vm_pu must match Bus " + CHECK_BUS_ID);
         }
-        return result;
     }
 
     private int requireBusId(JsonNode node) throws SconnectException {
