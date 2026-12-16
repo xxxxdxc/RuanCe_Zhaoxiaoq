@@ -53,6 +53,47 @@ const statusLabel = computed(() =>
         : '待运行',
 );
 
+function incrementDecimalDigits(digitsText: string): string {
+  const digits = digitsText.split('');
+  let carry = 1;
+  for (let i = digits.length - 1; i >= 0 && carry > 0; i--) {
+    const sum = Number(digits[i]) + carry;
+    digits[i] = String(sum % 10);
+    carry = Math.floor(sum / 10);
+  }
+  return (carry > 0 ? '1' : '') + digits.join('');
+}
+
+/** Decimal half-up formatting; avoids binary toFixed rounding drift (e.g. 336.535 -> 336.54). */
+function formatHalfUp(value: number, places: number): string {
+  if (!Number.isFinite(value)) return '—';
+  const negative = value < 0;
+  const raw = Math.abs(value).toString();
+  if (raw.includes('e')) return value.toFixed(places);
+  const [integerPart = '0', fractionPart = ''] = raw.split('.');
+  let scaled = integerPart + fractionPart.slice(0, places).padEnd(places, '0');
+  if (fractionPart.length > places && fractionPart[places] >= '5') {
+    scaled = incrementDecimalDigits(scaled);
+  }
+  const padded = scaled.padStart(places + 1, '0');
+  const head = padded.slice(0, padded.length - places);
+  const tail = padded.slice(padded.length - places);
+  return `${negative ? '-' : ''}${head}.${tail}`;
+}
+
+function formatVoltage(value: number): string {
+  return formatHalfUp(value, 2);
+}
+
+function formatVmPu(value: number): string {
+  return formatHalfUp(value, 6);
+}
+
+const sortedBuses = computed(() =>
+  [...(result.value?.buses ?? [])].sort((a, b) => a.id - b.id),
+);
+const hasNineNodeResult = computed(() => sortedBuses.value.length > 0);
+
 async function handleRun() {
   await run(caseId.value);
 }
@@ -150,7 +191,7 @@ async function handleRun() {
             <div>
               <span class="result-label">节点电压</span
               ><strong
-                >{{ result.check_node.voltage_kv.toFixed(2) }}
+                >{{ formatVoltage(result.check_node.voltage_kv) }}
                 <small>{{ result.check_node.unit }}</small></strong
               >
             </div>
@@ -170,6 +211,40 @@ async function handleRun() {
             }}
             {{ result.check_node.unit }}（保留返回精度，供核对）。
           </p>
+          <div v-if="hasNineNodeResult" class="nine-node">
+            <h3 id="nine-node-heading">九节点电压结果</h3>
+            <div class="nine-node-scroll">
+              <table
+                class="nine-node-table"
+                data-testid="nine-node-table"
+                aria-labelledby="nine-node-heading"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">节点编号</th>
+                    <th scope="col">实际电压</th>
+                    <th scope="col">单位</th>
+                    <th scope="col">标幺值 vm_pu</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="bus in sortedBuses"
+                    :key="bus.id"
+                    data-testid="bus-row"
+                    :data-bus-id="bus.id"
+                  >
+                    <td>Bus {{ bus.id }}</td>
+                    <td data-testid="bus-voltage">
+                      {{ formatVoltage(bus.voltage_kv) }}
+                    </td>
+                    <td data-testid="bus-unit">kV</td>
+                    <td data-testid="bus-vm-pu">{{ formatVmPu(bus.vm_pu) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </section>
         <section
           class="error-placeholder"
@@ -437,6 +512,41 @@ h2 {
 .result-grid small {
   font-size: 18px;
   font-weight: 400;
+}
+.nine-node {
+  margin-top: 24px;
+}
+.nine-node h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.nine-node-scroll {
+  overflow-x: auto;
+}
+.nine-node-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.nine-node-table th,
+.nine-node-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  white-space: nowrap;
+}
+.nine-node-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nine-node-table td {
+  font-size: 14px;
+}
+.nine-node-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 .error-placeholder {
   margin-top: 24px;
