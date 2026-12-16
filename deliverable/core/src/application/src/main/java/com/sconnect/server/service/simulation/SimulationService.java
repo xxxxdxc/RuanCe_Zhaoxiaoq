@@ -242,10 +242,7 @@ public class SimulationService {
         }
         requireFiniteNumber(bus.get("vm_pu"), "buses[" + id + "].vm_pu");
         requireFiniteNumber(bus.get("va_degree"), "buses[" + id + "].va_degree");
-        double voltage = requireFiniteNumber(bus.get("voltage_kv"), "buses[" + id + "].voltage_kv");
-        if (voltage <= 0) {
-            throw invalidKernelResult("buses[" + id + "].voltage_kv must be a finite positive number");
-        }
+        requirePositiveFiniteNumber(bus.get("voltage_kv"), "buses[" + id + "].voltage_kv");
         JsonNode unit = bus.get("unit");
         if (unit != null && !(unit.isTextual() && VOLTAGE_UNIT.equals(unit.textValue()))) {
             throw invalidKernelResult("buses[" + id + "].unit must be " + VOLTAGE_UNIT);
@@ -267,14 +264,8 @@ public class SimulationService {
         if (checkUnit == null || !checkUnit.isTextual() || !VOLTAGE_UNIT.equals(checkUnit.textValue())) {
             throw invalidKernelResult("check_node.unit must be " + VOLTAGE_UNIT);
         }
-        double checkVoltage = requireFiniteNumber(checkNode.get("voltage_kv"), "check_node.voltage_kv");
-        if (Double.compare(checkVoltage, checkBus.get("voltage_kv").doubleValue()) != 0) {
-            throw invalidKernelResult("check_node.voltage_kv must match Bus " + CHECK_BUS_ID);
-        }
-        double checkVmPu = requireFiniteNumber(checkNode.get("vm_pu"), "check_node.vm_pu");
-        if (Double.compare(checkVmPu, checkBus.get("vm_pu").doubleValue()) != 0) {
-            throw invalidKernelResult("check_node.vm_pu must match Bus " + CHECK_BUS_ID);
-        }
+        requireMatchingFiniteNumber(checkNode.get("voltage_kv"), checkBus.get("voltage_kv"), "check_node.voltage_kv");
+        requireMatchingFiniteNumber(checkNode.get("vm_pu"), checkBus.get("vm_pu"), "check_node.vm_pu");
     }
 
     private int requireBusId(JsonNode node) throws SconnectException {
@@ -288,11 +279,25 @@ public class SimulationService {
         return id;
     }
 
-    private double requireFiniteNumber(JsonNode node, String label) throws SconnectException {
+    private void requireFiniteNumber(JsonNode node, String label) throws SconnectException {
         if (node == null || !node.isNumber() || !Double.isFinite(node.doubleValue())) {
             throw invalidKernelResult(label + " must be a finite number");
         }
-        return node.doubleValue();
+    }
+
+    private void requirePositiveFiniteNumber(JsonNode node, String label) throws SconnectException {
+        requireFiniteNumber(node, label);
+        if (node.doubleValue() <= 0) {
+            throw invalidKernelResult(label + " must be a finite positive number");
+        }
+    }
+
+    private void requireMatchingFiniteNumber(JsonNode actual, JsonNode expected, String label)
+            throws SconnectException {
+        requireFiniteNumber(actual, label);
+        if (Double.compare(actual.doubleValue(), expected.doubleValue()) != 0) {
+            throw invalidKernelResult(label + " must match Bus " + CHECK_BUS_ID);
+        }
     }
 
     private SconnectException invalidKernelResult(String detail) {

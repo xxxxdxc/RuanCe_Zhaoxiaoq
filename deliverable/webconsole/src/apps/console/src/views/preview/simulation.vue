@@ -8,6 +8,7 @@ import type { SimulationBus } from '#/api/console/simulation';
 
 import { runSimulation } from '#/api/console/simulation';
 import { useAuthStore } from '#/store';
+import { formatHalfUp } from '#/utils/decimal-format';
 
 import { useSimulation } from './use-simulation';
 import SimulationPermission from './simulation-permission.vue';
@@ -54,34 +55,6 @@ const statusLabel = computed(() =>
         ? '计算完成'
         : '待运行',
 );
-
-function incrementDecimalDigits(digitsText: string): string {
-  const digits = digitsText.split('');
-  let carry = 1;
-  for (let i = digits.length - 1; i >= 0 && carry > 0; i--) {
-    const sum = Number(digits[i]) + carry;
-    digits[i] = String(sum % 10);
-    carry = Math.floor(sum / 10);
-  }
-  return (carry > 0 ? '1' : '') + digits.join('');
-}
-
-/** Decimal half-up formatting; avoids binary toFixed rounding drift (e.g. 336.535 -> 336.54). */
-function formatHalfUp(value: number, places: number): string {
-  if (!Number.isFinite(value)) return '—';
-  const negative = value < 0;
-  const raw = Math.abs(value).toString();
-  if (raw.includes('e')) return value.toFixed(places);
-  const [integerPart = '0', fractionPart = ''] = raw.split('.');
-  let scaled = integerPart + fractionPart.slice(0, places).padEnd(places, '0');
-  if (fractionPart.length > places && fractionPart[places] >= '5') {
-    scaled = incrementDecimalDigits(scaled);
-  }
-  const padded = scaled.padStart(places + 1, '0');
-  const head = padded.slice(0, padded.length - places);
-  const tail = padded.slice(padded.length - places);
-  return `${negative ? '-' : ''}${head}.${tail}`;
-}
 
 function formatVoltage(value: number): string {
   return formatHalfUp(value, 2);
