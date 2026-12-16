@@ -244,6 +244,13 @@ async function handleRun() {
                 <small>{{ result.check_node.unit }}</small></strong
               >
             </div>
+            <div>
+              <span class="result-label">原始电压（未舍入）</span
+              ><strong
+                >{{ result.check_node.voltage_kv }}
+                <small>{{ result.check_node.unit }}</small></strong
+              >
+            </div>
           </div>
           <p v-else class="empty-result">
             {{
@@ -255,10 +262,7 @@ async function handleRun() {
             }}
           </p>
           <p v-if="result" class="helper">
-            算例：{{ result.case_id }}；后端原始电压：{{
-              result.check_node.voltage_kv
-            }}
-            {{ result.check_node.unit }}（保留返回精度，供核对）。
+            算例：{{ result.case_id }}；上方“原始电压”为后端返回精度，供核对。
           </p>
           <div v-if="hasNineNodeResult" class="nine-node">
             <h3 id="nine-node-heading">九节点电压结果</h3>
