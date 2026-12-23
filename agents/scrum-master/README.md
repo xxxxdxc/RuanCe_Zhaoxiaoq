@@ -1,5 +1,7 @@
 # 知识入口与准备自检
 
+[角色知识页与填写模板](knowledge/README.md)
+
 知识入口　[基线](../../doc/baselines.md)、[SDP](../../SDP.md)、[轮次计划](../../templates/sprint/plan.md)、[权限](../../standards/permissions.yaml)。
 
 - 启动授权、基线复跑命令与责任角色　待填写

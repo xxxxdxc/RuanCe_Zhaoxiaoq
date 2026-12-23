@@ -2,6 +2,8 @@
 
 本分支搭建 D1 演练骨架。准备工作从[六人填写导航](agents/README.md)开始，再核对 [SDP](SDP.md)、[基线](doc/baselines.md)、[贡献规则](CONTRIBUTING.md)与当次 Hermes 任务。正式迭代须经组长批准。
 
+轮次索引见 [S1](sprints/S1/README.md)、[S2](sprints/S2/README.md)、[S3](sprints/S3/README.md)、[S4](sprints/S4/README.md)。[团队共享知识库](docs/README.md)由[人工验收与质量度量负责人（团队共享知识库维护人）](templates/acceptance/README.md)维护。另见[工程规范](standards/)与[模板](templates/README.md)。
+
 人类团队确定 GOAL-001 和约束，Architect 维护人管理 [Product Backlog](product-backlog.yaml)。首轮允许候选为空。Scrum Master 按授权发起基线复跑，用可复核的结果代替尚未产生的上轮报告；复跑失败先登记阻塞。Architect Agent 据目标和复跑结果提交带版本的候选提案，保留人类目标。Scrum Master 在 Sprint Backlog 记录本轮选中的候选版本，Architect 再写 SRS。后续轮次使用上轮验收、合并及主线验证记录。
 
 | 任务 | 接着读 | 交付 |

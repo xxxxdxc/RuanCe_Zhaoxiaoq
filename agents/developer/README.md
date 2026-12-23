@@ -1,5 +1,7 @@
 # 知识入口与准备自检
 
+[角色知识页与填写模板](knowledge/README.md)
+
 知识入口　[架构规则](../../standards/architecture.yaml)、[测试索引](../../tests/index.md)、[实现模板](../../templates/sprint/implementation.md)、[权限](../../standards/permissions.yaml)。
 
 | 接入项 | 命令与入口 | 通过判据与证据 |

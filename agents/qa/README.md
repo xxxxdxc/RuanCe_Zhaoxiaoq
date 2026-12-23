@@ -1,5 +1,7 @@
 # 知识入口与准备自检
 
+[角色知识页与填写模板](knowledge/README.md)
+
 知识入口　[测试索引](../../tests/index.md)、[交接](../../templates/handoff/README.md)、[用例模板](../../templates/sprint/test-cases.md)、[权限](../../standards/permissions.yaml)。
 
 - 独立判据来源、版本、单位和阈值　待填写

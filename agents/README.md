@@ -11,20 +11,23 @@
 | Developer | [Lint 与单测接入位](developer/README.md)、[SOUL](developer/SOUL.md)、[TDD 技能](developer/skills/tdd-development/SKILL.md)、[实现记录](../templates/sprint/implementation.md) | 核对 RED、GREEN、重构后复跑、单测与架构 Lint 的证据和拒绝路径 |
 | QA | [判据与自检](qa/README.md)、[SOUL](qa/SOUL.md)、[RED](qa/skills/red-verification/SKILL.md)、[复验](qa/skills/independent-retest/SKILL.md)、[测试计划片段](../templates/sprint/test-plan.md)、[用例](../templates/sprint/test-cases.md)、[冻结](../templates/handoff/freeze.template.json)、[测试报告](../templates/sprint/test-report.md) | 验证设计可收件、缺 RED 阻塞实现、冻结用例遗漏被拒绝 |
 | DevOps | [知识与自检](devops/README.md)、[SOUL](devops/SOUL.md)、[构建技能](devops/skills/candidate-build/SKILL.md)、[宿主机装载与单机准备](devops/runtime.md)、[环境示例](devops/hermes.env.example)、[D1 CI](../.github/workflows/d1-foundation.yml)、[部署记录](../templates/sprint/deployment.md) | 核对五个 Profile 来源一致、看板共用、环境隔离，记录 CI 和 Docker 验证缺项 |
-| 人工验收人 | [验收说明](../templates/acceptance/README.md)、[验收与复验记录](../templates/acceptance/record.template.json)、[参考值与质量度量](../templates/acceptance/quality.md) | 核对独立来源、同一候选、退回复验和度量复算。该角色由人执行 |
+| 人工验收与质量度量负责人（团队共享知识库维护人） | [验收说明](../templates/acceptance/README.md)、[验收与复验记录](../templates/acceptance/record.template.json)、[参考值与质量度量](../templates/acceptance/quality.md)、[团队共享知识库](../docs/README.md) | 核对独立来源、同一候选、退回复验、度量复算及知识来源版本。该角色由人执行 |
 
 每人运行[离线检查](../script/governance/README.md)及 `git diff --check`，并在角色自检表记录正反结果或待运行原因。公开提交使用脱敏数据和证据索引。
+
+角色知识填写入口：[Scrum Master](scrum-master/knowledge/README.md)、[Architect](architect/knowledge/README.md)、[Developer](developer/knowledge/README.md)、[QA](qa/knowledge/README.md)、[DevOps](devops/knowledge/README.md)。各自在自己的目录按模板填写，并使用同一角色 PR 提交。
 
 ## 共用文件的唯一维护边界
 
 | 范围 | 维护角色 |
 |---|---|
 | [仓库入口](../README.md)、[AGENTS](../AGENTS.md)、本导航、[SDP](../SDP.md)、[基线](../doc/baselines.md)、[PR 模板](../.github/pull_request_template.md)、[权限规则](../standards/permissions.yaml)、[交接协议及 schema](../standards/schemas/handoff.schema.json)、[模板索引](../templates/README.md)、计划与阶段门槛 | Scrum Master 汇总提议和审批。QA 维护自己的 Test Plan 片段，由 Scrum Master 纳入轮次计划 |
-| Product Backlog 及 [schema](../standards/schemas/backlog.schema.json)、设计模板、[架构规则](../standards/architecture.yaml)与 [ADR 索引](../docs/adr/README.md) | Architect 维护人。GOAL-001 的目标与约束由人类团队批准。运行时 Architect Agent 提交版本化候选提案 |
+| Product Backlog 及 [schema](../standards/schemas/backlog.schema.json)、设计模板、[架构规则](../standards/architecture.yaml)与 [ADR 决策内容](../docs/adr/README.md) | Architect 维护人。GOAL-001 的目标与约束由人类团队批准。运行时 Architect Agent 提交版本化候选提案 |
 | 架构 Lint 与开发单测 | Developer。规则口径由 Architect 维护，冻结资产由 QA 维护 |
 | [测试资产索引](../tests/index.md)、RED 与冻结模板及其 schema | QA |
 | [候选清单](../templates/evidence/candidate.template.json)及其 schema、[证据布局](../templates/evidence/README.md)、离线检查器与自测、D1 CI、宿主机映射与环境 | DevOps。各领域规则变更由对应维护角色提出 |
-| [人工验收区](../templates/acceptance/README.md)及 [验收 schema](../standards/schemas/acceptance.schema.json) | 人工验收人。验收结论由指定验收人本人签署 |
+| [人工验收区](../templates/acceptance/README.md)、[验收 schema](../standards/schemas/acceptance.schema.json)和[团队共享知识库](../docs/README.md) | 人工验收与质量度量负责人（团队共享知识库维护人）。验收结论由指定验收人本人签署 |
+| [S1](../sprints/S1/README.md)、[S2](../sprints/S2/README.md)、[S3](../sprints/S3/README.md)、[S4](../sprints/S4/README.md)索引 | Scrum Master 汇总。各角色填写自己的轮次产物 |
 
 发现公共文件需要变更时，在角色 PR 写明提议与依赖，由表中维护角色提交对应变更。共享 Hermes Kanban 由 DevOps 配置，Scrum Master 维护任务与调度状态，各 Agent 按授权更新自己的卡。
 
