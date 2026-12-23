@@ -1,0 +1,18 @@
+{
+  "name": "missing-allow",
+  "description": "缺少 --allow 时用法错误（退出 2）",
+  "files": [
+    "script/check/scope.sh"
+  ],
+  "allow": [],
+  "expect_exit": 2,
+  "expect_output_contains": [
+    "缺少 --allow"
+  ],
+  "expect_output_not_contains": [
+    "scope: OK",
+    "scope: FAILED",
+    "越界"
+  ],
+  "check_report": true
+}

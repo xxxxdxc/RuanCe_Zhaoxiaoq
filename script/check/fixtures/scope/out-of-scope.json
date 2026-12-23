@@ -1,0 +1,26 @@
+{
+  "name": "out-of-scope",
+  "description": "改动未命中 --allow 时拒绝（退出 1）；单星号不跨目录",
+  "files": [
+    "script/check/scope.sh",
+    "agents/developer/README.md",
+    "agents/developer/knowledge/notes.md"
+  ],
+  "allow": [
+    "script/check/**",
+    "agents/developer/*"
+  ],
+  "expect_exit": 1,
+  "expect_output_contains": [
+    "越界: agents/developer/knowledge/notes.md",
+    "scope: FAILED",
+    "1 项违规"
+  ],
+  "expect_output_not_contains": [
+    "越界: script/check/scope.sh",
+    "越界: agents/developer/README.md",
+    "受保护路径",
+    "scope: OK"
+  ],
+  "check_report": true
+}

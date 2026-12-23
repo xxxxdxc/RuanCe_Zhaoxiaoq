@@ -1,0 +1,31 @@
+{
+  "name": "protected-path",
+  "description": "受保护路径即使命中 --allow 也拒绝（退出 1）",
+  "files": [
+    "script/check/scope.sh",
+    "standards/architecture.yaml",
+    ".github/workflows/d1-foundation.yml",
+    "tests/example/ExampleTest.java",
+    "SDP.md",
+    "doc/baselines.md"
+  ],
+  "allow": [
+    "**"
+  ],
+  "expect_exit": 1,
+  "expect_output_contains": [
+    "受保护路径: standards/architecture.yaml",
+    "受保护路径: .github/workflows/d1-foundation.yml",
+    "受保护路径: tests/example/ExampleTest.java",
+    "受保护路径: SDP.md",
+    "受保护路径: doc/baselines.md",
+    "scope: FAILED",
+    "5 项违规"
+  ],
+  "expect_output_not_contains": [
+    "越界",
+    "受保护路径: script/check/scope.sh",
+    "scope: OK"
+  ],
+  "check_report": true
+}
