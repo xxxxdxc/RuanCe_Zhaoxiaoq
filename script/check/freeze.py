@@ -195,12 +195,25 @@ def normalise_path(path_text: str) -> str:
     return normalised
 
 
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def sha256_file(path: pathlib.Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(65536), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return sha256_bytes(path.read_bytes())
+
+
+def normalised_digests(raw: bytes) -> set[str]:
+    """Digests of the same bytes with CRLF/LF line endings normalised both ways.
+
+    Manifest digests are computed from the git blob (LF on Linux); a Windows
+    checkout with core.autocrlf=true turns the same file into CRLF. Comparing
+    the normalised bytes avoids a false "digest mismatch" while still rejecting
+    any real content edit.
+    """
+    lf = raw.replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    return {"sha256:" + sha256_bytes(lf), "sha256:" + sha256_bytes(crlf)}
 
 
 def run_git(args: list[str]) -> subprocess.CompletedProcess:
@@ -262,12 +275,15 @@ def evaluate(opts: dict, out: "Output") -> int:
             violations += 1
             out.add(f"  FAIL {rel} 文件不存在")
             continue
-        actual = "sha256:" + sha256_file(target)
-        if actual != expected:
+        raw = target.read_bytes()
+        actual = "sha256:" + sha256_bytes(raw)
+        if actual == expected:
+            out.add(f"  OK   {rel} {expected}")
+        elif expected in normalised_digests(raw):
+            out.add(f"  OK   {rel} {expected}（工作区换行与清单不同，按换行归一化后一致）")
+        else:
             violations += 1
             out.add(f"  FAIL {rel} 摘要不一致: 期望 {expected} 实际 {actual}")
-        else:
-            out.add(f"  OK   {rel} {expected}")
     out.add()
 
     # 2. diff must not touch frozen paths
@@ -481,6 +497,27 @@ def self_test() -> int:
         )
 
         original = frozen.read_bytes()
+        original_digest = digest_of(frozen)
+        lf = original.replace(b"\r\n", b"\n")
+        crlf = lf.replace(b"\n", b"\r\n")
+        write_manifest(manifest, "sha256:" + sha256_bytes(lf))
+        frozen.write_bytes(crlf)
+        code, out, err = run_freeze(ws, "--manifest", str(manifest))
+        check(
+            "工作区 CRLF 与 LF 清单摘要归一化后一致，通过 (0)",
+            code == 0 and "换行归一化后一致" in out and "结果: 通过" in out,
+            f"exit={code}\nstdout:\n{out}\nstderr:\n{err}",
+        )
+        frozen.write_bytes(crlf + b"// tampered\n")
+        code, out, err = run_freeze(ws, "--manifest", str(manifest))
+        check(
+            "CRLF 工作区篡改内容仍失败 (1)",
+            code == 1 and "摘要不一致" in out,
+            f"exit={code}\nstdout:\n{out}\nstderr:\n{err}",
+        )
+        frozen.write_bytes(original)
+        write_manifest(manifest, original_digest)
+
         frozen.write_bytes(original + b"tampered\n")
         code, out, err = run_freeze(ws, "--manifest", str(manifest))
         check(

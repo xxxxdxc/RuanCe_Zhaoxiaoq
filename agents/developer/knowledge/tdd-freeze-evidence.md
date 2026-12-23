@@ -15,7 +15,7 @@
 2. **单测边界**：Developer 可以新增或维护自己的单元测试；新增 Java 单测登记到 `script/test/run.sh` 的 `module_tests`。不得修改、删除、跳过或削弱 QA 冻结清单中的文件与断言。
 3. **变更范围检查**：`bash script/check/scope.sh --base <基线 ref> --allow '<允许 glob>' [--allow '<glob>'...] [--report <file>]`。改动文件取 `git merge-base <base> HEAD`..HEAD 的 `git diff --name-only`；每个文件须命中某个 `--allow`，`standards/**`、`.github/**`、`tests/**`、`SDP.md`、`doc/baselines.md` 命中即拒（即使同时命中 allow）。退出码 0 通过 / 1 违规（逐行 `越界:` / `受保护路径:`）/ 2 用法或环境错误。
 4. **冻结资产保护**：`bash script/check/freeze.sh --manifest <freeze.json> [--base <基线 ref>] [--results <results.json>] [--report <file>]`：
-   - 校验 `files[].path` 存在且 sha256 等于清单 `digest`（不一致/缺文件退 1 并列出路径）；
+   - 校验 `files[].path` 存在且 sha256 等于清单 `digest`（不一致/缺文件退 1 并列出路径）；工作区文件仅换行被 Git 转为 CRLF 时，按 CRLF/LF 归一化后一致也判通过并标注「换行归一化后一致」（避免 `core.autocrlf=true` 的 Windows 检出假失败；内容改动仍失败）；
    - 给出 `--base` 时，diff 不得触碰任一冻结路径（即使摘要一致也拒）；
    - 给出 `--results` 时要求 `test_ids ⊆ executed` 且 `skipped ∩ test_ids = ∅`（列出 `缺失执行:` / `被跳过:`）；
    - **不提供 `--results` 时打印「未验证执行范围」**（执行覆盖与跳过均未校验，不得写成通过）；
@@ -48,6 +48,6 @@ fixtures（`script/check/fixtures/scope/`、`script/check/fixtures/freeze/`，�
 2026-12-23 在 `prep/developer-zhangxiaotong`（基于 `setup/d1-foundation @ 17d4ec9`）实跑：
 
 - `bash script/check/scope.sh --self-test` → 退出 0：`scope self-test: OK（6 个场景全部通过）`。
-- `bash script/check/freeze.sh --self-test` → 退出 0：`freeze self-test: 16/16 通过`。
+- `bash script/check/freeze.sh --self-test` → 退出 0：`freeze self-test: 18/18 通过`。
 - `bash script/check/scope.sh --base setup/d1-foundation --allow 'script/check/**' --allow 'agents/developer/**' --allow 'templates/sprint/implementation.md'` → 退出 0：全部改动在允许范围。
 - 适用范围：仅上述命令、口径与 fixtures；未提供 `--results` 时的执行范围校验明确标注未验证。
