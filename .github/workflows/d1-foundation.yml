@@ -1,0 +1,19 @@
+name: D1 foundation
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate layout and exercise synthetic contracts
+        shell: pwsh
+        run: ./script/governance/check.ps1 -SelfTest

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "acceptance",
+  "type": "object",
+  "required": [
+    "sprint",
+    "pr",
+    "head_sha",
+    "base_sha",
+    "tested_sha",
+    "build_id",
+    "artifact_hash",
+    "record_id",
+    "reviewer_ref",
+    "at",
+    "decision",
+    "checks",
+    "defects"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "sprint": {
+      "type": "string",
+      "pattern": "^S[1-4]$"
+    },
+    "pr": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "head_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "base_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "tested_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "build_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "artifact_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "reviewer_ref": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision": {
+      "enum": [
+        "passed",
+        "returned",
+        "pending"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ac",
+          "steps",
+          "expected",
+          "actual",
+          "evidence_ref"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "ac": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "steps": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "expected": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "actual": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "evidence_ref": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  }
+}

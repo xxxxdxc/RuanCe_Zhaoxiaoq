@@ -43,3 +43,13 @@ Refs:
 - [ ] I did not hand-edit a generated file; I regenerated it with the script named in
       `CONTRIBUTING.md` (API declarations, `doc/widgets.md`, `doc/api-client.md`,
       `doc/upstream-diff.md`).
+
+## SConnect 迭代记录（适用时按阶段补齐）
+
+- 类型与追踪：D1 演练 / 正式增量 / 其他，关联 PBI、AC、TC 和任务。
+- 提审：test_sha、RED 复现、GREEN、重构后复跑、冻结清单、Lint 与 ARCH-01～03。注明未覆盖项及原因。
+- 评审：head_sha、base_sha、实际检查版本、Architect 结论和阻塞项。
+- 评审通过后：tested_sha、build_id、artifact_hash、集成日志和 QA 独立结论索引。
+- 验收后：受控人工验收记录编号、版本核验、合并后代码树与主线验证。
+
+仅填写已发生的步骤。证据单独归档，禁止在公开 PR 中粘贴账号、密钥或内部链接。

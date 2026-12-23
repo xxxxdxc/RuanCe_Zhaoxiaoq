@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "status": "proposed",
+  "default": "deny",
+  "roles": {
+    "scrum-master": {
+      "writes": [
+        "kanban:plan",
+        "evidence:reports"
+      ],
+      "restricted": [
+        "merge-after-verification"
+      ]
+    },
+    "architect": {
+      "writes": [
+        "evidence:design",
+        "proposal:adr",
+        "review:decision"
+      ]
+    },
+    "developer": {
+      "writes": [
+        "feat/<sprint>-<pbi>-<slug>"
+      ],
+      "deny": [
+        "qa-frozen-assets",
+        "policies",
+        "self-merge"
+      ]
+    },
+    "qa": {
+      "writes": [
+        "test/<sprint>-<id>",
+        "evidence:test-report",
+        "defects:recheck"
+      ],
+      "deny": [
+        "implementation",
+        "human-acceptance"
+      ]
+    },
+    "devops": {
+      "writes": [
+        "evidence:build",
+        "evidence:deployment"
+      ],
+      "deny": [
+        "qa-verdict",
+        "public-release"
+      ]
+    }
+  },
+  "human_only": [
+    "approve-sdp",
+    "approve-goal-change",
+    "sign-acceptance",
+    "approve-rules"
+  ]
+}

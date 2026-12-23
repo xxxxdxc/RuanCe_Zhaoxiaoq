@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "red",
+  "type": "object",
+  "required": [
+    "requirement",
+    "criteria",
+    "test_case",
+    "producer",
+    "receiver",
+    "baseline_sha",
+    "test_sha",
+    "environment",
+    "reproduce",
+    "observed",
+    "evidence",
+    "next_action",
+    "return_to",
+    "recheck",
+    "artifacts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requirement": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "test_case": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "producer": {
+      "enum": [
+        "qa"
+      ]
+    },
+    "receiver": {
+      "enum": [
+        "developer"
+      ]
+    },
+    "baseline_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "test_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "environment": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "reproduce": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "observed": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "evidence": {
+      "type": "string",
+      "pattern": "^https://github\\.com/xxxxdxc/RuanCe_Zhaoxiaoq/(commit/[a-f0-9]{40}|pull/[1-9][0-9]*|actions/runs/[1-9][0-9]*)$"
+    },
+    "next_action": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "return_to": {
+      "enum": [
+        null,
+        "devops",
+        "qa",
+        "architect"
+      ]
+    },
+    "recheck": {
+      "type": "object",
+      "required": [
+        "conclusion",
+        "by",
+        "at",
+        "note"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "conclusion": {
+          "enum": [
+            "accepted",
+            "returned"
+          ]
+        },
+        "by": {
+          "enum": [
+            "developer"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "test_commit",
+              "pr",
+              "ci"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://github\\.com/xxxxdxc/RuanCe_Zhaoxiaoq/(commit/[a-f0-9]{40}|pull/[1-9][0-9]*|actions/runs/[1-9][0-9]*)$"
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "if": {
+    "properties": {
+      "recheck": {
+        "properties": {
+          "conclusion": {
+            "const": "accepted"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "return_to": {
+        "type": "null"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "return_to": {
+        "type": "string"
+      }
+    }
+  }
+}

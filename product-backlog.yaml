@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "product_goals": [
+    {
+      "id": "GOAL-001",
+      "revision": 1,
+      "owner": "human-team",
+      "users": [
+        "授权仿真工程师"
+      ],
+      "outcome": "在 SConnect 运行电网仿真并获得可核对的结果",
+      "value": "支持理解电网状态，避免以单一节点或错误映射作判断",
+      "in_scope": [
+        "既有平台内的仿真交互",
+        "结果可信度与可理解性",
+        "原业务兼容"
+      ],
+      "out_of_scope": [
+        "新建生产服务器",
+        "替换整套平台"
+      ],
+      "constraints": [
+        "保留真实鉴权",
+        "独立参考判据",
+        "单机可复现交付"
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "reason": "依据 SDP 4.1 的初始目标起草，D1 试运行",
+          "approved_by": null,
+          "evidence": null
+        }
+      ]
+    }
+  ],
+  "candidates": []
+}

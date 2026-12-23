@@ -1,0 +1,23 @@
+{
+  "sprint": null,
+  "pr": null,
+  "head_sha": null,
+  "base_sha": null,
+  "tested_sha": null,
+  "build_id": null,
+  "artifact_hash": null,
+  "record_id": null,
+  "reviewer_ref": null,
+  "at": null,
+  "decision": null,
+  "checks": [
+    {
+      "ac": null,
+      "steps": null,
+      "expected": null,
+      "actual": null,
+      "evidence_ref": null
+    }
+  ],
+  "defects": []
+}
