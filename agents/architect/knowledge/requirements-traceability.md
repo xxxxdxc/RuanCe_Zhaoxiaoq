@@ -50,3 +50,5 @@
 ## 复核方法
 
 运行 [D1 离线检查](../../../script/governance/README.md)，其中包含父目标、重复候选和交接方向正反例。复核本页时对照候选输入和追踪表，使用 [design 交接协议](../../../templates/handoff/README.md)检查卡片结构与接收记录。设计产物是否对应获选修订由接收清单判断。所有角色、HTTP 和回执均为演练设定，真实 PBI 和 QA 回执待正式任务产生后登记。
+
+[QA 的冻结及 RED 口径（PR #9）](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/d56f911a1055a29cdffcc7db63a34b53ee8c66b4/agents/qa/knowledge/freeze-red-contract.md)用于正式下游交接。QA 从可信的 `test_sha` 冻结测试文件与用例 ID，确认覆盖时所有冻结 ID 均须实际执行且未被跳过。设计交接只要求可测 AC 和版本化产物。QA 交 Developer 时才要求健康基线上的可复现 RED，依赖缺失、后端不可用等环境故障单列。

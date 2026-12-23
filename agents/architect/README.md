@@ -22,20 +22,30 @@
 - 使用 [SRS](../../templates/sprint/srs.md)、[SAD](../../templates/sprint/sad.md)、[API 契约](../../templates/sprint/api-contract.md)、[双向追踪](../../templates/sprint/trace.md)和适用 [ADR](../../templates/sprint/adr.md)。SRS 定义 AC，设计、契约和测试追踪引用同一编号与版本。关键决策先查 [ADR 索引](../../docs/adr/README.md)。
 - 使用 [design 交接卡](../../templates/handoff/README.md)附获选的 PBI 修订、SRS、AC、SAD、接口和适用 ADR，保留 QA 回执。版本不一致时退回，修订后以新编号关联原卡。评审记录绑定 head、base 和实际检查版本。
 
+## 其他角色已有约定
+
+| 来源 | Architect 引用口径 |
+|---|---|
+| [Developer PR #8](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/pull/8) | 已给出 ARCH-01～03 命令、退出码、违规定位、`--report` 和正反例，证据固定到 `5f4c894`。脚本扫描范围和限制见[架构检查说明](knowledge/architecture-boundaries.md#验证)。`SimulationService` 精确白名单的设计依据见 [ADR-0003 草案](../../docs/adr/ADR-0003.md)。 |
+| [QA PR #9](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/pull/9) | 已给出独立判据、冻结 ID 及 RED 与环境故障的区分，证据固定到 `d56f911`。该 PR 记录 `d769175` 的既有内核 15 项和前端 29 项复跑；第一阶段人工冒烟和账号回归另绑 `8278062`。按记录版本引用，S1-03 新增冻结与旧 PR #6 的实现证据继续隔离。 [判据](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/d56f911a1055a29cdffcc7db63a34b53ee8c66b4/agents/qa/knowledge/independent-criteria.md) · [回归记录](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/d56f911a1055a29cdffcc7db63a34b53ee8c66b4/agents/qa/knowledge/regression-and-nonfunctional.md) |
+| [人工验收 PR #10](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/pull/10) | `dab7760` 已登记 60 Hz 独立复算、原始值比较与页面舍入口径、同一候选构建的验收绑定。共享索引接收来源及版本链接，受控原单由指定验收人签署。 [领域页](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/dab776086c47a91737a00792288d937be1caccb3/docs/domain/ieee9-wscc-bus5.md) · [验收与复算](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/dab776086c47a91737a00792288d937be1caccb3/templates/acceptance/quality.md) |
+
+以上为尚未合入的 PR 约定及作者记录，统一主机和 CI 的核验结果另按集成 SHA 登记。
+
 ## 待其他角色约定
 
 | 角色 | 所需约定 |
 |---|---|
-| Scrum Master | 确认正式目标修订、边界及审批证据，约定空候选请求的 Hermes 卡、输入修订和反馈位置。正式轮次再登记获选 PBI。 |
-| QA | 确认设计交接的接收、退回和补交条件，并核对 AC 到测试编号的追踪。 |
-| 人工验收与共享知识库维护人 | 确认正式参考包、未舍入值及容差的引用位置，收录适用版本的架构和接口资料。 |
-| Developer | 核对 [ARCH-01～03 路径与正反例](knowledge/architecture-boundaries.md)，约定本地及 CI 检查入口、失败定位和报告位置。 |
-| DevOps | 约定集成 SHA、Architect Profile、工具权限和独立工作目录在统一装载记录中的入口。 |
+| Scrum Master | 确认 `GOAL-001 r2` 和审批记录、空候选请求的 Hermes 卡及反馈位置，并审阅 [ADR-0003 草案](../../docs/adr/ADR-0003.md)。 |
+| QA | 确认[离线样例](knowledge/requirements-traceability.md)的三条 AC 及版本不一致退回口径可用于设计接收。 |
+| 人工验收与共享知识库维护人 | 登记 ADR-0003 草案，并修正 #10 退回样例的越界数值（335.10 kV 对 336.5379 kV 的相对误差约 0.427%，在示例容差内）。 [退回样例](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/dab776086c47a91737a00792288d937be1caccb3/templates/acceptance/examples/record.returned.example.json) |
+| DevOps | 确认集成 SHA、Architect Profile、工具权限和工作目录的装载记录位置，并确认架构检查的 CI 接入与报告留存。 |
 
 ## 准备自检
 
 | 场景 | 命令、结果与证据 |
 |---|---|
-| 离线结构检查及候选正反例 | PowerShell 7.7.0 执行 `pwsh -NoProfile -File script/governance/check.ps1 -SelfTest`，退出码 0。空 Backlog、有效内存候选及交接正反例通过，重复编号、无效父目标修订和空验收草案按预期拒绝。[自测入口](../../tests/governance/check.tests.ps1) |
+| 离线结构检查及候选正反例 | 补充 PR 约定和 ADR 后，于 2026-12-23 用 PowerShell 7.7.0 复跑 `pwsh -NoProfile -File script/governance/check.ps1 -SelfTest`，退出码 0。空 Backlog、有效内存候选及交接正反例通过，重复编号、无效父目标修订和空验收草案按预期拒绝。 [自测入口](../../tests/governance/check.tests.ps1) |
 | Architect 固定样例 | 读取[样例 PBI](knowledge/requirements-traceability.md)并用 `Assert-D1Backlog` 校验。完整 PBI 通过，孤立、旧修订及重复候选被拒绝。核对三条 AC 后，用 `Assert-D1Handoff` 验证模拟回执结构，按版本一致性得到接收、退回、补交接收三种结果。此次只运行内存样例，未调用平台接口。 |
-| 改动空白检查 | `git diff --check` 通过，新增和变更的 Markdown 相对文件链接可解析。 |
+| ARCH-02 白名单核对 | 用 `git show origin/pr/8:script/check/architecture.py` 读取 `KERNEL_ADAPTER_WHITELIST`，唯一文件路径与 [ADR-0003](../../docs/adr/ADR-0003.md) 一致且源码文件存在。 |
+| 改动空白及链接检查 | `git diff --check` 通过。相对文件链接可解析，固定到 #8、#9、#10 提交的文件链接已用 `git cat-file -e <commit>:<path>` 核对。 |
