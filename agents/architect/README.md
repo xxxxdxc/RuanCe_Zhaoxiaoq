@@ -32,14 +32,14 @@
 
 以上为尚未合入的 PR 约定及作者记录，统一主机和 CI 的核验结果另按集成 SHA 登记。
 
-## 待其他角色约定
+## 待组长确认
 
-| 角色 | 所需约定 |
+| 事项 | 确认时点 |
 |---|---|
-| Scrum Master | 确认 `GOAL-001 r2` 和审批记录、空候选请求的 Hermes 卡及反馈位置，并审阅 [ADR-0003 草案](../../docs/adr/ADR-0003.md)。 |
-| QA | 确认[离线样例](knowledge/requirements-traceability.md)的三条 AC 及版本不一致退回口径可用于设计接收。 |
-| 人工验收与共享知识库维护人 | 登记 ADR-0003 草案，并修正 #10 退回样例的越界数值（335.10 kV 对 336.5379 kV 的相对误差约 0.427%，在示例容差内）。 [退回样例](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/dab776086c47a91737a00792288d937be1caccb3/templates/acceptance/examples/record.returned.example.json) |
-| DevOps | 确认集成 SHA、Architect Profile、工具权限和工作目录的装载记录位置，并确认架构检查的 CI 接入与报告留存。 |
+| 核对 `GOAL-001 r2` 的范围与约束，并提供人类团队的审批记录。 | 在把该修订作为正式候选输入前。 |
+| 审定 [ADR-0003 草案](../../docs/adr/ADR-0003.md)中的 `SimulationService` 单文件白名单。 | 在把白名单确立为正式架构决定前。 |
+
+准备材料可先提审，审批结果补录到对应草案。统一集成后由 DevOps 按同一 SHA 装载 Architect Profile，并记录工具权限和架构检查结果。正式轮次按实际任务卡交 QA，ADR 由共享知识库维护人按状态归档。
 
 ## 准备自检
 
