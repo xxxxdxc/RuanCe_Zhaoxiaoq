@@ -82,4 +82,6 @@
 | 反例：S1-03 API 层未跑（环境跳过） | `results.s1-03.api-skipped.json` | 1 | 10 项违规（5 `缺失执行` + 5 `被跳过`） |
 | 反例：`--base` 取旧基线 `d769175` | `s1-03-nine-node.freeze.json` | 1 | 6 项 `冻结路径被 diff 触碰`（测试提交自身新增的冻结文件） |
 
+提交 `ce23fbc` 后在本工作区复跑 setup 基线清单（`--base 17d4ec9`）：`diff 变更 20 个文件`（均为本次 QA 准备文档，不触碰冻结路径），仍输出 `OK   未触碰冻结路径`、`OK   44 个冻结用例 ID 均已执行且未被跳过`，退出码 0。
+
 治理离线自检 `pwsh -NoProfile -File script/governance/check.ps1 -SelfTest` 另外用合成数据覆盖 `Assert-D1Handoff`（RED 缺字段、方向错、`return_to` 非空即非 accepted）与 `Assert-D1FrozenIds`（冻结 ID 遗漏即拒绝）；该自检只证明制度校验逻辑，不替代真实测试证据。

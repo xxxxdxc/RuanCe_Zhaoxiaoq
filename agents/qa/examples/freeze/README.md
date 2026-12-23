@@ -54,4 +54,6 @@ python <freeze.py 路径> \
 | 反例：S1-03 API 层跳过 | s1-03-nine-node + api-skipped | 1 | 10 项违规：5 项 `缺失执行` + 5 项 `被跳过`（API 5 个 ID） |
 | 反例：S1-03 + `--base d769175` | s1-03-nine-node + executed | 1 | 6 项 `冻结路径被 diff 触碰`（测试提交自身新增的冻结文件） |
 
+提交 QA 准备文档后（`ce23fbc`）在同一分支复跑 setup 基线清单 `--base 17d4ec9`：`diff 变更 20 个文件`（均为 QA 文档，不触碰冻结路径），仍通过（退出码 0），说明 `--base` 只看冻结路径是否被改。
+
 正式候选复验可直接把 `--manifest` / `--results` 换成候选轮次的真实文件；`freeze.sh` 只校验资产与执行范围，不判断用例通过与否，数值判据见 [independent-criteria.md](../../knowledge/independent-criteria.md)。
