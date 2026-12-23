@@ -1,0 +1,70 @@
+{
+  "test_sha": "17d4ec9349525c6afbe432a483a5b118e4ac60ce",
+  "files": [
+    {
+      "path": "script/test/simulation-ui.test.mjs",
+      "digest": "sha256:88c9d01a6ebf0d0b127dad380ef05741b46d21ca0e987bb0c93274cc8b74c0b1"
+    },
+    {
+      "path": "script/simulation/test_simulate.py",
+      "digest": "sha256:4b4f92bb6256a1552e5c120d7bdbfafe0d18f334396a803a839181e5c5c0e160"
+    },
+    {
+      "path": "script/test/run.sh",
+      "digest": "sha256:dbf00e40b21079f1f5e335477a46e226d7e40321965346fcc4a4f2092ac96300"
+    },
+    {
+      "path": "deliverable/core/src/application/src/main/resources/simulation/ieee9_wscc.json",
+      "digest": "sha256:a95ab080fff82eeca71ec67005f9497cad9b78f2756b5d4d57bd01fdd6450cb6"
+    }
+  ],
+  "test_ids": [
+    "shared API runtime forwards the per-call timeout without duplicating the API prefix",
+    "API sends only the selected case through the shared authenticated client",
+    "API rejects malformed, mismatched, and non-finite success data",
+    "unconverged results remain calculation failures, not invented success values",
+    "no session means no API call",
+    "while running, repeated clicks do not launch a second request",
+    "a failed rerun clears the previous voltage and reports the cause",
+    "403, 401, 404, 5xx, timeout and network failures have distinct explanations",
+    "switching accounts cancels and ignores a late response",
+    "leaving the page aborts a request and ignores its late result",
+    "grant creates only SIMULATION:WRITE and a target-owned, dedicated user group",
+    "retrying an already completed grant does not duplicate roles, groups or assignments",
+    "grant rejects SYS_ADMIN, non-admin operators, other tenants and system-admin targets",
+    "a conflicting role is never overwritten to grant broader or different permissions",
+    "a group containing another account is not granted simulation permissions",
+    "a group with other role bindings never receives the selected user",
+    "a tenant-owned target receives a tenant-owned group, never a null-customer group",
+    "simulation permission matches server generic permissions and excludes SYS_ADMIN",
+    "actual router guard protects formal and legacy paths and separates grant administration",
+    "simulation menu has two permission-filtered pages and no workspace page",
+    "ordinary login survives permission timeout failure without simulation access",
+    "ordinary login survives permission network failure without simulation access",
+    "ordinary login survives permission server failure without simulation access",
+    "ordinary login survives permission forbidden failure without simulation access",
+    "normal login keeps simulation capability, while switching to a failed lookup clears old capability",
+    "invalid credentials and permission authentication failures still reject login",
+    "system admin login does not depend on simulation permission lookup",
+    "wrong password still fails before fetching user or optional permissions",
+    "successful ordinary login has no simulation capability and tenant login preserves grant administration on lookup failure",
+    "script/simulation/test_simulate.py::test_case_file_exists",
+    "script/simulation/test_simulate.py::test_bus5_voltage_60hz",
+    "script/simulation/test_simulate.py::test_frequency_comes_from_contract",
+    "script/simulation/test_simulate.py::test_bus_type_mismatch_reported_as_failure",
+    "script/simulation/test_simulate.py::test_missing_bus_type_is_tolerated",
+    "script/simulation/test_simulate.py::test_repeated_runs_agree",
+    "script/simulation/test_simulate.py::test_missing_structural_field_is_reported[loads]",
+    "script/simulation/test_simulate.py::test_missing_structural_field_is_reported[lines]",
+    "script/simulation/test_simulate.py::test_missing_structural_field_is_reported[slack]",
+    "script/simulation/test_simulate.py::test_missing_structural_field_is_reported[generators]",
+    "script/simulation/test_simulate.py::test_null_structural_field_is_reported[loads]",
+    "script/simulation/test_simulate.py::test_null_structural_field_is_reported[lines]",
+    "script/simulation/test_simulate.py::test_missing_check_bus_id_is_reported",
+    "script/simulation/test_simulate.py::test_empty_bus_type_value_is_skipped",
+    "script/simulation/test_simulate.py::test_all_buses_reported"
+  ],
+  "discovery_command": "node --experimental-vm-modules --test --test-reporter=tap script/test/simulation-ui.test.mjs ; python -m pytest script/simulation/test_simulate.py --collect-only -q",
+  "run_command": "node --experimental-vm-modules --test --test-reporter=tap script/test/simulation-ui.test.mjs ; python -m pytest script/simulation/test_simulate.py -q",
+  "reference_version": "IEEE 9-bus WSCC 60 Hz (S1-02: Bus 5 = 336.5379 kV, 50 Hz counterexample = 333.8632 kV); pandapower 3.5.6 / Python 3.11.9; ieee9_wscc.json sha256:a95ab080fff82eeca71ec67005f9497cad9b78f2756b5d4d57bd01fdd6450cb6; unit kV"
+}
