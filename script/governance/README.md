@@ -6,7 +6,7 @@
 pwsh -NoProfile -File script/governance/check.ps1 -SelfTest
 ```
 
-默认检查角色、技能入口、模板、架构规则编号和目标格式。加 `-SelfTest` 后还会加载 tests/governance 的内存样例，对 6 套 schema、交接方向、冻结编号执行范围、候选字段与人工结论做正反测试。测试代码只验证规则样例，无权改变外部状态。
+默认检查角色、知识和技能入口、模板、架构规则编号，以及 Product Backlog 格式、父目标版本和候选编号唯一性。加 `-SelfTest` 后还会加载 tests/governance 的内存样例，对空与非空 Backlog、候选编号、父目标、验收草案、交接方向、冻结编号执行范围、构建候选与人工结论做正反测试。测试代码只验证规则样例，无权改变外部状态。
 
 | 仍须接入 | D1 必须证明 |
 |---|---|

@@ -9,6 +9,36 @@ function Assert-D1Rejection([string]$Expected, [scriptblock]$Action) {
     throw "Expected rejection: $Expected"
 }
 
+$fixtureBacklog = @{
+    schema_version = 1
+    product_goals = $backlog.product_goals
+    candidates = @()
+}
+Assert-D1Backlog $fixtureBacklog
+$pbi = @{
+    id='PBI-999'; parent_goal='GOAL-001'
+    parent_goal_revision=($backlog.product_goals | Where-Object id -CEQ 'GOAL-001').revision
+    revision=1; outcome='Synthetic behavior'; acceptance_draft=@('Given input A, observe output B')
+}
+$fixtureBacklog.candidates = @($pbi)
+Assert-D1Backlog $fixtureBacklog
+$duplicate = $pbi.Clone()
+$duplicate.revision = 2
+$fixtureBacklog.candidates = @($pbi, $duplicate)
+Assert-D1Rejection 'Duplicate backlog candidate: PBI-999' { Assert-D1Backlog $fixtureBacklog }
+$fixtureBacklog.candidates = @($pbi)
+$goalId = $pbi.parent_goal
+$pbi.parent_goal = 'missing-fixture-goal'
+Assert-D1Rejection 'Invalid parent goal revision: PBI-999' { Assert-D1Backlog $fixtureBacklog }
+$pbi.parent_goal = $goalId
+$pbi.parent_goal_revision++
+Assert-D1Rejection 'Invalid parent goal revision: PBI-999' { Assert-D1Backlog $fixtureBacklog }
+$pbi.parent_goal_revision--
+foreach ($draft in @(@(), @('  '))) {
+    $pbi.acceptance_draft = $draft
+    Assert-D1Rejection 'Schema mismatch: backlog' { Assert-D1Backlog $fixtureBacklog }
+}
+
 $card = @{
     handoff_id='demo-1'; stage='design'; producer='architect'; receiver='qa'
     requirement='demo'; input_ref='demo-1'; artifacts=@('srs.md'); done_when='reviewed'

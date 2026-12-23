@@ -20,6 +20,23 @@ function Assert-D1Schema([string]$Name, $Record) {
     }
 }
 
+function Assert-D1Backlog($Backlog) {
+    Assert-D1Schema 'backlog' $Backlog
+    $goals = [System.Collections.Generic.Dictionary[string, int]]::new([StringComparer]::Ordinal)
+    foreach ($goal in $Backlog.product_goals) {
+        if (!$goals.TryAdd($goal.id, $goal.revision)) { throw "Duplicate goal: $($goal.id)" }
+    }
+    if (!$goals.ContainsKey('GOAL-001')) { throw 'Missing human goal: GOAL-001' }
+    $ids = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($entry in $Backlog.candidates) {
+        if (!$ids.Add($entry.id)) { throw "Duplicate backlog candidate: $($entry.id)" }
+        if (!$goals.ContainsKey($entry.parent_goal) -or
+            $goals[$entry.parent_goal] -ne $entry.parent_goal_revision) {
+            throw "Invalid parent goal revision: $($entry.id)"
+        }
+    }
+}
+
 function Assert-D1Handoff($Envelope, $TestCard) {
     Assert-D1Schema 'handoff' $Envelope
     $routes = @{
@@ -62,7 +79,7 @@ function Assert-D1FrozenIds($Manifest, [string[]]$Executed, [string[]]$Skipped) 
 }
 
 $backlog = Read-D1Text 'product-backlog.yaml' | ConvertFrom-Json -AsHashtable
-Assert-D1Schema 'backlog' $backlog
+Assert-D1Backlog $backlog
 $policy = Read-D1Text 'standards/permissions.yaml' | ConvertFrom-Json -AsHashtable
 $architecture = Read-D1Text 'standards/architecture.yaml' | ConvertFrom-Json -AsHashtable
 foreach ($id in 'ARCH-01','ARCH-02','ARCH-03') {
@@ -71,6 +88,8 @@ foreach ($id in 'ARCH-01','ARCH-02','ARCH-03') {
 foreach ($role in 'scrum-master','architect','developer','qa','devops') {
     if (!$policy.roles.Contains($role)) { throw "Missing policy: $role" }
     $soul = Read-D1Text "agents/$role/SOUL.md"
+    $null = Read-D1Text "agents/$role/README.md"
+    if (!$soul.Contains('(README.md)')) { throw "Missing knowledge entry: $role" }
     $skills = @(Get-ChildItem -LiteralPath (Join-Path $Root "agents/$role/skills") -Directory)
     if (!$skills.Count) { throw "Missing skills: $role" }
     foreach ($skill in $skills) {
@@ -81,7 +100,9 @@ foreach ($role in 'scrum-master','architect','developer','qa','devops') {
     }
 }
 foreach ($file in 'AGENTS.md','SDP.md','doc/baselines.md','docs/adr/README.md','tests/index.md',
-    'templates/handoff/README.md','templates/acceptance/README.md','templates/evidence/README.md') {
+    'agents/README.md','templates/handoff/README.md','templates/acceptance/README.md',
+    'templates/acceptance/quality.md','templates/evidence/README.md',
+    'agents/devops/runtime.md','agents/devops/hermes.env.example') {
     $null = Read-D1Text $file
 }
 foreach ($name in 'plan','srs','sad','api-contract','adr','test-plan','test-cases','implementation',

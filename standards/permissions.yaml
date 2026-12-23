@@ -14,9 +14,14 @@
     },
     "architect": {
       "writes": [
+        "proposal:backlog-candidate",
         "evidence:design",
         "proposal:adr",
         "review:decision"
+      ],
+      "deny": [
+        "edit:product-goals",
+        "edit:product-backlog"
       ]
     },
     "developer": {

@@ -134,9 +134,23 @@
         "required": [
           "id",
           "parent_goal",
+          "parent_goal_revision",
           "revision",
-          "outcome"
-        ]
+          "outcome",
+          "acceptance_draft"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^PBI-[0-9]+$" },
+          "parent_goal": { "type": "string", "pattern": "\\S" },
+          "parent_goal_revision": { "type": "integer", "minimum": 1 },
+          "revision": { "type": "integer", "minimum": 1 },
+          "outcome": { "type": "string", "pattern": "\\S" },
+          "acceptance_draft": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "\\S" }
+          }
+        }
       }
     }
   }

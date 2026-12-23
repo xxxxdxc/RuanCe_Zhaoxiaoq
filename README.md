@@ -33,3 +33,4 @@ git switch -c feat/simulation-role
 | [deliverable/](deliverable/) | 平台核心、协议网关、Web 控制台、边缘运行时和外部服务适配模块 |
 | [部署说明](doc/deployment.md) · [测试脚本](script/test/) | 启动原平台、盘点已有检查和建立回归基线的起点 |
 | [源码贡献规范](CONTRIBUTING.md) · [PR 模板](.github/pull_request_template.md) | 修改平台代码时的工程约定和提交评审说明 |
+| [D1 六人填写导航](agents/README.md) | 准备类 PR 的角色入口、模板和自查 |
