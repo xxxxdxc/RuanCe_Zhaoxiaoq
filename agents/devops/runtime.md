@@ -9,9 +9,9 @@
 | 系统与资源 | Windows NT 10.0.26300.0，当前进程可见 16 个逻辑处理器，.NET 报告可用内存上限约 15.2 GiB。系统卷剩余约 7.5 GiB，仓库所在卷约 24.4 GiB。构建前复查 Docker 数据盘及镜像、日志、备份的空间。 |
 | 电源与时段 | 电源计划在接电时未设置自动睡眠，电池供电时为 30 分钟。正式运行前复查接电状态并与夏章程确认北京时间运行窗口和暂停条件。 |
 | 工具链 | PowerShell 7.7.0、Git 2.51.0.windows.1、Node.js 22.19.0、npm 10.9.3。当前会话能找到 Bash、Java、Maven、pnpm 和 Python 入口。产品构建版本以 [CI](../../.github/workflows/ci.yml) 和仓库构建配置为准，正式构建前复核。 |
-| Docker 与 WSL | Docker CLI 29.8.0、Compose v5.5.1。当前会话连接不到 Docker Desktop Linux 引擎，WSL 发行版查询被拒。Compose 静态结构检查通过，完整配置待初始化和渲染后检查。容器启动、冒烟、备份和恢复均待复核。 |
+| Docker 与 WSL | Docker CLI 29.8.0、Compose v5.5.1。主机 PowerShell 执行 `docker info --format '{{.ServerVersion}}'` 返回 29.8.0，确认引擎可达。`wsl --status` 显示默认发行版 Ubuntu、默认版本 2。Compose 静态结构检查通过，完整配置待初始化和渲染后检查。容器启动、冒烟、备份和恢复均待复核。 |
 | 网络与端口 | 主机已成功拉取 GitHub 更新。预检会话的端口监听枚举被拒。启动前由主机操作者核对 [部署端口表](../../script/deploy/deploy.env) 中的 24 项 `C_*PORT`、实际容器网络和 Hermes 配置。 |
-| Hermes 与课程模型 | 当前 PowerShell 的命令路径未找到 `hermes`。实际安装位置、版本、五个 Profile、模型接入权限和连通性待主机核验。课程模型和项目凭据仅在夏章程确认授权后由获授权人员写入本机配置。 |
+| Hermes 与课程模型 | 主机 PowerShell 已验证 Windows 原生 Hermes Agent v1.0.8（stable，`a6a705983d77`），Git 安装位于 `%LOCALAPPDATA%/hermes/hermes-agent`，内置 Python 3.14.9。Profile 列表仅有 `default`，其 Gateway 显示运行中，Kanban 帮助可用。课程模型调用、五个角色装载和共享看板待核验。课程模型和项目凭据在夏章程确认授权后由获授权人员写入本机配置。 |
 
 ## 一次集成提交，五个 Profile
 
