@@ -1,0 +1,20 @@
+{
+  "name": "invalid-base",
+  "description": "--base 无法计算 merge-base 时环境错误（退出 2）",
+  "files": [
+    "script/check/scope.sh"
+  ],
+  "allow": [
+    "script/check/**"
+  ],
+  "base_ref": "no-such-ref-for-scope-selftest",
+  "expect_exit": 2,
+  "expect_output_contains": [
+    "merge-base"
+  ],
+  "expect_output_not_contains": [
+    "scope: OK",
+    "scope: FAILED"
+  ],
+  "check_report": true
+}

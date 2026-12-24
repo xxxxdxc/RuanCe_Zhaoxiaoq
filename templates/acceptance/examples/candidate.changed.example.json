@@ -1,0 +1,9 @@
+{
+  "sprint": "S1",
+  "pr": 1,
+  "head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tested_sha": "ffffffffffffffffffffffffffffffffffffffff",
+  "build_id": "example-build-2",
+  "artifact_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}
