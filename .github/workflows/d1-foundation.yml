@@ -33,3 +33,13 @@ jobs:
       - name: Validate layout and exercise synthetic contracts
         shell: pwsh
         run: ./script/governance/check.ps1 -SelfTest
+  sm-merge-service:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise Windows pipe and synthetic merge decisions
+        shell: pwsh
+        run: ./agents/scrum-master/merge-service/merge.tests.ps1
