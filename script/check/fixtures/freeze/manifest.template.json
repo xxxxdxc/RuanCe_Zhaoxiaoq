@@ -1,0 +1,16 @@
+{
+  "test_sha": "0123456789abcdef0123456789abcdef01234567",
+  "files": [
+    {
+      "path": "tests/frozen_test.txt",
+      "digest": "{{DIGEST}}"
+    }
+  ],
+  "test_ids": [
+    "freeze.alpha",
+    "freeze.beta"
+  ],
+  "discovery_command": "echo freeze.alpha freeze.beta",
+  "run_command": "echo passed",
+  "reference_version": "fixture-1"
+}

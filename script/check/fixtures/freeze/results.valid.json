@@ -1,0 +1,8 @@
+{
+  "executed": [
+    "freeze.alpha",
+    "freeze.beta",
+    "other.unfrozen"
+  ],
+  "skipped": []
+}

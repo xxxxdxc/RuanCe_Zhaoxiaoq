@@ -1,0 +1,5 @@
+diff --git a/deliverable/core/src/application/src/main/java/com/sconnect/server/service/scenario/ScenarioService.java b/deliverable/core/src/application/src/main/java/com/sconnect/server/service/scenario/ScenarioService.java
+--- a/deliverable/core/src/application/src/main/java/com/sconnect/server/service/scenario/ScenarioService.java
++++ b/deliverable/core/src/application/src/main/java/com/sconnect/server/service/scenario/ScenarioService.java
+@@ -4,0 +5,1 @@
++import com.sconnect.server.service.simulation.SimulationService;
