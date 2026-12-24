@@ -317,6 +317,13 @@ def evaluate(opts: dict, out: "Output") -> int:
         actual = target.read_bytes()
         if digest(actual) == expected:
             out.add(f"  OK   {rel} {expected}")
+        elif example and head and rel not in changed and b"\r\n" in actual:
+            blob = actual.replace(b"\r\n", b"\n")
+            if digest(blob) == expected and checkout_equivalent(head, rel, blob, actual):
+                out.add(f"  OK   {rel} {expected}（Git 文本检出换行转换）")
+            else:
+                violations += 1
+                out.add(f"  FAIL {rel} 摘要不一致: 期望 {expected} 实际 {digest(actual)}")
         elif not example and rel not in changed and checkout_equivalent(head, rel, blob, actual):
             out.add(f"  OK   {rel} {expected}（Git 文本检出换行转换）")
         else:

@@ -1,0 +1,31 @@
+{
+  "requirement": "S1-03 九节点仿真：数据层解析真实内核结果并保留 9 个母线电压与 check_node（SC29 结果表）",
+  "criteria": [
+    "成功结果必须包含 9 项 buses，按 id 识别且电压为有限正数",
+    "check_node 与 buses 中 Bus 5 的电压一致",
+    "失败用例的断言必须点名缺失行为「成功结果必须包含 buses 数组」"
+  ],
+  "test_case": "成功运行把全部九个节点结果交给页面（AC01/AC02）",
+  "producer": "qa",
+  "receiver": "developer",
+  "baseline_sha": "d7691757bda68d0fe93fe6f47223e1297e90e830",
+  "test_sha": "b9773b1ffcb60d9478e2bfc4129bb6963b265260",
+  "environment": "Node v22.19.0；2026-12-15 基线日志 baseline-nine-node-red.log（原始日志在受控环境，不入公开库）",
+  "reproduce": "node --experimental-vm-modules --test --test-reporter=tap script/test/simulation-nine-node.test.mjs",
+  "observed": "12 项中 9 项失败，断言原文「成功结果必须包含 buses 数组」（parseResult 丢弃 buses）；其余 3 项既有语义（未收敛拒绝、新运行替换、失败清除）在基线上通过，作为回归保护",
+  "evidence": "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/b9773b1ffcb60d9478e2bfc4129bb6963b265260",
+  "next_action": "Developer 按内核契约在结果解析中保留 buses 字段后，用冻结清单复验本组用例与三层契约",
+  "return_to": null,
+  "recheck": {
+    "conclusion": "accepted",
+    "by": "developer",
+    "at": "2026-12-15T00:00:00Z",
+    "note": "样例：开发已复现并确认失败来自缺失 buses 字段；真实回执时间与内容以交接记录为准"
+  },
+  "artifacts": [
+    {
+      "type": "test_commit",
+      "url": "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/b9773b1ffcb60d9478e2bfc4129bb6963b265260"
+    }
+  ]
+}
