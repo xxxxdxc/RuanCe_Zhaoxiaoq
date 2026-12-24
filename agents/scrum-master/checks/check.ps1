@@ -1,0 +1,35 @@
+#Requires -Version 7.4
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][ValidateSet('planning','dispatch','handoff','blocker','merge','retrospective')][string]$Gate,
+    [Parameter(Mandatory)][string]$Snapshot
+)
+$ErrorActionPreference = 'Stop'
+try {
+    . "$PSScriptRoot/rules.ps1"
+    $data = Get-Content -LiteralPath $Snapshot -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    if ($data -isnot [System.Collections.IDictionary]) { throw 'snapshot must be a JSON object' }
+    switch ($Gate) {
+        planning { Assert-SmPlanning $data }
+        dispatch {
+            $action = Get-SmDispatchAction $data
+            if ($action -eq 'REUSE_EXISTING') {
+                Write-Output "REUSE_EXISTING: $($data.matching_card_ids[0])"
+                return
+            }
+            Assert-SmDispatch $data
+        }
+        handoff { Assert-SmHandoff $data }
+        blocker { Assert-SmBlocker $data }
+        merge { Assert-SmMerge $data }
+        retrospective { Assert-SmRetrospective $data }
+    }
+    if ($Gate -eq 'merge' -and $data.kind -ceq 'preparation') {
+        Write-Output 'PREPARATION_ONLY: route for preparation review'
+    } else {
+        Write-Output 'OFFLINE_PASS: supplied snapshot only'
+    }
+} catch {
+    Write-Output "BLOCKED: $($_.Exception.Message)"
+    exit 1
+}

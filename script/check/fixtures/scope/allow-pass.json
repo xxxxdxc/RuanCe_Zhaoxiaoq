@@ -1,0 +1,23 @@
+{
+  "name": "allow-pass",
+  "description": "改动全部命中 --allow 时通过（退出 0）",
+  "files": [
+    "script/check/scope.sh",
+    "agents/developer/README.md"
+  ],
+  "allow": [
+    "script/check/**",
+    "agents/developer/**"
+  ],
+  "expect_exit": 0,
+  "expect_output_contains": [
+    "scope: OK",
+    "changed=2"
+  ],
+  "expect_output_not_contains": [
+    "越界",
+    "受保护路径",
+    "FAILED"
+  ],
+  "check_report": true
+}

@@ -1,0 +1,23 @@
+{
+  "sprint": "S1",
+  "pr": 1,
+  "head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tested_sha": "dddddddddddddddddddddddddddddddddddddddd",
+  "build_id": "example-build-1",
+  "artifact_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "record_id": "REC-EXAMPLE-003",
+  "reviewer_ref": "reviewer:example-human-1",
+  "at": "2026-12-23T10:20:00+08:00",
+  "decision": "pending",
+  "checks": [
+    {
+      "ac": "AC02",
+      "steps": "示例（合成，非真实运行）：待取得同一候选构建的运行证据",
+      "expected": "Bus 5 = 336.54 kV（参考 336.5379 kV，±0.5%）",
+      "actual": "未测：缺少该候选构建的有效运行证据（合成样例）",
+      "evidence_ref": "待补：无真实证据（合成样例）"
+    }
+  ],
+  "defects": []
+}

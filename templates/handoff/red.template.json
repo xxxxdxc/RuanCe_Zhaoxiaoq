@@ -1,0 +1,27 @@
+{
+  "requirement": null,
+  "criteria": [],
+  "test_case": null,
+  "producer": "qa",
+  "receiver": "developer",
+  "baseline_sha": null,
+  "test_sha": null,
+  "environment": null,
+  "reproduce": null,
+  "observed": null,
+  "evidence": null,
+  "next_action": null,
+  "return_to": null,
+  "recheck": {
+    "conclusion": null,
+    "by": "developer",
+    "at": null,
+    "note": null
+  },
+  "artifacts": [
+    {
+      "type": null,
+      "url": null
+    }
+  ]
+}

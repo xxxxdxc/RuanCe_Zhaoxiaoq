@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "candidate",
+  "type": "object",
+  "required": [
+    "sprint",
+    "pr",
+    "head_sha",
+    "base_sha",
+    "tested_sha",
+    "build_id",
+    "artifact_hash"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "sprint": {
+      "type": "string",
+      "pattern": "^S[1-4]$"
+    },
+    "pr": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "head_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "base_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "tested_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "build_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "artifact_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

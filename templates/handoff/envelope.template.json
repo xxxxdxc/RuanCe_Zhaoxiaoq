@@ -1,0 +1,13 @@
+{
+  "handoff_id": null,
+  "stage": null,
+  "producer": null,
+  "receiver": null,
+  "requirement": null,
+  "input_ref": null,
+  "artifacts": [],
+  "done_when": null,
+  "next_action": null,
+  "delivered_at": null,
+  "receipt": null
+}

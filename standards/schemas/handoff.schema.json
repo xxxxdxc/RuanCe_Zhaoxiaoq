@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "handoff",
+  "type": "object",
+  "required": [
+    "handoff_id",
+    "stage",
+    "producer",
+    "receiver",
+    "requirement",
+    "input_ref",
+    "artifacts",
+    "done_when",
+    "next_action",
+    "delivered_at",
+    "receipt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "handoff_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "stage": {
+      "enum": [
+        "planning",
+        "design",
+        "red",
+        "review",
+        "build",
+        "retest",
+        "report"
+      ]
+    },
+    "producer": {
+      "enum": [
+        "scrum-master",
+        "architect",
+        "developer",
+        "qa",
+        "devops"
+      ]
+    },
+    "receiver": {
+      "enum": [
+        "scrum-master",
+        "architect",
+        "developer",
+        "qa",
+        "devops"
+      ]
+    },
+    "requirement": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "input_ref": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "done_when": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "next_action": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "delivered_at": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "receipt": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "first_action_at",
+            "conclusion",
+            "note",
+            "by"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "first_action_at": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "conclusion": {
+              "enum": [
+                "accepted",
+                "returned"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "by": {
+              "enum": [
+                "scrum-master",
+                "architect",
+                "developer",
+                "qa",
+                "devops"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

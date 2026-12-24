@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "freeze",
+  "type": "object",
+  "required": [
+    "test_sha",
+    "files",
+    "test_ids",
+    "discovery_command",
+    "run_command",
+    "reference_version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "test_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "digest"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "test_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "discovery_command": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "run_command": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "reference_version": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  }
+}

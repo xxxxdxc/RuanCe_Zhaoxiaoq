@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "status": "proposed",
+  "source": "doc/architecture.md",
+  "modules": {
+    "core": "deliverable/core",
+    "connectivity": "deliverable/connectivity",
+    "edgeruntime": "deliverable/edgeruntime",
+    "productservices": "deliverable/productservices",
+    "webconsole": "deliverable/webconsole"
+  },
+  "rules": [
+    {
+      "id": "ARCH-01",
+      "check": "模块依赖遵守 doc/architecture.md，仿真领域不得反向依赖 Web 控制器",
+      "negative": "service.simulation 导入 controller，或 connectivity 直连 core 主库",
+      "positive": "SimulationController 调用 SimulationService，跨模块使用 doc/architecture.md 指定的契约"
+    },
+    {
+      "id": "ARCH-02",
+      "check": "只允许经批准的仿真适配层启动计算内核或调用计算脚本",
+      "negative": "控制器或前端绕过适配层启动 Python 或直接调用 script/simulation/*.py",
+      "positive": "控制器调用 SimulationService，当前进程适配逻辑由该服务持有并启动 simulate_worker.py"
+    },
+    {
+      "id": "ARCH-03",
+      "check": "不得引入新的包、模块或文件依赖环",
+      "negative": "simulation → scenario → simulation",
+      "positive": "两者只依赖共享契约"
+    }
+  ],
+  "enforcement": "pending-source-analyzer"
+}

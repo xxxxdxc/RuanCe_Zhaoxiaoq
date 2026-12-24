@@ -1,0 +1,35 @@
+name: D1 foundation
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and log the checkout revision
+        shell: pwsh
+        run: |
+          $testedSha = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $testedSha -ne $env:GITHUB_SHA) {
+            throw "Checkout SHA '$testedSha' differs from the event SHA '$env:GITHUB_SHA'."
+          }
+
+          $testedTree = git rev-parse 'HEAD^{tree}'
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Unable to resolve the tree under test.'
+          }
+
+          Write-Host "tested_sha=$testedSha"
+          Write-Host "tested_tree=$testedTree"
+          Write-Host "run_id=$env:GITHUB_RUN_ID run_attempt=$env:GITHUB_RUN_ATTEMPT"
+      - name: Validate layout and exercise synthetic contracts
+        shell: pwsh
+        run: ./script/governance/check.ps1 -SelfTest

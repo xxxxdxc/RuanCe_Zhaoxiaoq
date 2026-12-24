@@ -1,0 +1,3 @@
+// Frozen acceptance asset used by the freeze.sh self-test.
+// Any edit to this file changes its sha256 digest.
+frozen-asset-v1

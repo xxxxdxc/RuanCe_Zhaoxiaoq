@@ -43,3 +43,22 @@ Refs:
 - [ ] I did not hand-edit a generated file; I regenerated it with the script named in
       `CONTRIBUTING.md` (API declarations, `doc/widgets.md`, `doc/api-client.md`,
       `doc/upstream-diff.md`).
+
+## SConnect 迭代记录（适用时按阶段补齐）
+
+- 类型与追踪：D1 演练 / 正式增量 / 其他，关联 PBI、AC、TC 和任务。
+- 提审：test_sha、RED 复现、GREEN、重构后复跑、冻结清单、Lint 与 ARCH-01～03。注明未覆盖项及原因。
+- 评审：head_sha、base_sha、实际检查版本、Architect 结论和阻塞项。
+- 评审通过后：tested_sha、build_id、artifact_hash、集成日志和 QA 独立结论索引。
+- 验收后：受控人工验收记录编号、版本核验、合并后代码树与主线验证。
+
+仅填写已发生的步骤。证据单独归档，禁止在公开 PR 中粘贴账号、密钥或内部链接。
+
+## D1 准备类 PR（适用时填写）
+
+- 目标分支 `setup/d1-foundation`，角色与修改路径范围为
+- 自检命令、正反场景与结果为
+- 对应提交及脱敏证据为
+- 缺项、未运行部分和后续责任角色为
+
+一次 PR 交齐本人准备内容。后续补充通过同一 PR 更新，无需另交线下材料。填写路径见[六人导航](../agents/README.md)。
