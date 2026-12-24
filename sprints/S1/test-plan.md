@@ -20,7 +20,7 @@
 | 项 | 值 |
 |---|---|
 | `baseline_sha` | `b8d8aba41a2be27ca82d582d3ef15d32aa2a1837`（main，本轮测试先行起点） |
-| `test_sha` | 待产生（QA 不可变测试分支 `test/s1-005-*` 提交后回填，40 位完整 SHA） |
+| `test_sha` | `0e4e5810531e46862556c0e57d53bf5ec24a6d7c`（QA 不可变测试分支 `test/s1-005-nine-node-metadata` 测试代码提交；冻结清单提交 `b47982556b4ddc003426f88fdc01156d455d1908`。当前为本地提交，推送 origin 未完成（无凭据/网络），RED 证据待环境恢复后连同推送补齐） |
 | 候选 `tested_sha` / `build_id` / `artifact_hash` | 本轮测试先行阶段不适用（候选构建由 Developer/DevOps 后续产生） |
 | SRS / API 契约 / SAD | S1 r2（srs.md / api-contract.md / sad.md） |
 | 参考数据版本 | PYPOWER 5.1.21 逐节点参考表 `reference_pypower.json`，SHA-256 `e81c9c78a0b1863b5bb0e694426e82a69fa2f1ac7cfd0ba172341f2e3ce0a443`（见 §3） |
