@@ -1,17 +1,7 @@
 #!/usr/bin/env bash
-# Checks the architecture rules ARCH-01, ARCH-02 and ARCH-03 of SDP 6.1.3.
-#
-# The rules are defined in standards/architecture.yaml (read only, never edited
-# here). The implementation lives in script/check/architecture.py:
-#   ARCH-01  service.simulation must not import controller
-#   ARCH-02  only SimulationService may reference ProcessBuilder / Runtime.exec /
-#            kernel script paths (whitelisted in the script, cites ADR-0003)
-#   ARCH-03  only cycles closed by import edges added since --base (merge-base)
-#
-# Exit codes: 0 pass, 1 violation, 2 usage or environment error.
-# `--report <file>` writes the same text as stdout to the file.
-# `--self-test` runs the fixtures under script/check/fixtures/architecture
-# without git or network.
+# Checks SDP 6.1.3 over tracked Java sources at a clean Git commit.
+# --base is required for package-edge comparison and --self-test uses local Git fixtures.
+# --report mirrors stdout. Exit codes: 0 pass, 1 violation, 2 input/environment error.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

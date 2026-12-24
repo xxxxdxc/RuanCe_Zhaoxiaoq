@@ -1,37 +1,10 @@
 #!/usr/bin/env python3
-"""Architecture lint for the SDP 6.1.3 rules ARCH-01, ARCH-02 and ARCH-03.
+"""SDP 6.1.3 lint over tracked core Java sources at a clean Git commit.
 
-Why this exists
----------------
-`standards/architecture.yaml` defines three architecture rules with no executable
-check. This script turns the agreed minimum definitions into a repeatable check:
-
-* ARCH-01 -- `com.sconnect.server.service.simulation` must not import from
-  `com.sconnect.server.controller`. The rule is deliberately narrow: the two
-  legacy `service.* -> controller.*` references elsewhere are out of scope and
-  stay untouched.
-* ARCH-02 -- only the approved simulation adapter may start the kernel:
-  `ProcessBuilder`, `Runtime.getRuntime().exec` and kernel script path literals
-  (`script/simulation`, `simulate_worker.py`) are allowed only in
-  `SimulationService`. `src/test` is not scanned (its ProcessBuilder is a test
-  stub). The whitelist below is the only exemption and cites ADR-0003 (SDP 6.1.3 example).
-* ARCH-03 -- only a cycle closed by an import edge added since `--base` counts.
-  The package graph is built from the main Java tree, and the two pre-existing
-  package cycles in the repository are therefore never reported.
-
-Scope
------
-* Main sources only: every `deliverable/core/src/**/src/main/java` root under the
-  repository root (61 roots on 2026-12-23). `src/test` and `target/` are skipped.
-  The console (webconsole) and non-Java configuration are not covered.
-* Metadata (rule ids and version) comes from `standards/architecture.yaml`;
-  the check never writes to it.
-
-Exit codes: 0 pass, 1 violation, 2 usage or environment error.
-`--report <file>` writes the same text as stdout to the file.
-
-`--rule`, `--root` and `--diff-file` are fixture seams used by `--self-test`
-(and for isolated runs); they never touch git or the network.
+ARCH-01 checks simulation-to-controller imports and qualified references.
+ARCH-02 checks known kernel scripts and process launches, flagging unresolved
+commands for review. ARCH-03 detects cycles closed by new package edges.
+Fixture runs are synthetic. Exit codes: 0 pass, 1 violation, 2 input/environment.
 """
 from __future__ import annotations
 
@@ -65,14 +38,18 @@ KERNEL_ADAPTER_WHITELIST = frozenset(
     }
 )
 
-# Symbol reported in the violation line, and the pattern that detects it.
-KERNEL_ACCESS_PATTERNS = (
-    ("ProcessBuilder", re.compile(r"\bProcessBuilder\b")),
-    ("Runtime.getRuntime().exec", re.compile(r"\bRuntime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec\s*\(")),
-    ("script/simulation", re.compile(r"script/simulation")),
-    ("simulate_worker.py", re.compile(r"simulate_worker\.py")),
+# Preserve line numbers while removing comments and, where needed, literals.
+JAVA_TOKEN = re.compile(
+    r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\x27(?:\\.|[^\x27\\])*\x27|//[^\n]*|/\*[\s\S]*?\*/'
 )
-
+PROCESS_CALL = re.compile(
+    r"(?P<ProcessBuilder>\bnew\s+ProcessBuilder)\s*\(|"
+    r"(?P<Runtime>\bRuntime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec)\s*\("
+)
+FIRST_COMMAND = re.compile(r'\s*(?:new\s+String\s*\[\s*\]\s*\{\s*)?"([^"\n]+)"(?=\s*[,)}])')
+KERNEL_EXECUTABLE = re.compile(r'(?:^|[/\\\s])(?:python(?:[23](?:\.\d+)?)?|py)(?:\.exe)?(?:\s|$)', re.I)
+KERNEL_SCRIPTS = ("script/simulation", "simulate_worker.py")
+QUALIFIED = re.compile(r"\b(com\.sconnect\.server(?:\.[a-z_]\w*)*)\.[A-Z]\w*")
 PACKAGE_RE = re.compile(r"^\s*package\s+([A-Za-z0-9_.]+)\s*;")
 IMPORT_RE = re.compile(r"^\s*import\s+(static\s+)?([A-Za-z0-9_.]+(?:\.\*)?)\s*;")
 HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
@@ -123,19 +100,21 @@ def package_from_rel(rel: str) -> str | None:
     return directory.replace("/", ".")
 
 
-def read_lines(path: pathlib.Path) -> list[str]:
-    return path.read_text(encoding="utf-8", errors="ignore").splitlines()
+def java_text(text: str, *, literals: bool = False) -> str:
+    def replace(match: re.Match) -> str:
+        token = match.group()
+        if literals and not token.startswith(("//", "/*")):
+            return token
+        return "".join("\n" if char == "\n" else " " for char in token)
+    return JAVA_TOKEN.sub(replace, text)
 
 
-def package_of(path: pathlib.Path, rel: str) -> str:
-    for line in read_lines(path):
+def package_of(lines: list[str], rel: str) -> str:
+    for line in lines:
         match = PACKAGE_RE.match(line)
         if match:
             return match.group(1)
-    fallback = package_from_rel(rel)
-    if fallback is None:
-        raise UsageError(f"无法确定包名: {rel}")
-    return fallback
+    return package_from_rel(rel) or ""
 
 
 def target_package(import_path: str, static: bool) -> str:
@@ -145,18 +124,11 @@ def target_package(import_path: str, static: bool) -> str:
     if star:
         value = value[:-2]
     parts = value.split(".")
-    if star:
-        if static:
-            # `import static a.b.Type.*;` targets the package `a.b`.
-            while parts and parts[-1][:1].isupper():
-                parts.pop()
-            if parts and not parts[-1][:1].isupper():
-                parts.pop()
-        return ".".join(parts)
-    if static and parts and not parts[-1][:1].isupper():
-        parts.pop()  # static member
-    while parts and parts[-1][:1].isupper():
-        parts.pop()  # class (or nested class)
+    if static and not star:
+        parts.pop()
+    if not star or static:
+        while parts and parts[-1][:1].isupper():
+            parts.pop()
     return ".".join(parts)
 
 
@@ -166,60 +138,65 @@ def short_package(package: str) -> str:
     return package
 
 
-def check_arch01(root: pathlib.Path) -> list[str]:
-    """Simulation package must not import the web controller package."""
+def parse_sources(sources: dict[str, str]) -> list[tuple[str, str, list[str]]]:
+    parsed = []
+    for rel, text in sources.items():
+        lines = java_text(text).splitlines()
+        parsed.append((rel, package_of(lines, rel), lines))
+    return parsed
+
+
+def dependencies(line: str) -> set[str]:
+    match = IMPORT_RE.match(line)
+    if match:
+        return {target_package(match.group(2), bool(match.group(1)))}
+    if PACKAGE_RE.match(line):
+        return set()
+    return {match.group(1) for match in QUALIFIED.finditer(line)}
+
+
+def check_arch01(parsed) -> list[str]:
     violations = []
-    for path in java_files(root):
-        rel = relative_to_root(root, path)
-        package = package_of(path, rel)
-        if not (package == SIMULATION_PACKAGE or package.startswith(SIMULATION_PACKAGE + ".")):
+    for rel, package, lines in parsed:
+        if package != SIMULATION_PACKAGE and not package.startswith(SIMULATION_PACKAGE + "."):
             continue
-        for number, line in enumerate(read_lines(path), 1):
-            match = IMPORT_RE.match(line)
-            if not match:
-                continue
-            target = target_package(match.group(2), bool(match.group(1)))
-            if target == CONTROLLER_PACKAGE or target.startswith(CONTROLLER_PACKAGE + "."):
-                violations.append(
-                    f"{rel}:{number}；依赖边 {short_package(package)} → {short_package(target)}"
-                )
+        for number, line in enumerate(lines, 1):
+            for target in sorted(dependencies(line)):
+                if target == CONTROLLER_PACKAGE or target.startswith(CONTROLLER_PACKAGE + "."):
+                    violations.append(f"{rel}:{number}；依赖边 {short_package(package)} → {short_package(target)}")
     return violations
 
 
-def check_arch02(root: pathlib.Path) -> list[str]:
-    """Only the approved adapter may reference the kernel process or its scripts."""
+def check_arch02(sources: dict[str, str]) -> list[str]:
     violations = []
-    for path in java_files(root):
-        rel = relative_to_root(root, path)
+    for rel, text in sources.items():
         if rel in KERNEL_ADAPTER_WHITELIST:
             continue
-        for number, line in enumerate(read_lines(path), 1):
-            for symbol, pattern in KERNEL_ACCESS_PATTERNS:
-                if pattern.search(line):
+        clean = java_text(text, literals=True)
+        code = java_text(text)
+        for number, line in enumerate(clean.splitlines(), 1):
+            for symbol in KERNEL_SCRIPTS:
+                if symbol in line:
                     violations.append(f"{rel}:{number}；命中符号 {symbol}")
+        for match in PROCESS_CALL.finditer(code):
+            first = FIRST_COMMAND.match(clean, match.end())
+            if first and not KERNEL_EXECUTABLE.search(first.group(1)):
+                continue
+            symbol = "ProcessBuilder" if match.lastgroup == "ProcessBuilder" else "Runtime.getRuntime().exec"
+            number = clean.count("\n", 0, match.start()) + 1
+            violations.append(f"{rel}:{number}；命中符号 {symbol}")
     return violations
 
 
-def package_graph(root: pathlib.Path) -> tuple[set[str], dict[str, set[str]]]:
-    """Package-level import graph over the main Java tree, edges to existing packages."""
-    files = java_files(root)
-    packages: set[str] = set()
-    parsed = []
-    for path in files:
-        rel = relative_to_root(root, path)
-        package = package_of(path, rel)
-        packages.add(package)
-        parsed.append((path, package))
-    edges: dict[str, set[str]] = collections.defaultdict(set)
-    for path, package in parsed:
-        for line in read_lines(path):
-            match = IMPORT_RE.match(line)
-            if not match:
-                continue
-            target = target_package(match.group(2), bool(match.group(1)))
-            if target != package and target in packages:
-                edges[package].add(target)
-    return packages, edges
+def package_graph(parsed):
+    packages = {package for _, package, _ in parsed}
+    locations = {}
+    for rel, package, lines in parsed:
+        for number, line in enumerate(lines, 1):
+            for target in sorted(dependencies(line)):
+                if target != package and target in packages:
+                    locations.setdefault((package, target), (rel, number))
+    return packages, locations
 
 
 def shortest_path(edges: dict[str, set[str]], start: str, goal: str) -> list[str] | None:
@@ -283,33 +260,33 @@ def added_import_lines(diff_text: str) -> list[tuple[str, int, str, bool]]:
     return added
 
 
-def check_arch03(root: pathlib.Path, new_imports: list[tuple[str, int, str, bool]]) -> list[str]:
-    """Report only cycles that a newly added import edge closes."""
-    packages, edges = package_graph(root)
+def check_arch03(parsed, baseline, fixture_edges=()) -> list[str]:
+    _, current = package_graph(parsed)
+    edges = collections.defaultdict(set)
+    for source, target in current:
+        edges[source].add(target)
+    if baseline is None:
+        candidates = {}
+        by_file = {rel: package for rel, package, _ in parsed}
+        for rel, line, import_path, static in fixture_edges:
+            edge = (by_file.get(rel), target_package(import_path, static))
+            if edge in current:
+                candidates[edge] = (rel, line)
+    else:
+        _, before = package_graph(baseline)
+        candidates = {edge: loc for edge, loc in current.items() if edge not in before}
     violations = []
-    reported: set[tuple[str, ...]] = set()
-    for rel, line_number, import_path, static in new_imports:
-        if not rel.endswith(".java") or not rel.startswith("deliverable/core/src/"):
-            continue
-        if "/src/main/java/" not in rel:
-            continue
-        path = root / rel
-        if not path.is_file():
-            continue
-        source = package_of(path, rel)
-        target = target_package(import_path, static)
-        if target == source or target not in packages:
-            continue
+    reported = set()
+    for (source, target), (rel, number) in candidates.items():
         path_back = shortest_path(edges, target, source)
         if not path_back:
             continue
         cycle = [source] + path_back
         key = canonical_cycle(cycle)
-        if key in reported:
-            continue
-        reported.add(key)
-        chain = " → ".join(short_package(package) for package in cycle)
-        violations.append(f"环路径 {chain}；首条边 {rel}:{line_number}")
+        if key not in reported:
+            reported.add(key)
+            chain = " → ".join(short_package(package) for package in cycle)
+            violations.append(f"环路径 {chain}；首条边 {rel}:{number}")
     return violations
 
 
@@ -327,40 +304,58 @@ def run_git(args: list[str], root: pathlib.Path) -> subprocess.CompletedProcess:
         raise UsageError(f"无法执行 git: {exc}") from exc
 
 
-def git_commit(root: pathlib.Path) -> str:
-    if root.resolve() != ROOT.resolve():
-        return "—"
-    result = run_git(["rev-parse", "HEAD"], root)
-    if result.returncode != 0 or not result.stdout.strip():
-        return "—"
-    return result.stdout.strip()
+def git_output(root: pathlib.Path, *args: str) -> str:
+    proc = run_git(list(args), root)
+    if proc.returncode:
+        raise UsageError(proc.stderr.strip() or f"git {args[0]} 失败")
+    return proc.stdout
 
 
-def git_merge_base(root: pathlib.Path, base: str) -> str:
-    result = run_git(["merge-base", base, "HEAD"], root)
-    sha = result.stdout.strip()
-    if result.returncode != 0 or not sha:
-        detail = result.stderr.strip() or f"退出码 {result.returncode}"
-        raise UsageError(f"无法计算 merge-base（--base {base}）: {detail}")
-    return sha
+def git_merge_base(root: pathlib.Path, base: str, head: str) -> str:
+    ref = git_output(root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").strip()
+    return git_output(root, "merge-base", ref, head).strip()
 
 
-def git_added_imports(root: pathlib.Path, merge_base: str) -> list[tuple[str, int, str, bool]]:
-    result = run_git(
-        ["-c", "core.quotepath=false", "diff", "--unified=0", f"{merge_base}..HEAD", "--", "*.java"],
-        root,
-    )
-    if result.returncode != 0:
-        detail = result.stderr.strip() or f"退出码 {result.returncode}"
-        raise UsageError(f"无法读取 git diff: {detail}")
-    return added_import_lines(result.stdout)
+def git_sources(root: pathlib.Path, commit: str, cache: dict[str, str], metadata=False):
+    paths = ["deliverable/core/src"]
+    if metadata:
+        paths.append("standards/architecture.yaml")
+    entries = {}
+    for entry in git_output(root, "ls-tree", "-r", "-z", commit, "--", *paths).split("\0"):
+        if not entry:
+            continue
+        meta, rel = entry.split("\t", 1)
+        mode, kind, oid = meta.split()
+        java = (rel.endswith(".java") and "/src/main/java/" in rel and "/target/" not in rel)
+        if (java or rel == "standards/architecture.yaml") and kind == "blob":
+            if mode not in ("100644", "100755"):
+                raise UsageError(f"源码或规则文件须为普通 Git blob: {rel}")
+            entries[rel] = oid
+    missing = list(dict.fromkeys(oid for oid in entries.values() if oid not in cache))
+    if missing:
+        proc = subprocess.run(["git", "cat-file", "--batch"], cwd=root, capture_output=True,
+                              input=("\n".join(missing) + "\n").encode("ascii"), check=False)
+        if proc.returncode:
+            raise UsageError("无法读取 Git 源码快照")
+        stream = io.BytesIO(proc.stdout)
+        for oid in missing:
+            header = stream.readline().split()
+            if len(header) != 3 or header[:2] != [oid.encode("ascii"), b"blob"]:
+                raise UsageError(f"无法读取 Git blob: {oid}")
+            content = stream.read(int(header[2]))
+            if stream.read(1) != b"\n":
+                raise UsageError(f"Git blob 读取不完整: {oid}")
+            cache[oid] = content.decode("utf-8")
+    return {rel: cache[oid] for rel, oid in entries.items()}
 
 
-def load_rule_metadata() -> tuple[int, list[str]]:
+def load_rule_metadata(raw: str) -> tuple[int, list[str]]:
     try:
-        data = json.loads(STANDARDS.read_text(encoding="utf-8"))
+        data = json.loads(raw)
     except (OSError, json.JSONDecodeError) as exc:
         raise UsageError(f"无法读取规则元数据 {STANDARDS.relative_to(ROOT).as_posix()}: {exc}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("rules"), list):
+        raise UsageError("架构规则元数据格式无效")
     version = data.get("version")
     if not isinstance(version, int):
         raise UsageError("standards/architecture.yaml 缺少整数 version 字段")
@@ -647,13 +642,28 @@ def main(argv: list[str] | None = None) -> int:
         root = root.resolve()
         if not root.is_dir():
             raise UsageError(f"扫描根目录不存在: {args.root}")
-        if not main_roots(root):
-            raise UsageError(
-                f"未找到 Java 主代码目录（{MAIN_GLOB}）: {args.root or '仓库根目录'}"
-            )
-        version, rule_ids = load_rule_metadata()
+        commit = "合成样例"
+        base_sha = None
+        cache = {}
+        if args.root is None or args.base:
+            if args.diff_file:
+                raise UsageError("Git 检查不能与 fixture diff 混用")
+            commit = git_output(root, "rev-parse", "--verify", "HEAD^{commit}").strip()
+            if git_output(root, "status", "--porcelain", "--untracked-files=all", "--",
+                          "deliverable/core/src", "standards/architecture.yaml", "script/check"):
+                raise UsageError("架构检查要求源码、规则及检查脚本的工作区干净")
+            sources = git_sources(root, commit, cache, metadata=args.root is None)
+        else:
+            sources = {relative_to_root(root, path): path.read_text(encoding="utf-8")
+                       for path in java_files(root)}
+        rules = sources.pop("standards/architecture.yaml", None)
+        if args.root is None and rules is None:
+            raise UsageError("受检提交缺少 standards/architecture.yaml")
+        if not sources:
+            raise UsageError(f"未找到 Java 主代码（{MAIN_GLOB}）")
+        version, rule_ids = load_rule_metadata(rules if rules is not None else STANDARDS.read_text(encoding="utf-8"))
         selected = [args.rule] if args.rule else [rid for rid in rule_ids if rid in RULE_ORDER]
-        commit = git_commit(root)
+        parsed = parse_sources(sources)
         command = command_display()
         report = args.report
         exit_code = EXIT_PASS
@@ -663,28 +673,23 @@ def main(argv: list[str] | None = None) -> int:
             violations: list[str] = []
             note: str | None = None
             if rule_id == "ARCH-01":
-                violations = check_arch01(root)
+                violations = check_arch01(parsed)
             elif rule_id == "ARCH-02":
-                violations = check_arch02(root)
+                violations = check_arch02(sources)
             elif rule_id == "ARCH-03":
                 try:
                     if args.base:
-                        merge_base = git_merge_base(root, args.base)
-                        imports = git_added_imports(root, merge_base)
-                    elif args.diff_file:
+                        base_sha = git_merge_base(root, args.base, commit)
+                        baseline = parse_sources(git_sources(root, base_sha, cache))
+                        violations = check_arch03(parsed, baseline)
+                    elif args.diff_file and args.root:
                         diff_path = pathlib.Path(args.diff_file)
                         if not diff_path.is_absolute():
                             diff_path = ROOT / diff_path
-                        if not diff_path.is_file():
-                            raise UsageError(f"diff 文件不存在: {args.diff_file}")
-                        imports = added_import_lines(
-                            diff_path.read_text(encoding="utf-8", errors="replace")
-                        )
+                        imports = added_import_lines(diff_path.read_text(encoding="utf-8"))
+                        violations = check_arch03(parsed, None, imports)
                     else:
-                        raise UsageError(
-                            "需要 --base <ref>：ARCH-03 只判定 --base 以来新增 import 边引入的依赖环"
-                        )
-                    violations = check_arch03(root, imports)
+                        raise UsageError("需要 --base <ref>：ARCH-03 比较新增包级依赖边")
                 except UsageError as exc:
                     note = str(exc)
                     exit_code = EXIT_USAGE
@@ -694,13 +699,15 @@ def main(argv: list[str] | None = None) -> int:
             if violations:
                 exit_code = EXIT_VIOLATION if exit_code == EXIT_PASS else exit_code
 
-        text = "\n\n".join(blocks) + "\n"
+        text = f"有效基线: {base_sha or '未比较'}\n\n" + "\n\n".join(blocks) + "\n"
         if not write_report(report, text):
             return EXIT_USAGE
         sys.stdout.write(text)
         return exit_code
-    except UsageError as exc:
-        print(f"架构 Lint: {exc}", file=sys.stderr)
+    except (UsageError, OSError, UnicodeError) as exc:
+        message = f"架构 Lint: {exc}\n"
+        sys.stdout.write(message)
+        write_report(args.report, message)
         return EXIT_USAGE
 
 

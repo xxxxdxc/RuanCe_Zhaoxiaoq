@@ -14,12 +14,12 @@
 1. **TDD 证据链**：`test_sha`（S1-03 `b9773b1`）在基线 `d769175` 上 RED → 实现提交（S1-04 `bf1577a`）GREEN → 重构复跑仍 GREEN；每步的断言原文、命令与对应当前提交的输出记入 PR 与实现说明（`templates/sprint/implementation.md`）。
 2. **单测边界**：Developer 可以新增或维护自己的单元测试；新增 Java 单测登记到 `script/test/run.sh` 的 `module_tests`。不得修改、删除、跳过或削弱 QA 冻结清单中的文件与断言。
 3. **变更范围检查**：`bash script/check/scope.sh --base <基线 ref> --allow '<允许 glob>' [--allow '<glob>'...] [--report <file>]`。改动文件取 `git merge-base <base> HEAD`..HEAD 的 `git diff --name-only`；每个文件须命中某个 `--allow`，`standards/**`、`.github/**`、`tests/**`、`SDP.md`、`doc/baselines.md` 命中即拒（即使同时命中 allow）。退出码 0 通过 / 1 违规（逐行 `越界:` / `受保护路径:`）/ 2 用法或环境错误。
-4. **冻结资产保护**：`bash script/check/freeze.sh --manifest <freeze.json> [--base <基线 ref>] [--results <results.json>] [--report <file>]`：
-   - 校验 `files[].path` 存在且 sha256 等于清单 `digest`（不一致/缺文件退 1 并列出路径）；工作区文件仅换行被 Git 转为 CRLF 时，按 CRLF/LF 归一化后一致也判通过并标注「换行归一化后一致」（避免 `core.autocrlf=true` 的 Windows 检出假失败；内容改动仍失败）；
-   - 给出 `--base` 时，diff 不得触碰任一冻结路径（即使摘要一致也拒）；
-   - 给出 `--results` 时要求 `test_ids ⊆ executed` 且 `skipped ∩ test_ids = ∅`（列出 `缺失执行:` / `被跳过:`）；
-   - **不提供 `--results` 时打印「未验证执行范围」**（执行覆盖与跳过均未校验，不得写成通过）；
-   - 退出码 0 通过 / 1 违规 / 2 用法或环境错误（清单或 results 缺字段、非法 JSON、无效 `--base`、git 不可用）。
+4. **冻结资产保护**：`bash script/check/freeze.sh --manifest <freeze.json> --base <基线 ref> --results <results.json> --run-record <run.json> --run-log <run.log> --report <file>`。
+   - 路径使用 Git 仓库相对路径，以 `/` 分隔，拒绝绝对路径、反斜线和 `.` / `..` 别名。正式检查解析完整 HEAD 和有效比较基线，要求 `test_sha` 存在且为 HEAD 祖先，冻结 Git blob 与清单摘要相符，冻结路径在两个比较中均未改动。
+   - 工作区摘要按原始字节校验。只有 Git 为该提交路径实际配置的文本检出 CRLF 转换可通过，二进制严格按字节校验。
+   - 保留 QA #9 的 `{"executed":[...],"skipped":[...]}` 形状。可信执行端在同一次运行中写结果、原始日志和运行记录。运行记录填写 `run_id`、`tested_sha`（受检 HEAD）、`base_sha`（解析后的 merge-base）、`test_sha`、`reference_version`，以及 `manifest_digest`、`results_digest`、`log_digest`（对应文件原始字节的 `sha256:<64 位十六进制>`）。
+   - 检查器核对运行记录关联和工件摘要。QA 或 CI 负责提供可信的执行记录与日志。跳过或缺失冻结用例退 1。缺任一正式参数、无效提交或证据身份不符退 2。
+   - 旧样例使用 `bash script/check/freeze.sh --example --manifest <freeze.json> --base <ref> --results <results.json>`。允许省略基线或 results，输出标注样例及未验证项。样例退出 0 仅表示所选检查通过。Git 文本检出转换的正式检查需要 Git 2.43 或更新版本。
 5. **自检**：`bash script/check/scope.sh --self-test` 与 `bash script/check/freeze.sh --self-test`（合成 fixtures，在系统临时目录建 git 仓库，不依赖当前仓库与网络）。
 
 fixtures（`script/check/fixtures/scope/`、`script/check/fixtures/freeze/`，隔离样例，不是演练证据）：
@@ -34,7 +34,8 @@ fixtures（`script/check/fixtures/scope/`、`script/check/fixtures/freeze/`，�
 | freeze 篡改摘要 / 缺冻结文件 | 退出 1 |
 | freeze diff 触碰冻结路径（摘要仍一致） | 退出 1 |
 | freeze `--results` 跳过或缺失冻结用例 | 退出 1 |
-| freeze 无 `--results` | 退出 0 且输出 `未验证执行范围` |
+| 正式 freeze 缺版本、基线或运行证据 | 退出 2，标出缺失项 |
+| `--example` 无 `--results` | 样例退出 0，标注未验证执行范围 |
 
 ## 来源
 
@@ -45,9 +46,4 @@ fixtures（`script/check/fixtures/scope/`、`script/check/fixtures/freeze/`，�
 
 ## 验证
 
-2026-12-23 在 `prep/developer-zhangxiaotong`（基于 `setup/d1-foundation @ 17d4ec9`）实跑：
-
-- `bash script/check/scope.sh --self-test` → 退出 0：`scope self-test: OK（6 个场景全部通过）`。
-- `bash script/check/freeze.sh --self-test` → 退出 0：`freeze self-test: 18/18 通过`。
-- `bash script/check/scope.sh --base setup/d1-foundation --allow 'script/check/**' --allow 'agents/developer/**' --allow 'templates/sprint/implementation.md'` → 退出 0：全部改动在允许范围。
-- 适用范围：仅上述命令、口径与 fixtures；未提供 `--results` 时的执行范围校验明确标注未验证。
+在待评审提交运行三组 `--self-test` 和 `python3 script/check/d1_regression_test.py`。使用准确的目标基线复跑真实架构与变更范围检查，在 PR 记录完整 HEAD、有效基线和报告。合成样例结果应另列。

@@ -18,7 +18,7 @@ description: 从测试卡实现最小功能或修复回归
 - 开发单测：`bash script/test/run.sh java`；新增 Java 单测登记到 `script/test/run.sh` 的 `module_tests`。全量 `bash script/test/run.sh`。跳过项（缺浏览器、缺 pandapower 等）不得写成通过，须在 PR 未验证项写明。
 - 架构 Lint（ARCH-01～03）：`bash script/check/architecture.sh --base <任务基线 ref>`；改检查脚本后跑 `--self-test`。违规输出按 SDP 6.1.3 复检格式（规则编号 / 提交号 / 命令与规则版本 / 结果 / 违规位置 / 修复提交 / 复检结果 / 证据链接）。详见 [architecture-lint](../architecture-lint/SKILL.md)。
 - 变更范围：`bash script/check/scope.sh --base <基线 ref> --allow '<允许 glob>'...`；改动文件须命中允许范围，受保护路径（`standards/**`、`.github/**`、`tests/**`、`SDP.md`、`doc/baselines.md`）一律拒。
-- 冻结保护：`bash script/check/freeze.sh --manifest <freeze.json> [--base <基线 ref>] [--results <results.json>]`；核对冻结文件摘要、冻结路径未被 diff 触碰、`test_ids ⊆ executed` 且 `skipped ∩ test_ids = ∅`。不提供 `--results` 时输出「未验证执行范围」，不得写成已覆盖。
+- 冻结保护：`bash script/check/freeze.sh --manifest <freeze.json> --base <基线 ref> --results <results.json> --run-record <run.json> --run-log <run.log>`。正式检查绑定受检提交、冻结 Git blob、有效基线和 QA 运行。旧 QA 清单按 [样例模式](../../knowledge/tdd-freeze-evidence.md) 演练。
 
 **冻结资产边界**　Developer 可以新增或维护自己的单元测试，但不得修改、删除 QA 冻结清单中的文件与断言，不得跳过用例或缩小执行范围；测试有误时退回 QA 出新修订并保留原版。
 

@@ -9,7 +9,7 @@ description: 编码后运行 ARCH-01～03 架构 Lint，按 SDP 6.1.3 输出复�
 
 ## 何时运行
 
-- 编码或重构后、提交评审前：`bash script/check/architecture.sh --base setup/d1-foundation`（`--base` 换成任务基线 ref）。
+- 编码或重构后、提交评审前：`bash script/check/architecture.sh --base setup/d1-foundation`（`--base` 换成任务基线 ref）。检查使用干净工作区和 Git blob，报告列出完整 HEAD 和有效基线。
 - 只检查 ARCH-01/02（不判新增环）：`bash script/check/architecture.sh`；此时 ARCH-03 报「需要 --base」并返回 2，不可当作通过。
 - 修改检查脚本或 fixtures 后：`bash script/check/architecture.sh --self-test`。
 - 落盘报告：追加 `--report <file>`；报告文本与 stdout 相同，输出末行 `报告: <路径>`；`证据链接` 固定填 `—`（SDP 6.1.3 该字段只接受 CI run / PR 评论 / 飞书链接，本机路径不作证据）。
@@ -18,9 +18,9 @@ description: 编码后运行 ARCH-01～03 架构 Lint，按 SDP 6.1.3 输出复�
 
 | 规则 | 检查内容 | 违规位置格式 |
 |---|---|---|
-| ARCH-01 | `com.sconnect.server.service.simulation` 包不得 `import com.sconnect.server.controller.*`。最小口径：存量其他 `service.* → controller.*` 不在范围 | `<文件>:<行号>；依赖边 service.simulation → controller` |
-| ARCH-02 | 只允许 `service/simulation/SimulationService.java`（脚本常量白名单，注释引用 SDP 6.1.3 示例 ADR-0003）出现 `ProcessBuilder`、`Runtime.getRuntime().exec`、`script/simulation`、`simulate_worker.py`；只扫 `deliverable/core/src/**/src/main/java`，不扫 `src/test` | `<文件>:<行号>；命中符号 <ProcessBuilder 等>` |
-| ARCH-03 | 以 `git merge-base <--base> HEAD` 为基线，仅判本次新增 import 边闭合的包级环；存量包级环不报 | `环路径 A → B → A；首条边 <文件>:<行号>` |
+| ARCH-01 | `com.sconnect.server.service.simulation` 包不得通过 import 或全限定类型名引用 controller 包。最小口径：存量其他 `service.* → controller.*` 不在范围 | `<文件>:<行号>；依赖边 service.simulation → controller` |
+| ARCH-02 | 仅批准的 `service/simulation/SimulationService.java` 可启动仿真内核（参考 SDP 6.1.3 的 ADR-0003 示例）；只扫 `deliverable/core/src/**/src/main/java`，不扫 `src/test` | `<文件>:<行号>；命中符号 <ProcessBuilder 等>` |
+| ARCH-03 | 以 `git merge-base <--base> HEAD` 为基线，比较基线和 HEAD 的包依赖边差集，仅判新增边闭合的包级环；存量包级环不报 | `环路径 A → B → A；首条边 <文件>:<行号>` |
 
 规则编号与版本从 `standards/architecture.yaml` 读取（输出 `（ARCH 规则 v1）`），不改该文件；口径确需调整时提交给 Architect。
 
@@ -39,8 +39,8 @@ description: 编码后运行 ARCH-01～03 架构 Lint，按 SDP 6.1.3 输出复�
 
 ## 自检与边界
 
-`bash script/check/architecture.sh --self-test` 用 `script/check/fixtures/architecture/` 的隔离样例断言三条规则各有合规（退 0）与违规（退 1 且含定位）样例，并验证缺 `--base` 退 2；不依赖 git 与网络。
+`bash script/check/architecture.sh --self-test` 用 `script/check/fixtures/architecture/` 的隔离样例断言三条规则各有合规（退 0）与违规（退 1 且含定位）样例，并验证缺 `--base` 退 2；使用本地 Git，无需网络。
 
-未覆盖（不得写成已覆盖）：前端 `webconsole`（前端循环另由 `pnpm check:circular` 检查）、非 Java 配置、模块级跨模块依赖（如 `connectivity` 直连主库）、字节码与运行期依赖；ARCH-02 为按行文本扫描（注释或字符串中的同名文本也会命中）；ARCH-03 不建基线快照，也不重报存量环。
+未覆盖（不得写成已覆盖）：前端 `webconsole`（前端循环另由 `pnpm check:circular` 检查）、非 Java 配置、模块级跨模块依赖（如 `connectivity` 直连主库）、字节码与运行期依赖；ARCH-02 检查已知内核脚本路径及 Python 启动调用，过滤注释和显式的无关命令，无法静态解析的启动命令需人工复核；ARCH-03 读取两份 Git 树，已存在的相同包依赖边不重复报环。
 
 **停止条件**　发现违规或无法计算 merge-base 时，不以「准备后续修复」推进评审；记录违规位置与命令输出，修复并复跑通过后再提审。

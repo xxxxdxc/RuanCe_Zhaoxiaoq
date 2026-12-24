@@ -208,7 +208,10 @@ def run_check(opts):
 
     changed = sorted({path for path in diff.stdout.split("\0") if path})
 
-    allow_matchers = [(glob, compile_glob(glob)) for glob in opts["allow"]]
+    try:
+        allow_matchers = [(glob, compile_glob(glob)) for glob in opts["allow"]]
+    except re.error as exc:
+        return emit([f"scope: 无效 --allow glob: {exc}"], report, 2)
     protected_matchers = [(glob, compile_glob(glob)) for glob in PROTECTED_GLOBS]
 
     violations = []

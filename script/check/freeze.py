@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
 """Checks that QA-frozen test assets are protected.
 
-Reads a freeze manifest shaped like standards/schemas/freeze.schema.json and
-verifies three things:
-
-1. every frozen file exists and its sha256 matches the manifest digest;
-2. with --base, the diff between merge-base(base, HEAD) and HEAD touches no
-   frozen path (even when the final content matches the digest);
-3. with --results, every frozen test id is in `executed` and none is in
-   `skipped`; without --results the execution scope is reported as unverified.
-
-Exit codes: 0 pass, 1 violation, 2 usage or environment error.
+Checks frozen Git blobs, worktree bytes, changed paths and execution evidence.
+Use --example for historical QA samples and unversioned ID sets.
+Exit codes: 0 verified pass or explicit example pass, 1 violation, 2 invalid or incomplete evidence.
 """
 import contextlib
 import hashlib
@@ -28,7 +21,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "script/check/fixtures/freeze"
 SCRIPT = ROOT / "script/check/freeze.py"
 
-USAGE = """用法: script/check/freeze.sh --manifest <json> [--base <ref>] [--results <json>] [--report <file>]
+USAGE = """用法: script/check/freeze.sh --manifest <json> --base <ref> --results <json> --run-record <json> --run-log <file> [--report <file>]
+       script/check/freeze.sh --example --manifest <json> [--base <ref>] [--results <json>] [--report <file>]
        script/check/freeze.sh --self-test [--report <file>]
 退出码: 0 通过 / 1 违规 / 2 用法或环境错误"""
 
@@ -59,6 +53,9 @@ def parse_args(argv: list[str]):
         "results": None,
         "report": None,
         "self_test": False,
+        "example": False,
+        "run_record": None,
+        "run_log": None,
         "help": False,
     }
     errors: list[str] = []
@@ -68,11 +65,14 @@ def parse_args(argv: list[str]):
         if arg == "--self-test":
             opts["self_test"] = True
             index += 1
+        elif arg == "--example":
+            opts["example"] = True
+            index += 1
         elif arg in ("-h", "--help"):
             opts["help"] = True
             index += 1
-        elif arg in ("--manifest", "--base", "--results", "--report") or any(
-            arg.startswith(name + "=") for name in ("--manifest", "--base", "--results", "--report")
+        elif arg in ("--manifest", "--base", "--results", "--run-record", "--run-log", "--report") or any(
+            arg.startswith(name + "=") for name in ("--manifest", "--base", "--results", "--run-record", "--run-log", "--report")
         ):
             name, sep, inline = arg.partition("=")
             if sep:
@@ -87,7 +87,7 @@ def parse_args(argv: list[str]):
             if value == "":
                 errors.append(f"{name} 的参数值不能为空")
                 continue
-            key = name[2:]
+            key = name[2:].replace("-", "_")
             if opts[key] is not None:
                 errors.append(f"{name} 重复指定")
                 continue
@@ -98,19 +98,19 @@ def parse_args(argv: list[str]):
     return opts, errors
 
 
-def load_manifest(path_text: str) -> dict:
-    path = pathlib.Path(path_text)
-    if not path.is_file():
-        raise UsageError(f"清单不存在: {path_text}")
+def read_json(path_text: str, label: str) -> tuple[bytes, dict]:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError) as exc:
-        raise UsageError(f"无法读取清单 {path_text}: {exc}")
-    except json.JSONDecodeError as exc:
-        raise UsageError(f"清单不是合法 JSON: {path_text}: {exc}")
+        raw = pathlib.Path(path_text).read_bytes()
+        data = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        raise UsageError(f"无法读取{label} {path_text}: {exc}") from exc
     if not isinstance(data, dict):
-        raise UsageError("清单顶层必须是 JSON 对象")
+        raise UsageError(f"{label}顶层必须是 JSON 对象")
+    return raw, data
 
+
+def load_manifest(path_text: str) -> tuple[bytes, dict]:
+    raw, data = read_json(path_text, "清单")
     missing = [key for key in REQUIRED_FIELDS if key not in data]
     if missing:
         raise UsageError("清单缺少字段: " + ", ".join(missing))
@@ -144,7 +144,7 @@ def load_manifest(path_text: str) -> dict:
             raise UsageError(
                 f"清单 files[{index}].digest 必须匹配 sha256:<64 位小写十六进制>"
             )
-        normalised = normalise_path(file_path)
+        normalised = canonical_path(file_path)
         if normalised in seen_paths:
             raise UsageError(f"清单 files 含重复路径: {file_path}")
         seen_paths.add(normalised)
@@ -158,62 +158,35 @@ def load_manifest(path_text: str) -> dict:
     if len(set(test_ids)) != len(test_ids):
         raise UsageError("清单字段 test_ids 含重复项")
 
-    return data
+    return raw, data
 
 
-def load_results(path_text: str) -> tuple[set[str], set[str]]:
-    path = pathlib.Path(path_text)
-    if not path.is_file():
-        raise UsageError(f"结果文件不存在: {path_text}")
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError) as exc:
-        raise UsageError(f"无法读取结果文件 {path_text}: {exc}")
-    except json.JSONDecodeError as exc:
-        raise UsageError(f"结果文件不是合法 JSON: {path_text}: {exc}")
-    if not isinstance(data, dict):
-        raise UsageError("结果文件顶层必须是 JSON 对象")
-    values: dict[str, set[str]] = {}
+def load_results(path_text: str, example: bool) -> tuple[bytes, dict[str, set[str]]]:
+    raw, data = read_json(path_text, "结果文件")
+    values = {}
     for key in ("executed", "skipped"):
-        if key not in data:
-            raise UsageError(f"结果文件缺少字段: {key}")
-        items = data[key]
-        if not isinstance(items, list) or not all(isinstance(item, str) for item in items):
-            raise UsageError(f"结果文件字段 {key} 必须是字符串数组")
+        items = data.get(key)
+        if not isinstance(items, list) or not all(isinstance(item, str) and item.strip() for item in items):
+            raise UsageError(f"结果文件字段 {key} 必须是非空字符串的数组")
+        if not example and len(set(items)) != len(items):
+            raise UsageError(f"结果文件字段 {key} 含重复项")
         values[key] = set(items)
-    return values["executed"], values["skipped"]
+    if not example and set(data) != set(values):
+        raise UsageError("正式结果只接受 executed/skipped，版本身份须由运行记录提供")
+    return raw, values
 
 
-# --------------------------------------------------------------------------
-# checks
+def canonical_path(value: str) -> str:
+    parts = value.split("/")
+    if (any(part in ("", ".", "..") or part.casefold() == ".git" or part.rstrip(" .") != part for part in parts)
+            or any(char in value for char in '\\:<>"|?*')
+            or any(ord(char) < 32 for char in value)):
+        raise UsageError(f"冻结路径须为规范的仓库相对路径: {value!r}")
+    return value
 
 
-def normalise_path(path_text: str) -> str:
-    normalised = path_text.replace("\\", "/")
-    while normalised.startswith("./"):
-        normalised = normalised[2:]
-    return normalised
-
-
-def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-def sha256_file(path: pathlib.Path) -> str:
-    return sha256_bytes(path.read_bytes())
-
-
-def normalised_digests(raw: bytes) -> set[str]:
-    """Digests of the same bytes with CRLF/LF line endings normalised both ways.
-
-    Manifest digests are computed from the git blob (LF on Linux); a Windows
-    checkout with core.autocrlf=true turns the same file into CRLF. Comparing
-    the normalised bytes avoids a false "digest mismatch" while still rejecting
-    any real content edit.
-    """
-    lf = raw.replace(b"\r\n", b"\n")
-    crlf = lf.replace(b"\n", b"\r\n")
-    return {"sha256:" + sha256_bytes(lf), "sha256:" + sha256_bytes(crlf)}
+def digest(raw: bytes) -> str:
+    return "sha256:" + hashlib.sha256(raw).hexdigest()
 
 
 def run_git(args: list[str]) -> subprocess.CompletedProcess:
@@ -229,87 +202,139 @@ def run_git(args: list[str]) -> subprocess.CompletedProcess:
         raise UsageError(f"无法执行 git: {exc}")
 
 
-def git_failure(proc: subprocess.CompletedProcess) -> str:
-    message = (proc.stderr or proc.stdout).strip()
-    return message or f"git 退出码 {proc.returncode}"
+def git_bytes(*args: str) -> bytes:
+    try:
+        proc = subprocess.run(["git", *args], capture_output=True)
+    except OSError as exc:
+        raise UsageError(f"无法执行 git: {exc}") from exc
+    if proc.returncode:
+        raise UsageError(proc.stderr.decode("utf-8", "replace").strip() or f"git {args[0]} 失败")
+    return proc.stdout
 
 
-def diff_since_base(base: str) -> tuple[str, list[str]]:
-    merge_base = run_git(["merge-base", base, "HEAD"])
-    if merge_base.returncode != 0:
-        raise UsageError(
-            f"无法计算 merge-base（--base {base}）: {git_failure(merge_base)}"
-        )
-    base_sha = merge_base.stdout.strip()
-    if not base_sha:
-        raise UsageError(f"无法计算 merge-base（--base {base}）: 输出为空")
-    # -z disables path quoting, so non-ASCII (e.g. Chinese) names stay intact.
-    diff = run_git(["diff", "--name-only", "--no-renames", "-z", base_sha, "HEAD"])
-    if diff.returncode != 0:
-        raise UsageError(f"无法获取 diff（--base {base}）: {git_failure(diff)}")
-    changed = [normalise_path(path) for path in diff.stdout.split("\0") if path]
-    return base_sha, changed
+def resolve_commit(ref: str) -> str:
+    return git_bytes("rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").decode("ascii").strip()
+
+
+def diff_since_base(base: str, head: str) -> tuple[str, set[str]]:
+    base_sha = git_bytes("merge-base", resolve_commit(base), head).decode("ascii").strip()
+    changed = git_bytes("diff", "--name-only", "--no-renames", "-z", base_sha, head)
+    return base_sha, set(changed.decode("utf-8", "strict").rstrip("\0").split("\0")) - {""}
+
+
+def frozen_blob(commit: str, rel: str) -> bytes:
+    entry = git_bytes("--literal-pathspecs", "ls-tree", "-z", commit, "--", rel)
+    if not entry.startswith((b"100644 blob ", b"100755 blob ")):
+        raise UsageError(f"冻结提交缺少普通文件: {rel}")
+    return git_bytes("cat-file", "blob", f"{commit}:{rel}")
+
+
+def checkout_equivalent(head: str, rel: str, blob: bytes, actual: bytes) -> bool:
+    # Consult Git's built-in checkout conversion only. Never invoke a configured external filter.
+    if b"\x00" in blob or b"\x00" in actual or actual.replace(b"\r\n", b"\n") != blob:
+        return False
+    attr_source = f"--attr-source={head}"
+    attrs = git_bytes(attr_source, "check-attr", "-z", "filter", "ident", "working-tree-encoding", "--", rel)
+    fields = attrs.split(b"\0")
+    if any(value not in (b"unspecified", b"unset") for value in fields[2::3]):
+        return False
+    return actual == git_bytes(attr_source, "cat-file", "--filters", f"--path={rel}", f"{head}:{rel}")
+
+
+def verify_run(opts: dict, manifest: dict, manifest_raw: bytes, results_raw: bytes,
+               head: str, base: str) -> str:
+    _, record = read_json(opts["run_record"], "运行记录")
+    log = pathlib.Path(opts["run_log"]).read_bytes()
+    expected = {
+        "tested_sha": head,
+        "base_sha": base,
+        "test_sha": manifest["test_sha"],
+        "reference_version": manifest["reference_version"],
+        "manifest_digest": digest(manifest_raw),
+        "results_digest": digest(results_raw),
+        "log_digest": digest(log),
+    }
+    run_id = record.get("run_id")
+    if not log.strip() or not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9._/-]+", run_id):
+        raise UsageError("运行记录缺少有效 run_id 或运行日志为空")
+    for name, value in expected.items():
+        if record.get(name) != value:
+            raise UsageError(f"运行记录与本次检查不匹配: {name}")
+    return run_id
 
 
 def evaluate(opts: dict, out: "Output") -> int:
-    manifest = load_manifest(opts["manifest"])
-    results = load_results(opts["results"]) if opts.get("results") else None
-    diff_info = diff_since_base(opts["base"]) if opts.get("base") else None
-
-    entries = manifest["files"]
-    test_ids = manifest["test_ids"]
-    violations = 0
+    manifest_raw, manifest = load_manifest(opts["manifest"])
+    example = opts["example"]
+    required = ("base", "results", "run_record", "run_log")
+    if not example and any(not opts[key] for key in required):
+        raise UsageError("正式检查需要 --base、--results、--run-record、--run-log；旧 QA 样例请用 --example")
+    if example and (opts["run_record"] or opts["run_log"]):
+        raise UsageError("--example 不接受正式运行记录或日志")
+    results_raw, results = load_results(opts["results"], example) if opts["results"] else (b"", None)
+    head, base_sha, run_id = None, None, None
+    changed = set()
+    if opts["base"]:
+        if git_bytes("rev-parse", "--show-prefix").strip():
+            raise UsageError("请在仓库根目录运行")
+        head = resolve_commit("HEAD")
+        base_sha, changed = diff_since_base(opts["base"], head)
+    test_sha = manifest["test_sha"]
+    if not example:
+        try:
+            test_sha = resolve_commit(test_sha)
+        except UsageError as exc:
+            raise UsageError(f"冻结测试提交无效: {test_sha} ({exc})") from exc
+        if run_git(["merge-base", "--is-ancestor", test_sha, head]).returncode:
+            raise UsageError("冻结测试提交不是受检 HEAD 的祖先")
+        run_id = verify_run(opts, manifest, manifest_raw, results_raw, head, base_sha)
+        _, changed_since_freeze = diff_since_base(test_sha, head)
+        changed.update(changed_since_freeze)
 
     out.add("冻结资产保护检查")
     out.add(f"清单: {opts['manifest']}")
-    out.add(f"冻结文件: {len(entries)} 个；冻结用例 ID: {len(test_ids)} 个")
-    out.add()
-
-    # 1. frozen file digests
+    out.add(f"受检提交: {head or '未校验'}；有效基线: {base_sha or '未校验'}")
+    out.add(f"冻结提交: {test_sha}；参考版本: {manifest['reference_version']}")
+    out.add(f"运行标识: {run_id or '未校验'}")
+    if example:
+        out.add("样例模式，仅集合自检和文件检查，未验证运行、冻结提交及证据版本")
+    violations = 0
+    test_ids = manifest["test_ids"]
     out.add("[1] 冻结文件 sha256 摘要")
-    for entry in entries:
-        rel = entry["path"]
-        expected = entry["digest"]
+    for entry in manifest["files"]:
+        rel, expected = entry["path"], entry["digest"]
         target = pathlib.Path(rel)
-        if not target.is_file():
-            violations += 1
-            out.add(f"  FAIL {rel} 文件不存在")
-            continue
-        raw = target.read_bytes()
-        actual = "sha256:" + sha256_bytes(raw)
-        if actual == expected:
-            out.add(f"  OK   {rel} {expected}")
-        elif expected in normalised_digests(raw):
-            out.add(f"  OK   {rel} {expected}（工作区换行与清单不同，按换行归一化后一致）")
-        else:
-            violations += 1
-            out.add(f"  FAIL {rel} 摘要不一致: 期望 {expected} 实际 {actual}")
-    out.add()
-
-    # 2. diff must not touch frozen paths
-    out.add("[2] 冻结路径不得被 diff 触碰")
-    if diff_info is not None:
-        base_sha, changed = diff_info
-        changed_set = set(changed)
-        frozen_paths = [normalise_path(entry["path"]) for entry in entries]
-        out.add(
-            f"  --base {opts['base']}: 比较 {base_sha}..HEAD，diff 变更 {len(changed_set)} 个文件"
-        )
-        touched = [path for path in frozen_paths if path in changed_set]
-        if touched:
-            for path in touched:
+        if not example:
+            blob = frozen_blob(test_sha, rel)
+            if digest(blob) != expected:
                 violations += 1
-                out.add(f"  FAIL 冻结路径被 diff 触碰: {path}")
+                out.add(f"  FAIL {rel} 清单摘要与冻结 Git blob 不一致")
+                continue
+        if not target.is_file() or target.resolve() != pathlib.Path.cwd().resolve() / target:
+            violations += 1
+            out.add(f"  FAIL {rel} 文件不存在或不是规范工作区文件")
+            continue
+        actual = target.read_bytes()
+        if digest(actual) == expected:
+            out.add(f"  OK   {rel} {expected}")
+        elif not example and rel not in changed and checkout_equivalent(head, rel, blob, actual):
+            out.add(f"  OK   {rel} {expected}（Git 文本检出换行转换）")
         else:
-            out.add("  OK   未触碰冻结路径")
-    else:
-        out.add("  跳过: 未提供 --base，未校验 diff 是否触碰冻结路径")
-    out.add()
+            violations += 1
+            out.add(f"  FAIL {rel} 摘要不一致: 期望 {expected} 实际 {digest(actual)}")
+    out.add("[2] 冻结路径不得被 diff 触碰")
+    touched = sorted(changed.intersection(entry["path"] for entry in manifest["files"]))
+    for path in touched:
+        violations += 1
+        out.add(f"  FAIL 冻结路径被 diff 触碰: {path}")
+    if base_sha and not touched:
+        out.add("  OK   未触碰冻结路径")
+    elif not base_sha:
+        out.add("  未校验 diff 路径（未提供 --base）")
 
-    # 3. frozen test ids must all be executed and none skipped
     out.add("[3] 冻结用例执行范围")
     if results is not None:
-        executed, skipped = results
+        executed, skipped = results["executed"], results["skipped"]
         missing_ids = [test_id for test_id in test_ids if test_id not in executed]
         skipped_ids = [test_id for test_id in test_ids if test_id in skipped]
         for test_id in missing_ids:
@@ -329,13 +354,8 @@ def evaluate(opts: dict, out: "Output") -> int:
     if violations:
         out.add(f"结果: 违规 {violations} 项（退出码 1）")
         return 1
-    unverified = []
-    if diff_info is None:
-        unverified.append("未校验 diff 路径")
-    if results is None:
-        unverified.append("未验证执行范围")
-    if unverified:
-        out.add(f"结果: 通过（{'；'.join(unverified)}）（退出码 0）")
+    if example:
+        out.add("结果: 样例检查通过（正式冻结及运行证据未验证）（退出码 0）")
     else:
         out.add("结果: 通过（退出码 0）")
     return 0
@@ -389,7 +409,7 @@ def run_freeze(cwd: pathlib.Path, *args: str):
     env = dict(os.environ)
     env.setdefault("PYTHONIOENCODING", "utf-8")
     proc = subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
+        [sys.executable, str(SCRIPT), "--example", *args],
         cwd=str(cwd),
         capture_output=True,
         text=True,
@@ -469,7 +489,7 @@ def self_test() -> int:
         )
         check(
             "合法清单与执行结果通过 (0)",
-            code == 0 and "结果: 通过" in out and "未验证执行范围" not in out,
+            code == 0 and "结果: 样例检查通过" in out and "未验证执行范围" not in out,
             f"exit={code}\nstdout:\n{out}\nstderr:\n{err}",
         )
 
@@ -478,7 +498,7 @@ def self_test() -> int:
             "无 --results 时打印「未验证执行范围」且退 0",
             code == 0
             and "未验证执行范围" in out
-            and "结果: 通过（" in out
+            and "结果: 样例检查通过（" in out
             and "结果: 通过（退出码 0）" not in out,
             f"exit={code}\nstdout:\n{out}\nstderr:\n{err}",
         )
@@ -497,27 +517,6 @@ def self_test() -> int:
         )
 
         original = frozen.read_bytes()
-        original_digest = digest_of(frozen)
-        lf = original.replace(b"\r\n", b"\n")
-        crlf = lf.replace(b"\n", b"\r\n")
-        write_manifest(manifest, "sha256:" + sha256_bytes(lf))
-        frozen.write_bytes(crlf)
-        code, out, err = run_freeze(ws, "--manifest", str(manifest))
-        check(
-            "工作区 CRLF 与 LF 清单摘要归一化后一致，通过 (0)",
-            code == 0 and "换行归一化后一致" in out and "结果: 通过" in out,
-            f"exit={code}\nstdout:\n{out}\nstderr:\n{err}",
-        )
-        frozen.write_bytes(crlf + b"// tampered\n")
-        code, out, err = run_freeze(ws, "--manifest", str(manifest))
-        check(
-            "CRLF 工作区篡改内容仍失败 (1)",
-            code == 1 and "摘要不一致" in out,
-            f"exit={code}\nstdout:\n{out}\nstderr:\n{err}",
-        )
-        frozen.write_bytes(original)
-        write_manifest(manifest, original_digest)
-
         frozen.write_bytes(original + b"tampered\n")
         code, out, err = run_freeze(ws, "--manifest", str(manifest))
         check(
@@ -616,7 +615,7 @@ def self_test() -> int:
         )
         check(
             "合法新增非冻结测试通过 (0, --base)",
-            code == 0 and "结果: 通过" in out,
+            code == 0 and "结果: 样例检查通过" in out,
             f"exit={code}\nstdout:\n{out}\nstderr:\n{err}",
         )
 
@@ -685,10 +684,10 @@ def self_test() -> int:
 def main(argv: list[str]) -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     opts, errors = parse_args(argv)
-    if opts["help"]:
+    if opts["help"] and not errors:
         print(USAGE)
         return 0
-    if opts["self_test"]:
+    if opts["self_test"] and not errors:
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             code = self_test()
@@ -712,7 +711,7 @@ def main(argv: list[str]) -> int:
 
     try:
         code = evaluate(opts, out)
-    except UsageError as exc:
+    except (UsageError, OSError, UnicodeError) as exc:
         out.add(f"错误: {exc}")
         emit(out, opts["report"])
         return 2

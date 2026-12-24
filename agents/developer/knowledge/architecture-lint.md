@@ -5,14 +5,14 @@
 ## 适用场景
 
 - 适用版本：`standards/architecture.yaml` 的 `version: 1`（输出 `ARCH 规则 v1`）；实现为 `script/check/architecture.sh` + `script/check/architecture.py`。
-- 前提：`python3` 可用；ARCH-03 需要 git 与 `--base <ref>`（内部取 `git merge-base <ref> HEAD`）。`--self-test` 只用 fixtures，不依赖 git 与网络。
+- 前提：`python3` 可用；ARCH-03 需要 git 与 `--base <ref>`（内部取 `git merge-base <ref> HEAD`）。`--self-test` 只用 fixtures，使用本地 Git，无需网络。
 - 扫描范围：`deliverable/core/src/**/src/main/java` 主代码（本次 61 个主代码根、5432 个 Java 文件、801 个包），排除 `src/test` 与 `target`。
-- 限制与未覆盖：前端 `webconsole`（前端循环另由 `pnpm check:circular` 检查）、非 Java 配置、模块级跨模块依赖（如 `connectivity` 直连主库）、字节码/运行期依赖均未覆盖；ARCH-01 只限 `service.simulation → controller`，存量其他 `service.* → controller.*` 不检查；ARCH-02 为按行文本扫描，注释或字符串中的同名文本也会命中；ARCH-03 只判 `--base` 以来新增 import 边闭合的包级环，不报存量环，也不建基线快照。规则元数据按 JSON 解析 `standards/architecture.yaml`（当前为 JSON 子集），若 Architect 改为含注释的 YAML 将退 2，需同步调整解析。
+- 限制与未覆盖：前端 `webconsole`（前端循环另由 `pnpm check:circular` 检查）、非 Java 配置、模块级跨模块依赖（如 `connectivity` 直连主库）、字节码/运行期依赖均未覆盖；ARCH-01 只限 `service.simulation → controller`，存量其他 `service.* → controller.*` 不检查；ARCH-02 为按行文本扫描，注释或字符串中的同名文本也会命中；ARCH-03 比较两份 Git 树的包级依赖边，仅报新增边闭合的环。规则元数据按 JSON 解析 `standards/architecture.yaml`（当前为 JSON 子集），若 Architect 改为含注释的 YAML 将退 2，需同步调整解析。
 - 待确认项：规则口径与白名单归 Architect（`standards/architecture.yaml`；白名单依据取 SDP 6.1.3 示例的 ADR-0003，仓库 `docs/adr/` 尚无该条目，待 Architect 补）；Developer 只运行检查，不自扩口径、不改白名单。
 
 ## 可复用做法
 
-1. 编码或重构后运行 `bash script/check/architecture.sh --base setup/d1-foundation`（换成任务基线 ref）；需要落盘时加 `--report <file>`，报告文本与 stdout 一致。
+1. 编码或重构后运行 `bash script/check/architecture.sh --base setup/d1-foundation`（换成任务基线 ref）；源代码、规则及检查脚本工作区须干净。报告绑定完整 HEAD 和有效基线，使用对应 Git blob。需要落盘时加 `--report <file>`，报告文本与 stdout 一致。
 2. 退出码 0 通过、1 违规、2 用法或环境错误。每条规则按 SDP 6.1.3 输出复检文本：规则编号 / 提交号 / 检查命令与规则版本 / 结果 / 违规位置 / 修复提交（`—`）/ 复检结果 / 证据链接。`结果` 为 `通过 | 违规`、`复检结果` 为 `通过 | 仍违规 | 未复检`；`证据链接` 固定填 `—`（SDP 6.1.3 该字段只接受 CI run / PR 评论 / 飞书链接，本机路径不作证据）；`--report <file>` 写出的路径单列在输出末行 `报告: <路径>`。缺 `--base` 时 ARCH-03 输出「需要 --base <ref>」并退 2，不可当作通过。
 3. 违规位置格式：
    - ARCH-01：`<文件>:<行号>；依赖边 service.simulation → controller`（仿真包 import 了 controller 包）；
