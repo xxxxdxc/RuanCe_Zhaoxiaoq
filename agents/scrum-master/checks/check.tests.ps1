@@ -91,6 +91,12 @@ $dispatch.expected_input_ref = $testSha
 $dispatch.evidence_verified = $true
 $dispatch.envelope.receipt = @{by = 'developer'; first_action_at = '2026-01-01T00:01:00Z'; conclusion = 'accepted'; note = 'Same assertion'}
 Expect Assert-SmHandoff $dispatch
+$dispatch.envelope.input_ref = $baseline
+$dispatch.expected_input_ref = $baseline
+Expect Assert-SmHandoff $dispatch 'RED and freeze identifiers do not match'
+Expect Assert-SmDispatch $dispatch 'RED and freeze identifiers do not match'
+$dispatch.envelope.input_ref = $testSha
+$dispatch.expected_input_ref = $testSha
 $dispatch.failure_kind = 'environment'
 Expect Assert-SmHandoff $dispatch 'environment failure: return to DevOps'
 

@@ -84,6 +84,7 @@ function Assert-SmFrozenRed($Data) {
     Assert-D1Handoff $Data.envelope $Data.red
     Assert-D1Schema 'freeze' $Data.freeze
     if ($Data.envelope.stage -cne 'red' -or $Data.baseline_sha -cne $Data.red.baseline_sha -or
+        $Data.envelope.input_ref -cne $Data.red.test_sha -or
         $Data.red.test_sha -cne $Data.freeze.test_sha -or $Data.red.test_sha -cne $Data.reproduced_test_sha -or
         $Data.red.test_case -cnotin $Data.freeze.test_ids) { throw 'RED and freeze identifiers do not match' }
 }
