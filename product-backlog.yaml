@@ -35,8 +35,8 @@
         {
           "revision": 2,
           "reason": "D1 准备阶段明确既有仿真入口、真实计算链路与可用性要求，等待人类团队确认",
-          "approved_by": null,
-          "evidence": null
+          "approved_by": "夏章程 (xxxxdxc)",
+          "evidence": "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/pull/11#pullrequestreview-6491028836"
         }
       ]
     }
