@@ -3,6 +3,8 @@
 在与 Profile 同版本的仓库根目录执行。只读取 JSON 和仓库内已有检查脚本及 schema。用 PowerShell 7.4 以上运行，从已批准来源核验后整理快照，运行命令及 stdout 记入轮次运行证据。
 
 ```powershell
+pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate baseline-start -Snapshot <快照路径>
+pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate baseline-review -Snapshot <快照路径>
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate planning -Snapshot <快照路径>
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate dispatch -Snapshot <快照路径>
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate handoff -Snapshot <快照路径>
@@ -19,7 +21,7 @@ pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate retrospective -
 
 | 门槛 | 输入及对应来源 |
 |---|---|
-| planning | `mode` 为 rehearsal/formal，`sprint` 为 S1–S4，`baseline_sha` 为实际计划基线。formal 附 `start_approval_ref`、`d1_pass_ref`。S1 提供 `baseline` 的 sha、decision、evidence_ref。S2 起提供 `prior` 的 sprint、mode、merge_sha、main_verified_sha、acceptance、main_validation、retrospective 及 acceptance_ref、merge_ref、main_ref、retrospective_ref。通过状态用 passed。 |
+| planning | `mode` 为 rehearsal/formal，`sprint` 为 S1–S4，`baseline_sha` 为实际计划基线。正式 S1 附 policy、start_approval、d1，见 [S1 输入协议](../s1/README.md)。正式 S1 的 baseline-start 只核授权及 D1 条件，baseline-review 再核 DevOps，planning 另核独立同版 QA。演练 S1 使用 baseline 的 sha、decision、evidence_ref。S2 起正式模式继续回读覆盖当轮的 start_approval_ref 和真实 d1_pass_ref，另提供 `prior` 的 sprint、mode、merge_sha、main_verified_sha、acceptance、main_validation、retrospective 及 acceptance_ref、merge_ref、main_ref、retrospective_ref。通过状态用 passed。 |
 | dispatch | 看板查重输入 `lookup_complete`、`lookup_ref`、`matching_card_ids`。无匹配时检查 `kind`、`role`、布尔 `allowed`、`dependencies_ready` 和卡片 `evidence_ref`。development 创建/解锁检查沿用 handoff 的 RED 字段。也可预先在看板登记有硬依赖的实现待办，保持未解锁。 |
 | handoff | 交接 `envelope`、`expected_input_ref`、布尔 `evidence_verified`；信封内含接收方的接受回执及首次实际动作时间。仅 red 阶段还需 `red`、`freeze`、`failure_kind`、`baseline_sha`、Developer 的 `reproduced_test_sha` 与 `reproduction_ref`。RED 的信封 input_ref 使用完整测试提交 SHA，与预期输入、RED、冻结和复现版本一致。RED 的 test_case 使用冻结清单里的精确 ID。环境错误标 environment，已确认目标断言失败标 functional。 |
 | blocker | `task_id`、`owner`、`cause`、`status`（blocked/returned）、`input_ref`、`incident_ref`、`action`（record/resume）。恢复另需 `recovered_input_ref`、`recovery_ref`、`readback_ref`。environment/offline 附 `environment_check_ref`、`replay_ref`、`replay_decision: passed`；notification/permission/criteria 附 `decision_ref`；quota 附 `probe_ref` 和布尔 `budget_covers_next`。其他原因用恢复记录说明故障已解除。 |

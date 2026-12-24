@@ -1,7 +1,7 @@
 #Requires -Version 7.4
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('planning','dispatch','handoff','blocker','merge','retrospective')][string]$Gate,
+    [Parameter(Mandatory)][ValidateSet('baseline-start','baseline-review','planning','dispatch','handoff','blocker','merge','retrospective')][string]$Gate,
     [Parameter(Mandatory)][string]$Snapshot
 )
 $ErrorActionPreference = 'Stop'
@@ -10,6 +10,8 @@ try {
     $data = Get-Content -LiteralPath $Snapshot -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
     if ($data -isnot [System.Collections.IDictionary]) { throw 'snapshot must be a JSON object' }
     switch ($Gate) {
+        'baseline-start' { Assert-SmBaselineStart $data }
+        'baseline-review' { Assert-SmBaselineReview $data }
         planning { Assert-SmPlanning $data }
         dispatch {
             $action = Get-SmDispatchAction $data

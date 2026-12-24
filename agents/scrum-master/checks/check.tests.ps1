@@ -25,7 +25,7 @@ $plan.baseline.decision = 'failed'
 Expect Assert-SmPlanning $plan 'baseline rerun unavailable or failed'
 $plan.baseline.decision = 'passed'
 $plan.mode = 'formal'
-Expect Assert-SmPlanning $plan 'formal start evidence missing'
+Expect Assert-SmPlanning $plan 'formal start evidence missing or mismatched'
 $plan.mode = 'rehearsal'
 $plan.sprint = 'S2'
 Expect Assert-SmPlanning $plan 'prior sprint closure missing or mismatched'
@@ -35,8 +35,56 @@ $plan.prior = @{
     acceptance_ref = 'run/accepted'; merge_ref = 'run/merge'; main_ref = 'run/main'; retrospective_ref = 'run/retro'
 }
 Expect Assert-SmPlanning $plan
+$plan.mode = 'formal'
+$plan.prior.mode = 'formal'
+$plan.start_approval_ref = 'fixture/series'
+$plan.d1_pass_ref = 'fixture/rehearsal-run'
+Expect Assert-SmPlanning $plan
+$plan.d1_pass_ref = $null
+Expect Assert-SmPlanning $plan 'formal start evidence missing'
+$plan.mode = 'rehearsal'
+$plan.prior.mode = 'rehearsal'
 $plan.prior.main_verified_sha = 'b' * 40
 Expect Assert-SmPlanning $plan 'prior sprint closure missing or mismatched'
+
+$formal = @{
+    sprint = 'S1'; mode = 'formal'; baseline_sha = $baseline; board = 'isolated'
+    policy = @{leader = 'fixture-leader'; approval_source = 'fixture-authority'; d1_evidence_source = 'fixture-runs';
+        rules_version = 'fixture-v1'; rules_sha = 'c' * 40}
+}
+$formal.start_approval = @{
+    by = 'fixture-leader'; source = 'fixture-authority'; ref = 'fixture/start'; decision = 'approved'
+    scope = 'formal-sprint-start'; sprint = 'S1'; baseline_sha = $baseline; board = 'isolated'
+    rules_version = 'fixture-v1'; rules_sha = 'c' * 40
+}
+$formal.d1 = @{
+    by = 'fixture-leader'; source = 'fixture-authority'; ref = 'fixture/waiver'; decision = 'waived'
+    scope = 's1-start-d1-prerequisite'; sprint = 'S1'; baseline_sha = $baseline
+    rules_version = 'fixture-v1'; rules_sha = 'c' * 40
+}
+Expect Assert-SmBaselineStart $formal
+Expect Assert-SmBaselineReview $formal 'DevOps baseline unavailable, failed or mismatched'
+$formal.start_approval.source = 'untrusted'
+Expect Assert-SmBaselineStart $formal 'formal start evidence missing or mismatched'
+$formal.start_approval.source = 'fixture-authority'
+$formal.start_approval.rules_version = 'stale'
+Expect Assert-SmBaselineStart $formal 'formal start evidence missing or mismatched'
+$formal.start_approval.rules_version = 'fixture-v1'
+$formal.d1.decision = 'passed'
+Expect Assert-SmBaselineStart $formal 'invalid D1 pass or S1 waiver'
+$waiver = $formal.d1
+$formal.d1 = @{
+    source = 'fixture-runs'; ref = 'fixture/d1-pass'; decision = 'passed'; scope = 'd1-rehearsal'
+    rules_version = 'fixture-v1'; rules_sha = 'c' * 40
+}
+Expect Assert-SmBaselineStart $formal
+$formal.d1 = $waiver
+$formal.d1.decision = 'waived'
+$formal.devops = @{role = 'devops'; sha = $baseline; decision = 'passed'; evidence_ref = 'run/devops'; run_ref = 'card/run-1'}
+Expect Assert-SmBaselineReview $formal
+Expect Assert-SmPlanning $formal 'independent QA baseline unavailable, failed or mismatched'
+$formal.qa = @{role = 'qa'; sha = $baseline; decision = 'passed'; evidence_ref = 'run/qa'; run_ref = 'card/run-2'; reviewed_run_ref = 'card/run-1'}
+Expect Assert-SmPlanning $formal
 
 $dispatch = @{kind = 'design'; role = 'architect'; allowed = $true; dependencies_ready = $true; evidence_ref = 'card/design'}
 Expect Assert-SmDispatch $dispatch

@@ -18,13 +18,71 @@ function ConvertTo-SmInstant($Value) {
     throw 'timestamp missing or invalid'
 }
 
-function Assert-SmPlanning($Data) {
+function Assert-SmStartAuthorization($Data) {
     if ($Data.sprint -cnotmatch '^S[1-4]$' -or $Data.baseline_sha -cnotmatch '^[0-9a-f]{40}$' -or
         $Data.mode -cnotin 'rehearsal','formal') { throw 'invalid planning context' }
-    if ($Data.mode -ceq 'formal' -and
-        (!(Test-SmText $Data.start_approval_ref) -or !(Test-SmText $Data.d1_pass_ref))) {
-        throw 'formal start evidence missing'
+    if ($Data.mode -ceq 'rehearsal') { return }
+    if ($Data.sprint -cne 'S1') {
+        if (!(Test-SmText $Data.start_approval_ref) -or !(Test-SmText $Data.d1_pass_ref)) {
+            throw 'formal start evidence missing'
+        }
+        return
     }
+
+    $approval = $Data.start_approval
+    $policy = $Data.policy
+    if (!(Test-SmText $policy.leader) -or !(Test-SmText $policy.approval_source) -or
+        !(Test-SmText $policy.rules_version) -or $policy.rules_sha -cnotmatch '^[0-9a-f]{40}$' -or
+        $approval.by -cne $policy.leader -or $approval.source -cne $policy.approval_source -or
+        !(Test-SmText $approval.ref) -or $approval.decision -cne 'approved' -or
+        $approval.scope -cne 'formal-sprint-start' -or $approval.sprint -cne $Data.sprint -or
+        $approval.baseline_sha -cne $Data.baseline_sha -or $approval.rules_version -cne $policy.rules_version -or
+        $approval.rules_sha -cne $policy.rules_sha) { throw 'formal start evidence missing or mismatched' }
+
+    $d1 = $Data.d1
+    if (!(Test-SmText $d1.ref) -or $d1.ref -ceq $approval.ref -or
+        $d1.rules_sha -cne $policy.rules_sha -or $d1.rules_version -cne $policy.rules_version) {
+        throw 'D1 evidence missing or mismatched'
+    }
+    if ($d1.decision -ceq 'passed' -and $d1.scope -ceq 'd1-rehearsal' -and
+        $d1.source -ceq $policy.d1_evidence_source -and (Test-SmText $d1.source)) { return }
+    if ($d1.decision -ceq 'waived' -and
+        $d1.scope -ceq 's1-start-d1-prerequisite' -and $d1.by -ceq $policy.leader -and
+        $d1.source -ceq $policy.approval_source -and $d1.sprint -ceq $Data.sprint -and
+        $d1.baseline_sha -ceq $Data.baseline_sha) { return }
+    throw 'invalid D1 pass or S1 waiver'
+}
+
+function Assert-SmBaselineStart($Data) {
+    Assert-SmStartAuthorization $Data
+    if ($Data.sprint -cne 'S1' -or $Data.mode -cne 'formal') { throw 'formal S1 baseline context required' }
+    if (!(Test-SmText $Data.board) -or $Data.start_approval.board -cne $Data.board) {
+        throw 'S1 board outside approved scope'
+    }
+}
+
+function Assert-SmBaselineReview($Data) {
+    Assert-SmBaselineStart $Data
+    $run = $Data.devops
+    if ($run.role -cne 'devops' -or $run.sha -cne $Data.baseline_sha -or $run.decision -cne 'passed' -or
+        !(Test-SmText $run.evidence_ref) -or !(Test-SmText $run.run_ref)) {
+        throw 'DevOps baseline unavailable, failed or mismatched'
+    }
+}
+
+function Assert-SmPlanning($Data) {
+    if ($Data.sprint -ceq 'S1' -and $Data.mode -ceq 'formal') {
+        Assert-SmBaselineReview $Data
+        $qa = $Data.qa
+        if ($qa.role -cne 'qa' -or $qa.sha -cne $Data.baseline_sha -or $qa.decision -cne 'passed' -or
+            $qa.reviewed_run_ref -cne $Data.devops.run_ref -or !(Test-SmText $qa.run_ref) -or
+            !(Test-SmText $qa.evidence_ref) -or $qa.run_ref -ceq $Data.devops.run_ref -or
+            $qa.evidence_ref -ceq $Data.devops.evidence_ref) {
+            throw 'independent QA baseline unavailable, failed or mismatched'
+        }
+        return
+    }
+    Assert-SmStartAuthorization $Data
     if ($Data.sprint -ceq 'S1') {
         if ($Data.baseline.sha -cne $Data.baseline_sha -or $Data.baseline.decision -cne 'passed' -or
             !(Test-SmText $Data.baseline.evidence_ref)) { throw 'baseline rerun unavailable or failed' }
