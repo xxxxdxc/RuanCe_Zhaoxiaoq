@@ -39,10 +39,10 @@ GitHub PR 合并接口检查预期 head。基线一致性依赖主机和仓库�
 
 ## 调用、停机和回滚
 
-以独立 SM Windows 账户运行，代入完整候选标识。调用者无法指定仓库、分支、证据来源或每次请求的合并模式。
+以独立 SM Windows 账户运行，从批准的主机登记读取服务账户 SID，并代入完整候选标识。客户端先核对管道对象所有者的 SID，再发送请求。调用者无法指定仓库、分支、证据来源或每次请求的合并模式。
 
 ```powershell
-pwsh -NoProfile -File .\agents\scrum-master\merge-service\Invoke-SmMerge.ps1 -Pr 123 -HeadSha <40位> -BaseSha <40位> -TestedSha <40位> -BuildId <构建号> -ArtifactHash sha256:<64位>
+pwsh -NoProfile -File .\agents\scrum-master\merge-service\Invoke-SmMerge.ps1 -ServiceSid <服务账户SID> -Pr 123 -HeadSha <40位> -BaseSha <40位> -TestedSha <40位> -BuildId <构建号> -ArtifactHash sha256:<64位>
 ```
 
 按 JSON 中的请求 ID 查阅 state 下的脱敏审计。权限、来源、版本、时间或 GitHub 状态不符时，核对对应门槛。更换 head、base、集成或产物后按 SDP 重走适用步骤。若出现 `reconciliation_required`、超时或进程异常，先暂停调度，由 SM 和 DevOps 核对 PR、main、合并提交及审计。确认结果并归档 `pending.json` 后再恢复。对已合并提交按 SDP 比对树并进行主线构建、冒烟与回归。实际合并结果失败由组长按 SDP 7.5 决策。

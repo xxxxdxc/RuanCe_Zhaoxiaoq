@@ -77,6 +77,11 @@ public static class SmLocalPipe
         return sid;
     }
 
+    public static string ServerOwnerSid(NamedPipeClientStream pipe)
+    {
+        return pipe.GetAccessControl().GetOwner(typeof(SecurityIdentifier)).Value;
+    }
+
     public static string Read(PipeStream pipe, int seconds)
     {
         using (var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(seconds)))

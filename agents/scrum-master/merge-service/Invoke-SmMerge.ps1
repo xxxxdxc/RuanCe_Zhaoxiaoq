@@ -1,6 +1,7 @@
 #Requires -Version 7.5
 [CmdletBinding()]
 param(
+    [Parameter(Mandatory)][string]$ServiceSid,
     [Parameter(Mandatory)][int]$Pr,
     [Parameter(Mandatory)][string]$HeadSha,
     [Parameter(Mandatory)][string]$BaseSha,
@@ -23,11 +24,13 @@ try {
         [IO.HandleInheritability]::None)
     try {
         $client.Connect(3000)
+        Assert-SmPeer ([SmLocalPipe]::ServerOwnerSid($client)) $ServiceSid
         [SmLocalPipe]::Write($client, (ConvertTo-Json $request -Compress))
         $result = [SmLocalPipe]::Read($client, 600) | ConvertFrom-Json -AsHashtable
     } finally { $client.Dispose() }
     if ($result.id -cnotmatch '\A[0-9a-f]{32}\z' -or
-        $result.status -cnotin 'denied','verified_dry_run','merged') { throw 'invalid_result' }
+        $result.status -cnotin 'denied','verified_dry_run','merged' -or
+        ($result.status -ceq 'merged' -and $result.merge_sha -cnotmatch '\A[0-9a-f]{40}\z')) { throw 'invalid_result' }
     $safe = @{ status = $result.status; id = $result.id }
     if ($result.status -ceq 'merged' -and $result.merge_sha -cmatch '\A[0-9a-f]{40}\z') {
         $safe.merge_sha = $result.merge_sha

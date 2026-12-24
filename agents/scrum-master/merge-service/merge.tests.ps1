@@ -123,6 +123,8 @@ if ($IsWindows) {
             $pending = $server.WaitForConnectionAsync()
             $client.Connect(3000)
             $pending.GetAwaiter().GetResult()
+            Assert-SmPeer ([SmLocalPipe]::ServerOwnerSid($client)) $sid
+            Expect-Denial { Assert-SmPeer ([SmLocalPipe]::ServerOwnerSid($client)) 'S-1-5-18' } 'peer_denied'
             [SmLocalPipe]::Write($client, 'fixture')
             if ([SmLocalPipe]::Read($server, 3) -cne 'fixture') { throw 'unexpected pipe frame' }
             Assert-SmPeer ([SmLocalPipe]::PeerSid($server)) $sid
