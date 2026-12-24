@@ -1,0 +1,23 @@
+{
+  "sprint": "S1",
+  "pr": 1,
+  "head_sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tested_sha": "dddddddddddddddddddddddddddddddddddddddd",
+  "build_id": "example-build-1",
+  "artifact_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "record_id": "REC-EXAMPLE-001",
+  "reviewer_ref": "reviewer:example-human-1",
+  "at": "2026-12-23T10:00:00+08:00",
+  "decision": "passed",
+  "checks": [
+    {
+      "ac": "AC02",
+      "steps": "示例（合成，非真实运行）：以仿真工程师身份登录；选择 ieee9_wscc；运行；查看 Bus 5 电压与单位",
+      "expected": "Bus 5 = 336.54 kV（参考 336.5379 kV，±0.5% 容差 334.86–338.22 kV；先比较未舍入值）",
+      "actual": "336.54 kV（未舍入 336.5379 kV，相对误差 0.000%）",
+      "evidence_ref": "templates/acceptance/examples/record.passed.example.json#check-1（合成样例）"
+    }
+  ],
+  "defects": []
+}

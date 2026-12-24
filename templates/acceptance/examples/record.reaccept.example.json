@@ -1,0 +1,25 @@
+{
+  "sprint": "S1",
+  "pr": 1,
+  "head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "base_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "tested_sha": "ffffffffffffffffffffffffffffffffffffffff",
+  "build_id": "example-build-2",
+  "artifact_hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "record_id": "REC-EXAMPLE-004",
+  "reviewer_ref": "reviewer:example-human-1",
+  "at": "2026-12-23T11:00:00+08:00",
+  "decision": "passed",
+  "checks": [
+    {
+      "ac": "AC02",
+      "steps": "复验（合成，非真实运行）：在新候选 example-build-2 重跑同一项目；引用前次退回记录 REC-EXAMPLE-002 与缺陷 DEF-EXAMPLE-001（原退回原因：Bus 5 显示 335.10 kV 越界）",
+      "expected": "Bus 5 = 336.54 kV（参考 336.5379 kV，±0.5% 容差 334.86–338.22 kV）",
+      "actual": "336.54 kV（未舍入 336.5379 kV，相对误差 0.000%）",
+      "evidence_ref": "templates/acceptance/examples/record.reaccept.example.json#check-1（合成样例）"
+    }
+  ],
+  "defects": [
+    "DEF-EXAMPLE-001: 已于候选 example-build-2 复验关闭（引用前次退回记录 REC-EXAMPLE-002，合成样例）"
+  ]
+}

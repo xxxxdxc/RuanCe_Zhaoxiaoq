@@ -1,0 +1,100 @@
+{
+  "note": "合成样例数据（非真实运行记录），仅用于按 SDP 8.3/8.4 口径演示复算",
+  "sample_version": "example-2026-12-23",
+  "handoffs": [
+    {
+      "id": "H-001",
+      "task": "T-101",
+      "stage": "red",
+      "producer": "qa",
+      "receiver": "developer",
+      "delivery_version": "test-sha-d",
+      "returned": true,
+      "total_wait_minutes": 20,
+      "exclusions": {
+        "rate_limit": 8,
+        "environment_block": 5,
+        "overlap": 3
+      },
+      "net_wait_minutes": 10
+    },
+    {
+      "id": "H-002",
+      "task": "T-101",
+      "stage": "review",
+      "producer": "developer",
+      "receiver": "architect",
+      "delivery_version": "impl-sha-1",
+      "returned": false,
+      "total_wait_minutes": 15,
+      "exclusions": {},
+      "net_wait_minutes": 15
+    },
+    {
+      "id": "H-003",
+      "task": "T-102",
+      "stage": "retest",
+      "producer": "devops",
+      "receiver": "qa",
+      "delivery_version": "build-1",
+      "returned": true,
+      "total_wait_minutes": 40,
+      "exclusions": {
+        "scheduled_acceptance": 25
+      },
+      "net_wait_minutes": 15
+    },
+    {
+      "id": "H-004",
+      "task": "T-104",
+      "stage": "red",
+      "producer": "qa",
+      "receiver": "developer",
+      "delivery_version": "test-sha-d",
+      "returned": false,
+      "total_wait_minutes": 60,
+      "exclusions": {
+        "rate_limit": 20
+      },
+      "net_wait_minutes": 40,
+      "reason": "等待实现"
+    }
+  ],
+  "missing_or_reversed_samples": [],
+  "extra_human_events": [
+    {
+      "id": "E-01",
+      "type": "non_plan_rescue",
+      "description": "临时找回提交",
+      "counted": true
+    },
+    {
+      "id": "E-02",
+      "type": "scheduled_acceptance",
+      "description": "人工验收",
+      "counted": false
+    },
+    {
+      "id": "E-03",
+      "type": "scheduled_approval",
+      "description": "权限审批",
+      "counted": false
+    }
+  ],
+  "quality_example": {
+    "required_conditions_total": 9,
+    "passed": 8,
+    "failed": 1,
+    "open_blocker_defects": 1,
+    "nonfunctional": "未测（缺原始条件/日志）",
+    "test_capability": {
+      "samples_total": 4,
+      "normal": 1,
+      "fault": 3,
+      "before_detected": 2,
+      "after_detected": 3,
+      "before_false_positive": 0,
+      "after_false_positive": 0
+    }
+  }
+}
