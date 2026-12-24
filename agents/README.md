@@ -6,7 +6,7 @@
 
 | 角色 | 本人填写路径与模板 | 自查 |
 |---|---|---|
-| Scrum Master | [角色自检和授权](scrum-master/README.md)、[SOUL](scrum-master/SOUL.md)、[启动与调度](scrum-master/skills/sprint-planning/SKILL.md)、[合并门槛](scrum-master/skills/merge-check/SKILL.md)、[Sprint Backlog](../templates/sprint/plan.md) | 跟踪空候选首轮从复跑到选择的链路，检查缺授权或人工验收时的阻塞 |
+| Scrum Master | [六项技能与角色自检](scrum-master/README.md)、[SOUL](scrum-master/SOUL.md)、[Sprint Backlog](../templates/sprint/plan.md) | 核对空候选首轮、任务查重、交接与恢复、人工验收和版本门槛、复盘改进交接 |
 | Architect | [知识与自检](architect/README.md)、[SOUL](architect/SOUL.md)、[需求与设计技能](architect/skills/requirements-design/SKILL.md)、[Product Backlog](../product-backlog.yaml)、[SRS](../templates/sprint/srs.md)、[SAD](../templates/sprint/sad.md)、[接口](../templates/sprint/api-contract.md)、[ADR](../templates/sprint/adr.md) | 用内存样例验证候选及父目标校验，复核 SRS 到可测 AC |
 | Developer | [Lint 与单测接入位](developer/README.md)、[SOUL](developer/SOUL.md)、[TDD 技能](developer/skills/tdd-development/SKILL.md)、[实现记录](../templates/sprint/implementation.md) | 核对 RED、GREEN、重构后复跑、单测与架构 Lint 的证据和拒绝路径 |
 | QA | [判据与自检](qa/README.md)、[SOUL](qa/SOUL.md)、[RED](qa/skills/red-verification/SKILL.md)、[复验](qa/skills/independent-retest/SKILL.md)、[测试计划片段](../templates/sprint/test-plan.md)、[用例](../templates/sprint/test-cases.md)、[冻结](../templates/handoff/freeze.template.json)、[测试报告](../templates/sprint/test-report.md) | 验证设计可收件、缺 RED 阻塞实现、冻结用例遗漏被拒绝 |
@@ -37,7 +37,7 @@
 
 | Profile | 起步技能 | 人类职责 |
 |---|---|---|
-| [scrum-master](scrum-master/SOUL.md) | sprint-planning、merge-check | 组长审定制度、配置合并边界 |
+| [scrum-master](scrum-master/SOUL.md) | sprint-planning、task-dispatch、handoff-check、blocker-resolution、merge-check、sprint-retrospective | 组长审定制度、配置合并边界 |
 | [architect](architect/SOUL.md) | requirements-design | 架构负责人维护契约及规则 |
 | [developer](developer/SOUL.md) | tdd-development | 开发负责人接入编码检查 |
 | [qa](qa/SOUL.md) | red-verification、independent-retest | QA 负责人维护独立判据 |
