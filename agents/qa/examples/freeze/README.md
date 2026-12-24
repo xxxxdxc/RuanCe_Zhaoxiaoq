@@ -18,21 +18,21 @@
 
 ## 运行方式
 
-冻结保护工具来自 PR #8（`prep/developer-zhangxiaotong @ 5f4c894` 的 `script/check/freeze.sh` + `script/check/freeze.py`）。合并前可用该提交的 `freeze.py`；脚本按**当前工作目录**解析清单里的文件路径并调用 `git`，所以要在包含被冻结文件的工作区根目录运行。本机没有 `python3`，以 `python` 调用，与 `freeze.sh` 等价。
+使用准备分支已合入的 `script/check/freeze.sh`，或直接运行对应的 `freeze.py`。在包含被冻结文件的工作区根目录运行，并为历史样例显式加 `--example`。提供 `--base` 时，LF 和符合该检出 Git 配置的 CRLF 都可验证；冻结文件有内容改动仍会失败。样例只检查文件与 ID 集合，正式复验使用实际候选的清单、结果、运行记录和原始日志。
 
-setup 基线清单（在 `prep/qa-xieheyong` / `setup/d1-foundation @ 17d4ec9` 工作区）：
+setup 基线清单（在含样例和已合入工具的准备分支检出）：
 
 ```bash
-python script/check/freeze.py \
+python script/check/freeze.py --example \
   --manifest agents/qa/examples/freeze/setup-baseline.freeze.json \
   --base 17d4ec9349525c6afbe432a483a5b118e4ac60ce \
   --results agents/qa/examples/freeze/results.setup-baseline.executed.json
 ```
 
-S1-03 清单（在含 `b9773b1` 的工作区，用 PR #8 的 `freeze.py` 绝对路径）：
+S1-03 清单（在 `b9773b1` 的独立检出，使用准备分支中工具和样例的绝对路径）：
 
 ```bash
-python <freeze.py 路径> \
+python <freeze.py 路径> --example \
   --manifest <本目录>/s1-03-nine-node.freeze.json \
   --base b9773b1ffcb60d9478e2bfc4129bb6963b265260 \
   --results <本目录>/results.s1-03.executed.json
@@ -40,7 +40,7 @@ python <freeze.py 路径> \
 
 `--base` 取清单的 `test_sha`（候选复验时 HEAD 应基于该测试提交）；若取更早基线 `d769175`，测试提交自身新增的冻结文件会被判为 `冻结路径被 diff 触碰`（实测 6 项）。在 setup 分支工作区运行 S1-03 清单会因文件不存在失败，这是预期。
 
-## 实测记录（2026-12-23，`python script/check/freeze.py`）
+## 历史实测记录（2026-12-23，合并前的工具版本）
 
 | 场景 | 清单 / 结果 | 退出码 | 关键输出 |
 |---|---|---|---|
@@ -56,4 +56,4 @@ python <freeze.py 路径> \
 
 提交 QA 准备文档后（`ce23fbc`）在同一分支复跑 setup 基线清单 `--base 17d4ec9`：`diff 变更 20 个文件`（均为 QA 文档，不触碰冻结路径），仍通过（退出码 0），说明 `--base` 只看冻结路径是否被改。
 
-正式候选复验可直接把 `--manifest` / `--results` 换成候选轮次的真实文件；`freeze.sh` 只校验资产与执行范围，不判断用例通过与否，数值判据见 [independent-criteria.md](../../knowledge/independent-criteria.md)。
+正式候选按[正式冻结复验](../../knowledge/freeze-red-contract.md#候选独立复验步骤)使用本次实际执行生成的记录与日志。数值及功能结论依据 [independent-criteria.md](../../knowledge/independent-criteria.md)。

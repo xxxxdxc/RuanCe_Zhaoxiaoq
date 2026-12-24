@@ -4,7 +4,7 @@
 
 ## 适用场景
 
-- 适用版本：`standards/schemas/freeze.schema.json` 与 `setup/d1-foundation @ 17d4ec9`；冻结保护工具为 PR #8（`setup/d1-foundation` ← `prep/developer-zhangxiaotong`，head `5f4c894`）新增的 `script/check/freeze.sh` + `script/check/freeze.py`，PR #8 里只在合成 fixtures 上验证过，本页给出真实清单实测口径。
+- 适用版本：`standards/schemas/freeze.schema.json` 与准备分支已合入的 `script/check/freeze.sh`。历史样例用 `--example`，正式检查绑定实际运行证据。
 - 适用对象：QA 从受信任的测试提交（如 S1-03 的 `b9773b1`）建立冻结清单；Developer 在候选提交上用 `freeze.sh` 证明未触碰冻结资产、冻结用例全部执行且未跳过。
 - 限制：`freeze.sh` 不运行测试、不判断 pass/fail，也不校验 `discovery_command` / `run_command` 是否真能列出 `test_ids`；ID 口径、发现结果与运行日志仍由 QA 核对。结论只在对应 `test_sha` 与文件摘要下成立。
 
@@ -34,8 +34,8 @@
 - `executed`：本次真实运行过、被测试框架报告执行的冻结 ID；通过或失败都算 executed。`freeze.sh` 不判断 pass/fail，失败用例属 RED 或缺陷，由报告与缺陷记录处理。允许包含非冻结的 Developer 自有用例 ID（Developer 单元测试不冻结，可以额外执行）。
 - `skipped`：测试框架报告跳过的 ID（Node `t.skip(reason)`、pytest skip、JUnit skipped）。后端不可达时 API 用例 `t.skip`、E2E 前置环境不可用时 `t.skip`、`run.sh sim` 缺解释器时打印 `skipped:` 并退出 0——这些是环境故障，不构成执行，不写 RED。
 - 判定：`test_ids ⊆ executed` 且 `test_ids ∩ skipped = ∅`。缺失 → `FAIL 缺失执行: <id>`；跳过 → `FAIL 被跳过: <id>`；同一 ID 同时在两边按「被跳过」拒绝；只在 skipped → 同时报缺失与跳过。额外 ID 不报错，重复 ID 不检查。
-- 未提供 `--results`：退出码 0 但打印 `未验证执行范围（未提供 --results；test_ids ⊆ executed 与 skipped ∩ test_ids = ∅ 均未校验）`，结果行带「未验证执行范围」，不得当作覆盖通过写进报告。
-- 限制/待改进：结果文件缺 `executed` 或 `skipped` 键、非字符串数组 → 退出码 2；工具未校验 `executed` 是否来自 `discovery_command` 的发现输出，也不读测试日志。QA 须把真实发现输出、运行日志与 results JSON 一起归档后才能声称覆盖。
+- 样例模式未提供 `--results`：可退出 0 但打印 `未验证执行范围（未提供 --results；test_ids ⊆ executed 与 skipped ∩ test_ids = ∅ 均未校验）`，结果行带「未验证执行范围」，不得当作覆盖通过写进报告。
+- 格式错误或正式证据缺失退出 2。工具校验正式日志的摘要及版本绑定；QA 仍须核对实际发现输出、日志和 results JSON 的 ID 对应关系。
 
 **有效 RED 与环境故障（SDP 5.3）**
 
@@ -51,22 +51,22 @@
 
 **候选独立复验步骤**
 
-1. 在候选提交工作区确认 `git rev-parse HEAD` 等于候选 `head_sha`/`tested_sha`，且 `test_sha` 是 HEAD 的祖先。
-2. 运行 `script/check/freeze.sh --manifest agents/qa/examples/freeze/s1-03-nine-node.freeze.json --base <test_sha> --results <results.json>`，期望退出码 0，输出含 `OK   未触碰冻结路径` 与 `OK   52 个冻结用例 ID 均已执行且未被跳过`。`--base` 取清单的 `test_sha`；若取更早的基线（如 `d769175`）会把测试提交自身新增的冻结文件判为 `冻结路径被 diff 触碰`（实测 6 项）。
-3. 无 `--results` 或输出含 `未验证执行范围` 时不得记为覆盖通过；`skipped` 非空按环境故障处理。
-4. 逐层运行 `run_command` 并保存真实日志；核对 TAP/JUnit/pytest 输出里的 ID 集合与清单一致。
+1. 在候选提交工作区确认 `git rev-parse HEAD` 等于候选 `tested_sha`，且 `test_sha` 是 HEAD 的祖先。
+2. 逐层运行 `run_command` 并保留真实原始日志，核对 TAP/JUnit/pytest 的冻结 ID。可信执行端根据同一次运行生成 results JSON 与 [运行记录](../../developer/knowledge/tdd-freeze-evidence.md)，绑定 `run_id`、受检 SHA、有效基线、测试 SHA、参考版本，以及清单、结果和原始日志的字节摘要。
+3. 执行 `script/check/freeze.sh --manifest <freeze.json> --base <test_sha> --results <results.json> --run-record <run.json> --run-log <run.log>`。使用实际冻结测试提交作为基线；工具还会验证它是受检提交的祖先。正式检查缺任一输入退出 2。
+4. 核对未触碰冻结路径以及实际冻结 ID 都已执行且未跳过。带 `--example` 的输出只作演练；跳过冻结用例按原因登记并补跑。
 5. 对照 [independent-criteria.md](independent-criteria.md) 核对数值判据、稳定性、单位与映射。
 
 ## 来源
 
 - 制度：[SDP.md](../../../SDP.md) 5.3（冻结与 RED）、5.4（回归）、5.6（缺陷）
 - Schema：[freeze.schema.json](../../../standards/schemas/freeze.schema.json)、[red.schema.json](../../../standards/schemas/red.schema.json)
-- 工具：PR #8 `prep/developer-zhangxiaotong @ 5f4c894` 的 [freeze.py](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/5f4c89481891c00374fe6ac90443302190a2b118/script/check/freeze.py) 与 [freeze.sh](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/5f4c89481891c00374fe6ac90443302190a2b118/script/check/freeze.sh)，口径说明 [tdd-freeze-evidence.md](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/5f4c89481891c00374fe6ac90443302190a2b118/agents/developer/knowledge/tdd-freeze-evidence.md)（待合入）
+- 工具：PR #8 `prep/developer-zhangxiaotong @ 5f4c894` 的 [freeze.py](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/5f4c89481891c00374fe6ac90443302190a2b118/script/check/freeze.py) 与 [freeze.sh](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/5f4c89481891c00374fe6ac90443302190a2b118/script/check/freeze.sh)，口径说明 [tdd-freeze-evidence.md](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/5f4c89481891c00374fe6ac90443302190a2b118/agents/developer/knowledge/tdd-freeze-evidence.md)
 - 自检：[check.ps1](../../../script/governance/check.ps1) 的 `Assert-D1Handoff` / `Assert-D1FrozenIds` 与 [check.tests.ps1](../../../tests/governance/check.tests.ps1)
 - S1-03 证据：测试提交 `b9773b1`（[commit](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/b9773b1ffcb60d9478e2bfc4129bb6963b265260)）；原始日志在受控环境，不入公开库
 - 样例：[examples/freeze/](../examples/freeze/)、[examples/red/](../examples/red/)
 
-## 验证
+## 历史验证
 
 2026-12-23 在 prep 准备工作区（`prep/qa-xieheyong @ 17d4ec9`）与 S1-03 测试工作区（`b9773b1`）用 PR #8 的 `freeze.py` 实测；本机无 `python3`，以 `python script/check/freeze.py` 调用，与 `freeze.sh` 等价：
 

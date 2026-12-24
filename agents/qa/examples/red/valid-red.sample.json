@@ -5,7 +5,7 @@
     "check_node 与 buses 中 Bus 5 的电压一致",
     "失败用例的断言必须点名缺失行为「成功结果必须包含 buses 数组」"
   ],
-  "test_case": "script/test/simulation-nine-node.test.mjs（12 项：9 项 RED / 3 项既有语义保护已通过）",
+  "test_case": "成功运行把全部九个节点结果交给页面（AC01/AC02）",
   "producer": "qa",
   "receiver": "developer",
   "baseline_sha": "d7691757bda68d0fe93fe6f47223e1297e90e830",
