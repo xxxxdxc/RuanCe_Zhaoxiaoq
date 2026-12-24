@@ -6,12 +6,12 @@ D1 提案一项：在同一仓库的独立证据分支归档验收资料。原�
 
 Architect 负责决策内容。人工验收与质量度量负责人（团队共享知识库维护人）负责本索引及归档维护。
 
-## 索引（2026-12-23 核对）
+## 索引（2026-12-24 核对）
 
 | 编号 | 主题 | 状态 | 来源与内容位置 | 适用版本与备注 |
 |---|---|---|---|---|
+| ADR-0003 | ARCH-02 v1 仿真内核启动入口 | 已批准（2026-12-24） | [PR #11 获批版本的 ADR 正文](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/blob/8abbbcc3be744a3fa3f34177843c7191f55a51e8/docs/adr/ADR-0003.md) · [组长审批](https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/pull/11#pullrequestreview-6491028836) | 应用侧仅允许 `SimulationService.java` 启动仿真内核；适用审批所指版本，架构规则的集成状态见 PR #11 |
 | D1 提案（尚未编号） | 在同一仓库的独立证据分支归档验收资料 | 提案（未批准） | 见本页 D1 提案段落；[目录约定](../../templates/evidence/README.md) | 适用 `setup/d1-foundation` @ `17d4ec9`；编号与决策内容由 Architect 维护；批准前不作为有效决定引用 |
 
-> 当前仓库暂无已编号的 ADR 文件；上表仅登记本页既有提案，不改变 Architect 对决策内容的所有权。
 
 [团队共享知识库](../README.md) · [架构知识](../architecture/README.md) · [Architect 知识入口](../../agents/architect/knowledge/README.md)

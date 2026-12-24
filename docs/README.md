@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | 电网领域 | [domain/README.md](domain/README.md) | [IEEE 9 节点（WSCC）算例与 Bus 5 电压](domain/ieee9-wscc-bus5.md) | [算例契约](../deliverable/core/src/application/src/main/resources/simulation/ieee9_wscc.json)、[仿真内核与算例入口](../script/simulation/README.md)、MATPOWER case9 / PYPOWER 5.1.21、pandapower 3.5.6；适用 `setup/d1-foundation` @ `17d4ec9` | 2026-12-23 已核对；新增算例或换版本时重核 |
 | 架构知识 | [architecture/README.md](architecture/README.md) | [仿真计算链路与依赖边界](architecture/simulation-call-path.md) | [doc/architecture.md](../doc/architecture.md)、[standards/architecture.yaml](../standards/architecture.yaml)、core 仿真源码与 `script/simulation/`；适用 `setup/d1-foundation` @ `17d4ec9` | 2026-12-23 已核对；架构 Lint 入口待集成后补链 |
-| 架构决策 | [adr/README.md](adr/README.md) | 暂无已编号 ADR 文件；索引保留 D1 提案 1 项（见 adr/README.md） | 提案来源：[docs/adr/README.md](adr/README.md)（2026-12-16 骨架）；适用 `setup/d1-foundation` @ `17d4ec9` | 提案（未批准）；编号与决策内容由 Architect 负责 |
+| 架构决策 | [adr/README.md](adr/README.md) | ADR-0003 仿真内核启动入口；D1 独立证据归档提案 | ADR 正文、适用版本和审批记录见[架构决策索引](adr/README.md) | ADR-0003 已批准（2026-12-24）；独立证据归档提案待批准 |
 | 跨轮次经验 | [lessons/README.md](lessons/README.md) | [频率必须由输入契约显式传递（IEEE 9 节点）](lessons/explicit-frequency-ieee9.md) | 第一阶段人工预演与 GitHub Issue #2 复核；[simulate.py](../script/simulation/simulate.py)、[test_simulate.py](../script/simulation/test_simulate.py)；适用 `setup/d1-foundation` @ `17d4ec9` | 2026-12-23 复核；仅适用于含线路电容的交流潮流算例 |
 
 ## 维护规则
