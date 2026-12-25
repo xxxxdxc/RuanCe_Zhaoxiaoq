@@ -4,7 +4,7 @@
 - 授权依据: 组长对 S1-004 run 8 四项部署脚本缺陷的修复授权（父卡 S1-006 QA RED 验证 passed 后开工）
 - 基线: `185efeda5fbf2e2630b4aac1e62ce420a00a772a`（S1-006 QA 验证所用 main 快进后代，与本分支起点一致）
 - 实现提交: `839bd0b559ab2983ef635650229ca536c61123c2`（branch `feat/s1-007-deploy-chain-fixes`，本地未推送 origin，凭据限制沿 S1-005/S1-006 记录）
-- 冻结资产: QA 冻结测试与断言零修改；本卡全部改动见 `script/check/scope.sh` 复检报告（13 文件，均命中允许范围）
+- 冻结资产: QA 冻结测试与断言零修改；本卡全部改动见 `script/check/scope.sh` 复检报告（35 个改动文件=13 代码+22 证据文档，均命中允许范围）
 
 ## 缺陷与修复对照（修复前 → 修复后）
 
@@ -57,8 +57,8 @@
 ## 检查复检结果（SDP 6.1.3 格式，完整文本在报告文件）
 
 - 脚本配对: `bash script/check/scripts.sh` → exit 0 "Script pairs are consistent."（`logs/check-scripts-pairs.out`）
-- 架构: `bash script/check/architecture.sh --base 185efeda` → ARCH-01/02/03 全部通过（提交号 839bd0b559ab2983ef635650229ca536c61123c2，ARCH 规则 v1，`logs/check-architecture.out`）
-- 范围: `bash script/check/scope.sh --base 185efeda --allow …` → exit 0，13 个改动文件全部命中允许范围，受保护路径未触碰（`logs/check-scope.out`）
+- 架构: `bash script/check/architecture.sh --base 185efeda` → ARCH-01/02/03 全部通过（检查执行时 head `a38ec90a03628e4001ff7eb7bdea7bf857433bf4`；最终 head 见分支顶端，下游按同一命令复跑即得最新提交号；ARCH 规则 v1，`logs/check-architecture.out`）
+- 范围: `bash script/check/scope.sh --base 185efeda --allow …` → exit 0，35 个改动文件（13 代码+22 证据文档）全部命中允许范围，受保护路径未触碰（`logs/check-scope.out`）
 - Java 回归: `bash script/test/run.sh java` → exit 0（`logs/check-java-tests.out`）
 - lockfile 套件: `bash script/test/run.sh lockfile`（联网）→ exit 0（即 GREEN-D2-lockfile-audit）
 
