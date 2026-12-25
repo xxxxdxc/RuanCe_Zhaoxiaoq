@@ -66,12 +66,17 @@ java_tests() {
   # runtime provider or the build plugins yet — offline mode fails there.
   local mvn_mode=(-o)
   if [ "${SC_TEST_ONLINE:-0}" = "1" ]; then mvn_mode=(); fi
+  # git-commit-id cannot resolve HEAD in a linked worktree checkout and aborts
+  # the application module (S1-004 run 8 / S1-007 D4b); skip it there.
+  # MAVEN_GITCOMMITID_SKIP=true|false overrides the detection.
+  local skip_args
+  skip_args="$(mvn_gitcommitid_args)"
   for entry in "${module_tests[@]}"; do
     local module="${entry%%:*}"
     local tests="${entry#*:}"
     echo "--- $module: $tests"
     if ! mvn "${mvn_mode[@]}" -q -f deliverable/core/src/pom.xml -pl "$module" \
-        -Dtest="$tests" -DfailIfNoSpecifiedTests=false test >/tmp/sc-test.log 2>&1; then
+        $skip_args -Dtest="$tests" -DfailIfNoSpecifiedTests=false test >/tmp/sc-test.log 2>&1; then
       echo "    FAILED"
       grep -E "Tests run:|ERROR\]|FAILURE" /tmp/sc-test.log | head -20
       status=1
@@ -80,6 +85,21 @@ java_tests() {
     fi
   done
   return $status
+}
+
+# See java_tests: worktree-aware skip of the git-commit-id plugin.
+mvn_gitcommitid_args() {
+  case "${MAVEN_GITCOMMITID_SKIP:-}" in
+    true|TRUE|1|yes)  printf '%s' '-Dmaven.gitcommitid.skip=true';  return ;;
+    false|FALSE|0|no) return ;;
+  esac
+  local git_dir common_dir
+  git_dir="$(cd "$root" && git rev-parse --path-format=absolute --git-dir 2>/dev/null)" || return 0
+  common_dir="$(cd "$root" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0
+  if [ "$git_dir" != "$common_dir" ]; then
+    printf '%s' '-Dmaven.gitcommitid.skip=true'
+  fi
+  return 0
 }
 
 java_tests_all() {

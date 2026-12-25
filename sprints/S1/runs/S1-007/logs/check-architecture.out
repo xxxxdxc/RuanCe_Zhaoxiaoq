@@ -1,7 +1,7 @@
 有效基线: 185efeda5fbf2e2630b4aac1e62ce420a00a772a
 
 规则编号: ARCH-01
-提交号: 839bd0b559ab2983ef635650229ca536c61123c2
+提交号: a38ec90a03628e4001ff7eb7bdea7bf857433bf4
 检查命令与规则版本: script/check/architecture.sh --base 185efeda --report sprints/S1/runs/S1-007/logs/check-architecture.out（ARCH 规则 v1）
 结果: 通过
 违规位置: —
@@ -11,7 +11,7 @@
 报告: sprints/S1/runs/S1-007/logs/check-architecture.out
 
 规则编号: ARCH-02
-提交号: 839bd0b559ab2983ef635650229ca536c61123c2
+提交号: a38ec90a03628e4001ff7eb7bdea7bf857433bf4
 检查命令与规则版本: script/check/architecture.sh --base 185efeda --report sprints/S1/runs/S1-007/logs/check-architecture.out（ARCH 规则 v1）
 结果: 通过
 违规位置: —
@@ -21,7 +21,7 @@
 报告: sprints/S1/runs/S1-007/logs/check-architecture.out
 
 规则编号: ARCH-03
-提交号: 839bd0b559ab2983ef635650229ca536c61123c2
+提交号: a38ec90a03628e4001ff7eb7bdea7bf857433bf4
 检查命令与规则版本: script/check/architecture.sh --base 185efeda --report sprints/S1/runs/S1-007/logs/check-architecture.out（ARCH 规则 v1）
 结果: 通过
 违规位置: —

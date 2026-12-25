@@ -12,7 +12,20 @@ set -uo pipefail
 head_file="$T_ROOT/script/.xcontainers-head.$$.sh"
 dist="$T_ROOT/deliverable/webconsole/src/apps/console/dist"
 calls="$(mktemp "${TMPDIR:-/tmp}/xcontainers-docker.XXXXXX")"
-cleanup() { rm -rf "$head_file" "$calls" "$dist"; }
+# do_build takes its webconsole path when the dist directory exists; create it
+# for the scenario but never delete a dist that was already there (a real
+# build artifact from 'pnpm run build:sconnect')
+if [ -d "$dist" ]; then
+  dist_created_here=0
+else
+  mkdir -p "$dist"
+  dist_created_here=1
+fi
+cleanup() {
+  rm -rf "$head_file" "$calls"
+  [ "$dist_created_here" = 1 ] && rm -rf "$dist"
+  return 0
+}
 trap cleanup EXIT
 
 t_extract_head "$T_ROOT/script/xcontainers.sh" > "$head_file"
