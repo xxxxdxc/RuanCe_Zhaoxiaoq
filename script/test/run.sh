@@ -41,6 +41,24 @@ run_suite() {
   fi
 }
 
+deploy_tests() {
+  local status=0 test
+  for test in "$root"/script/test/deploy/*.test.sh; do
+    [[ -e "$test" ]] || return 0
+    echo "--- $(basename "$test")"
+    if ! bash "$test"; then
+      status=1
+    fi
+  done
+  return $status
+}
+
+lockfile_tests() {
+  # Needs network access to the npm registry. Evidence for S1-007/D2 lives in
+  # sprints/S1/runs/S1-007/logs/ (pass --report on manual invocations).
+  python3 script/test/deploy/lockfile_integrity_check.py
+}
+
 java_tests() {
   local status=0
   # Local runs use offline Maven (deps are already cached). CI sets
@@ -130,6 +148,8 @@ case "${1:-all}" in
     ;;
   java) run_suite "java module tests" java_tests ;;
   java-all) run_suite "java reactor" java_tests_all ;;
+  deploy) run_suite "deploy script unit tests" deploy_tests ;;
+  lockfile) run_suite "webconsole lockfile integrity (network)" lockfile_tests ;;
   api) run_suite "api contracts" api_tests ;;
   parity) run_suite "upstream parity" parity_tests ;;
   ui) run_suite "interface contracts" ui_contract_tests; run_suite "simulation UI behaviour" ui_simulation_tests; run_suite "browser tests" ui_browser_tests ;;
@@ -142,6 +162,7 @@ case "${1:-all}" in
     run_suite "simulation UI behaviour" ui_simulation_tests
     run_suite "browser tests" ui_browser_tests
     run_suite "simulation kernel" simulation_tests
+    run_suite "deploy script unit tests" deploy_tests
     ;;
   *) usage; exit 2 ;;
 esac
