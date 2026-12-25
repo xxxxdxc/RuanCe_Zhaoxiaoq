@@ -69,22 +69,13 @@ function parseFailure(value: Record<string, unknown>): SimulationFailure {
   return failure;
 }
 
-function parseSuccess(value: Record<string, unknown>, caseId: string): SimulationSuccess {
-  if (value.converged !== true)
-    throw new Error('后端返回的 converged 标记不是布尔 true，未展示结果');
-  if (!isUuidV4(value.run_id))
-    throw new Error('后端返回的 run_id 缺失或不是 UUID v4 格式，已拒绝本次结果');
-  if (value.case_id !== caseId)
-    throw new Error('后端返回的算例标识与请求不符，未展示结果');
-  if (value.f_hz !== 60)
-    throw new Error('后端返回的系统频率不是固定 60 Hz，未展示结果');
-
-  const rows = value.buses;
-  if (!Array.isArray(rows) || rows.length !== 9)
+/** 九节点行校验 + 原值透传：编号 1—9 各出现一次，电压为有限正数，单位未指定或 kV。 */
+function parseBusRows(value: unknown): SimulationBusRow[] {
+  if (!Array.isArray(value) || value.length !== 9)
     throw new Error('后端返回的九节点结果缺失或不完整，未展示结果');
 
   const seen = new Set<number>();
-  const buses = rows.map((row) => {
+  const buses = value.map((row) => {
     if (!isRecord(row)) throw new Error('后端返回的节点行不是对象，未展示结果');
     const id = row.id;
     if (typeof id !== 'number' || !Number.isInteger(id) || id < 1 || id > 9)
@@ -104,6 +95,20 @@ function parseSuccess(value: Record<string, unknown>, caseId: string): Simulatio
   for (let id = 1; id <= 9; id++) {
     if (!seen.has(id)) throw new Error(`后端返回的九节点结果缺失 Bus ${id}，未展示结果`);
   }
+  return buses;
+}
+
+function parseSuccess(value: Record<string, unknown>, caseId: string): SimulationSuccess {
+  if (value.converged !== true)
+    throw new Error('后端返回的 converged 标记不是布尔 true，未展示结果');
+  if (!isUuidV4(value.run_id))
+    throw new Error('后端返回的 run_id 缺失或不是 UUID v4 格式，已拒绝本次结果');
+  if (value.case_id !== caseId)
+    throw new Error('后端返回的算例标识与请求不符，未展示结果');
+  if (value.f_hz !== 60)
+    throw new Error('后端返回的系统频率不是固定 60 Hz，未展示结果');
+
+  const buses = parseBusRows(value.buses);
 
   const node = value.check_node;
   if (
