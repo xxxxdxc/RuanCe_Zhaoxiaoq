@@ -34,7 +34,7 @@ const permissionSessionKey = computed(
 const accountName = computed(
   () => userStore.userInfo?.username || '已登录账号',
 );
-const { error, reset, result, run, running } = useSimulation({
+const { error, errorKind, reset, result, run, running } = useSimulation({
   getSessionKey: () =>
     loggedIn.value
       ? `${authStore.sessionVersion}:${userStore.userInfo?.userId ?? ''}`
@@ -52,6 +52,48 @@ const statusLabel = computed(() =>
         ? '计算完成'
         : '待运行',
 );
+
+/** 九节点表按编号 1→9 展示，不依赖接口数组顺序。 */
+const sortedBuses = computed(() =>
+  result.value?.buses ? [...result.value.buses].sort((a, b) => a.id - b.id) : [],
+);
+
+/**
+ * 两位小数十进制 half-up 舍入（不是二进制浮点舍入）：
+ * 336.5350 → 336.54（toFixed 会给出 336.53，边界值必须走十进制口径）。
+ */
+function formatVoltage(value: number): string {
+  if (!Number.isFinite(value)) return String(value);
+  const [intRaw = '', decRaw = ''] = value.toFixed(12).split('.');
+  const digits = `${decRaw}00`.slice(0, 14);
+  const keep = digits.slice(0, 2);
+  const firstExtra = digits.slice(2, 3);
+  if (firstExtra < '5') return `${intRaw}.${keep}`;
+  const roundUp = (intPart: string, fracPart: string): string => {
+    const arr = fracPart.split('');
+    let carry = true;
+    for (let i = arr.length - 1; i >= 0 && carry; i--) {
+      const digit = arr[i] ?? '0';
+      if (digit === '9') {
+        arr[i] = '0';
+      } else {
+        arr[i] = String(Number(digit) + 1);
+        carry = false;
+      }
+    }
+    return carry ? `${String(Number(intPart) + 1)}.${arr.join('')}` : `${intPart}.${arr.join('')}`;
+  };
+  return roundUp(intRaw, keep);
+}
+
+const failureAlert = computed(() => {
+  if (!error.value) return '';
+  // 未收敛与服务异常文案可区分（PBI-004/AC02）：服务异常类错误已由
+  // 数据层/状态层按类别给出文案，只有 converged=false 在这里补「未收敛」字样。
+  return errorKind.value === 'not-converged'
+    ? `计算未收敛：${error.value}`
+    : error.value;
+});
 
 async function handleRun() {
   await run(caseId.value);
@@ -150,12 +192,77 @@ async function handleRun() {
             <div>
               <span class="result-label">节点电压</span
               ><strong
-                >{{ result.check_node.voltage_kv.toFixed(2) }}
+                >{{ formatVoltage(result.check_node.voltage_kv) }}
                 <small>{{ result.check_node.unit }}</small></strong
               >
             </div>
           </div>
-          <p v-else class="empty-result">
+          <div
+            v-if="result"
+            class="run-metadata"
+            aria-label="运行标识与收敛证据"
+          >
+            <div>
+              <span class="result-label">运行标识</span
+              ><strong data-testid="run-id">{{ result.run_id }}</strong>
+            </div>
+            <div>
+              <span class="result-label">算例标识</span
+              ><strong data-testid="case-id">{{ result.case_id }}</strong>
+            </div>
+            <div>
+              <span class="result-label">收敛状态</span
+              ><strong data-testid="convergence">已收敛</strong>
+            </div>
+            <div>
+              <span class="result-label">求解器</span
+              ><strong data-testid="solver">{{ result.tool || '—' }}</strong>
+            </div>
+            <div>
+              <span class="result-label">算法</span
+              ><strong data-testid="algorithm">{{
+                result.algorithm || '—'
+              }}</strong>
+            </div>
+            <div>
+              <span class="result-label">计算耗时</span
+              ><strong
+                ><span data-testid="elapsed-ms">{{
+                  result.elapsed_ms ?? '—'
+                }}</span>
+                <small>ms</small></strong
+              >
+            </div>
+          </div>
+          <table
+            v-if="sortedBuses.length > 0"
+            class="nine-node-table"
+            data-testid="nine-node-table"
+            aria-label="九节点全量电压"
+          >
+            <thead>
+              <tr>
+                <th scope="col">节点</th>
+                <th scope="col">电压</th>
+                <th scope="col">单位</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="bus in sortedBuses"
+                :key="bus.id"
+                data-testid="bus-row"
+                :data-bus-id="bus.id"
+              >
+                <td>Bus {{ bus.id }}</td>
+                <td data-testid="bus-voltage">{{
+                  formatVoltage(bus.voltage_kv)
+                }}</td>
+                <td data-testid="bus-unit">{{ bus.unit ?? 'kV' }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="!result" class="empty-result">
             {{
               running
                 ? '正在等待后端计算结果…'
@@ -177,7 +284,7 @@ async function handleRun() {
           aria-labelledby="error-heading"
         >
           <h2 id="error-heading">运行提示</h2>
-          <p v-if="error" role="alert">{{ error }}</p>
+          <p v-if="error" role="alert">{{ failureAlert || error }}</p>
           <p v-else>
             尚无错误。每次运行前会清除旧结果；失败时不展示历史电压或示例值。
           </p>
@@ -425,6 +532,44 @@ h2 {
   padding: 24px;
   border-radius: 8px;
   background: #f8fafc;
+}
+.run-metadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+  padding: 20px 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+.run-metadata strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  word-break: break-all;
+}
+.nine-node-table {
+  width: 100%;
+  margin-top: 20px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.nine-node-table th,
+.nine-node-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+.nine-node-table th {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  background: #f8fafc;
+}
+.nine-node-table td:first-child {
+  font-weight: 500;
 }
 .result-label {
   display: block;
