@@ -27,7 +27,24 @@ the console:
 
 - The root `prepare` script runs `lefthook install`, which needs a `.git`
   directory. The source archive has none, so the build script sets `CI=true` for
-  `pnpm install`; `is-ci` then skips the hook.
+  `pnpm install`; `is-ci` then skips the hook. In any real checkout the hook
+  does run, with side effects on every fresh `pnpm install` — in the main
+  repository and in linked worktrees alike: it writes a `prepare-commit-msg`
+  stub into the **shared** `.git/hooks` directory, embedding the absolute
+  `node_modules` path of whichever workspace ran the install (the embedded path
+  goes stale once that workspace is removed), and it creates a sample
+  `lefthook.yml` at the repository root. The stubs only echo — they never block
+  a commit — and they never take effect in this monorepo layout anyway, because
+  lefthook resolves its config at the git root while the tracked `lefthook.yml`
+  lives under `deliverable/webconsole/src/`. This is pollution, not breakage.
+  What to do about it:
+
+  - Avoid it: run `LEFTHOOK=0 pnpm install` instead of a bare `pnpm install`.
+  - Clean it up: delete the root `lefthook.yml` and the non-`*.sample` files in
+    `.git/hooks`.
+  - The SDP 6.5.4 independent reproduction check requires an empty
+    `git status --porcelain` in a clean worktree; a leftover root `lefthook.yml`
+    is untracked residue that shows up in and interferes with that check.
 - Some mirrors repack tarballs, so the frozen install reports
   `ERR_PNPM_TARBALL_INTEGRITY`. The build script retries with
   `--no-frozen-lockfile --update-checksums` for that build tree only and prints a
