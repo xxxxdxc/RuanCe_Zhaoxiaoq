@@ -25,6 +25,8 @@
    - `mvn.cmd` 收到 MSYS 风格路径参数（如 build.sh 内部 `mvn -f /d/...`）会报 POM 不存在；经参数转发（`cygpath -m` 转换）后正常。Developer 复现 RED 2 时直接给 Windows 风格路径即可（见下卡 reproduce）。
    - 工具链：git 2.56.1.windows.1；bash 的 MSYS 路径转换在本会话被禁用。
 
+10. **冻结摘要稳定性处置（Windows CRLF 风险）**：本仓库 `core.autocrlf=true`，git 重新 checkout 会把测试文件 smudge 成 CRLF——实测 sha256 由 `2c7d6382…` 变为 `8008e62e…`，冻结清单摘要必然失配。处置：新增子目录级 `script/test/deploy/.gitattributes`（`*.sh text eol=lf` 等，仅约束本目录 QA 冻结资产），checkout 后实测摘要回归 `2c7d6382cc5185e443edc7ac932fca5f36dd3bb6ec31e492dd106c7f8362c66b`。该文件属测试资产配套（保障 freeze 校验可复现），未触碰仓库根 `.gitattributes` 与任何全局 git 配置。
+
 ## 15 字段测试卡（qa → developer）
 
 ```yaml
