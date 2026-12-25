@@ -36,7 +36,7 @@ test_case: TC-S1-012-RED1
 producer: qa
 receiver: developer
 baseline_sha: "185efeda5fbf2e2630b4aac1e62ce420a00a772a"
-test_sha: "<回填：test/s1-012-build-gitcommitid 测试提交完整 SHA，见冻结清单>"
+test_sha: "7bfd45e647ee350b6307f23fe132cf939beea005（分支 test/s1-012-build-gitcommitid 测试资产 tip；冻结清单 sprints/S1/freeze-s1-012-build-gitcommitid.json 同值）"
 environment: "Windows 11 + git-bash(MSYS)；git 2.56.1.windows.1；JDK 25.0.1（本机 D:\\Circumstance\\java）；Maven 3.9.14（本机 D:\\Programming\\apache-maven-3.9.14；bash 下 mvn sh 包装损坏，须直调 bin\\mvn.cmd）；冻结测试本身仅需 git+bash（mvn 为 stub，不触 Java）；独立目录：任意 worktree 原样运行，fixture 自建于系统临时目录"
 reproduce: "bash script/test/deploy/build-gitcommitid.test.sh  # 断言级 RED，5 断言失败 exit 1；真实 mvn 同款：unset MAVEN_GITCOMMITID_SKIP; <MAVEN_HOME>\\bin\\mvn.cmd -f deliverable/core/src/application/pom.xml -DskipTests package  # 复现 Could not get HEAD Ref"
 observed: "冻结测试 5/7 断言失败（core/edgeruntime/connectivity/webconsole 在 linked worktree 均未传 -Dmaven.gitcommitid.skip=true；MAVEN_GITCOMMITID_SKIP=true 未强制），exit 1；真实 Maven 在 linked worktree 失败于 git-commit-id-maven-plugin:5.0.0:revision (get-the-git-infos) on project application: Could not complete Mojo execution...: Error: Could not get HEAD Ref（与 S1-007 D4b 现场逐字同款）。均指向缺失行为：worktree 场景下 build.sh 无 git-commit-id 跳过处理，构建被插件阻断"
