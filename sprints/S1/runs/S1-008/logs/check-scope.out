@@ -1,0 +1,15 @@
+scope: base=2c9b40a merge-base=2c9b40a0025f9662583e9ac4f67739b3d2dc6261 changed=16
+  allow: deliverable/webconsole/src/apps/console/src/api/console/simulation.ts
+  allow: deliverable/webconsole/src/apps/console/src/views/preview/simulation.vue
+  allow: deliverable/webconsole/src/apps/console/src/views/preview/use-simulation.ts
+  allow: deliverable/core/src/application/src/main/java/com/sconnect/server/service/simulation/*
+  allow: deliverable/core/src/application/src/main/java/com/sconnect/server/controller/SimulationController.java
+  allow: deliverable/core/src/application/src/test/java/com/sconnect/server/**
+  allow: script/test/run.sh
+  allow: script/test/simulation-nine-node*.test.mjs
+  allow: script/test/ui/simulation-nine-node.e2e.mjs
+  allow: script/simulation/test_nine_node_reference.py
+  allow: sprints/S1/*
+  allow: sprints/S1/runs/S1-008/**
+  protected: standards/** .github/** tests/** SDP.md doc/baselines.md
+scope: OK（16 个改动文件均在允许范围内）
