@@ -1,0 +1,12 @@
+scope: base=185efeda merge-base=185efeda5fbf2e2630b4aac1e62ce420a00a772a changed=13
+  allow: script/xcontainers.sh
+  allow: script/xcontainers.ps1
+  allow: script/deploy/install.sh
+  allow: script/deploy/run.sh
+  allow: script/deploy/run.ps1
+  allow: script/test/run.sh
+  allow: script/test/deploy/**
+  allow: deliverable/webconsole/src/pnpm-lock.yaml
+  allow: sprints/S1/**
+  protected: standards/** .github/** tests/** SDP.md doc/baselines.md
+scope: OK（13 个改动文件均在允许范围内）

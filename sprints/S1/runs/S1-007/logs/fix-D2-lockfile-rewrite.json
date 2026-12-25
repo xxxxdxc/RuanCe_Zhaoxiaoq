@@ -1,0 +1,127 @@
+{
+ "lock": "deliverable/webconsole/src/pnpm-lock.yaml",
+ "registry": "https://registry.npmjs.org",
+ "total": 1925,
+ "ok": 1906,
+ "mismatch": 19,
+ "fetch_error": 0,
+ "no_integrity_entries_skipped": 0,
+ "other": [],
+ "mismatches": [
+  {
+   "key": "@babel/plugin-transform-logical-assignment-operators@7.29.7",
+   "status": "MISMATCH",
+   "lockfile": "sha512-A0H91hh6W8MFRkp5TqJmMr39jzGD1A1E1Ysiv2O06Sfbhkapm+ScIzxWCEh5kqwOZ1/8QZ0dY3SeQ7XBqfJd5Q==",
+   "registry": "sha512-A0H91hh6W8MFRkp5TqJmMr39jzGD1A1E1Ysiv2O06Sfbhkapm+XyIzxWCEh5kqwOZ1/8QZ0dY3SeQ7XBqfJd5Q=="
+  },
+  {
+   "key": "@babel/plugin-transform-unicode-property-regex@7.29.7",
+   "status": "MISMATCH",
+   "lockfile": "sha512-OgZ+zoAJgZLUCunsTRQ5LAjOywDv5zzZ2/hQ5aMw1pGScY2rtE8/chXYUmu3AlVHKpm10KEdG9aMwbI/K76ZGw==",
+   "registry": "sha512-OgZ+zoAJgZLUCunsTRQ5LAjOywDv5zzZ2/hQ5aMw1pGXyY2rtE8/chXYUmu3AlVHKpm10KEdG9aMwbI/K76ZGw=="
+  },
+  {
+   "key": "@changesets/changelog-git@0.2.1",
+   "status": "MISMATCH",
+   "lockfile": "sha512-x/xEleCFLH28c3bQeQIyeZf8lFScDFVn1SgcBiR2Tw/r4IAWlk1fzxCEZ6NxQAjF2Nwtczoen3OA2qR+UawQ8Q==",
+   "registry": "sha512-x/xEleCFLH28c3bQeQIyeZf8lFXyDFVn1SgcBiR2Tw/r4IAWlk1fzxCEZ6NxQAjF2Nwtczoen3OA2qR+UawQ8Q=="
+  },
+  {
+   "key": "@ctrl/tinycolor@4.2.0",
+   "status": "MISMATCH",
+   "lockfile": "sha512-kzyuwOAQnXJNLS9PSyrk0CWk35nWJW/zl/6KvnTBMFK65gm7U1/Z5BqjxeapjZCIhQcM/DsrEmcbRwDyScXK4A==",
+   "registry": "sha512-kzyuwOAQnXJNLS9PSyrk0CWk35nWJW/zl/6KvnTBMFK65gm7U1/Z5BqjxeapjZCIhQcM/DsrEmcbRwDyXyXK4A=="
+  },
+  {
+   "key": "@oxlint/binding-linux-arm-gnueabihf@1.80.0",
+   "status": "MISMATCH",
+   "lockfile": "sha512-9hBZVANupQ89W9dScE0n8doCyaW5pDyGn3y6XlIMPZ+rIKuyqkr3SNUXmVJIhuvUq0NBU3RBiSXXE69l4XI6KA==",
+   "registry": "sha512-9hBZVANupQ89W9dXyE0n8doCyaW5pDyGn3y6XlIMPZ+rIKuyqkr3SNUXmVJIhuvUq0NBU3RBiSXXE69l4XI6KA=="
+  },
+  {
+   "key": "@parcel/watcher-darwin-arm64@2.6.0",
+   "status": "MISMATCH",
+   "lockfile": "sha512-Y3QV0gl7Q1zbfueunkWIERICbEojQFCgpyG7YqOGNFLsckScI1xu9mAIUpKY9QBYzBtSkN8dBPwd3yiAO9ovMw==",
+   "registry": "sha512-Y3QV0gl7Q1zbfueunkWIERICbEojQFCgpyG7YqOGNFLsckXyI1xu9mAIUpKY9QBYzBtSkN8dBPwd3yiAO9ovMw=="
+  },
+  {
+   "key": "@v-c/mutate-observer@1.0.2",
+   "status": "MISMATCH",
+   "lockfile": "sha512-btnmj0NezMcQ/vOlTlP9p47NBOa8q/CIYdDMrpM3W0JrmAHrkAUD7hiWypLScBuiEko+SQc3U07rcm8StQ5qFA==",
+   "registry": "sha512-btnmj0NezMcQ/vOlTlP9p47NBOa8q/CIYdDMrpM3W0JrmAHrkAUD7hiWypLXyBuiEko+SQc3U07rcm8StQ5qFA=="
+  },
+  {
+   "key": "@v-c/switch@1.0.1",
+   "status": "MISMATCH",
+   "lockfile": "sha512-dWMBfb5/8o3GFGvayyT576YWB6yPW8Aa2Ba5I9hXcYvuIH4JJ5NYI3WJqc8KpFMNA4Y4/MyVIY3NNsScXa22bw==",
+   "registry": "sha512-dWMBfb5/8o3GFGvayyT576YWB6yPW8Aa2Ba5I9hXcYvuIH4JJ5NYI3WJqc8KpFMNA4Y4/MyVIY3NNsXyXa22bw=="
+  },
+  {
+   "key": "@yuku-parser/binding-linux-arm-musl@0.8.7",
+   "status": "MISMATCH",
+   "lockfile": "sha512-uL4jE8HPT2BLlxAScD10LqgPuXa9eDa0BKpCdSANmzIJghq/2eZo3/gQNtaxPZMupWoxjYzSad9IXrwu7aYPXQ==",
+   "registry": "sha512-uL4jE8HPT2BLlxAXyD10LqgPuXa9eDa0BKpCdSANmzIJghq/2eZo3/gQNtaxPZMupWoxjYzSad9IXrwu7aYPXQ=="
+  },
+  {
+   "key": "cookie-es@2.0.1",
+   "status": "MISMATCH",
+   "lockfile": "sha512-aVf4A4hI2w70LnF7GG+7xDQUkliwiXWXFvTjkip4+b64ygDQ2sJPRSKFDHbxn8o0xu9QzPkMuuiWIScFSE2slA==",
+   "registry": "sha512-aVf4A4hI2w70LnF7GG+7xDQUkliwiXWXFvTjkip4+b64ygDQ2sJPRSKFDHbxn8o0xu9QzPkMuuiWIXyFSE2slA=="
+  },
+  {
+   "key": "functions-have-names@1.2.3",
+   "status": "MISMATCH",
+   "lockfile": "sha512-xckBUScTIqT97tq2x2AMb+g163b5JFysYk0x4qxNFwbfQkmNZoiRHb6sPzI9/QV33WeuvVYBUIiD4NzNIyqaRQ==",
+   "registry": "sha512-xckBUXyTIqT97tq2x2AMb+g163b5JFysYk0x4qxNFwbfQkmNZoiRHb6sPzI9/QV33WeuvVYBUIiD4NzNIyqaRQ=="
+  },
+  {
+   "key": "h3@1.15.11",
+   "status": "MISMATCH",
+   "lockfile": "sha512-L3THSe2MPeBwgIZVSH5zLdBBU90TOxarvhK9d04IDY2AmVS8j2Jz2LIWtwsGOU3lu2I5jCN7FNvVfY2+ScF+mg==",
+   "registry": "sha512-L3THSe2MPeBwgIZVSH5zLdBBU90TOxarvhK9d04IDY2AmVS8j2Jz2LIWtwsGOU3lu2I5jCN7FNvVfY2+XyF+mg=="
+  },
+  {
+   "key": "json-parse-even-better-errors@2.3.1",
+   "status": "MISMATCH",
+   "lockfile": "sha512-scFwyhro/JEof6Ghe2iz2NcXoj2sloNsWr/XsERDK/oiPCfaNhl5ONfp+jQdAZRQQ0IJWNzH9zIZF7li91kh2w==",
+   "registry": "sha512-xyFwyhro/JEof6Ghe2iz2NcXoj2sloNsWr/XsERDK/oiPCfaNhl5ONfp+jQdAZRQQ0IJWNzH9zIZF7li91kh2w=="
+  },
+  {
+   "key": "mime@4.1.0",
+   "status": "MISMATCH",
+   "lockfile": "sha512-X5ju04+cAzsojXKes0B/S4tcYtFAJ6tTMuSPBEn9CPGlrWr8Fiw7qYeLT0ScH80HSoAoqWCaz+MWKh22P7G1cw==",
+   "registry": "sha512-X5ju04+cAzsojXKes0B/S4tcYtFAJ6tTMuSPBEn9CPGlrWr8Fiw7qYeLT0XyH80HSoAoqWCaz+MWKh22P7G1cw=="
+  },
+  {
+   "key": "node-cleanup@2.1.2",
+   "status": "MISMATCH",
+   "lockfile": "sha512-qN8v/s2PAJwGUtr1/hYTpNKlD6Y9rc4p8KSmJScGdYGZsDGKXrGThikLFP9OCHFeLeEpQzPwiAtdIvBLqm//Hw==",
+   "registry": "sha512-qN8v/s2PAJwGUtr1/hYTpNKlD6Y9rc4p8KSmJXyGdYGZsDGKXrGThikLFP9OCHFeLeEpQzPwiAtdIvBLqm//Hw=="
+  },
+  {
+   "key": "prosemirror-view@1.42.2",
+   "status": "MISMATCH",
+   "lockfile": "sha512-Pdg0l5kXm8aLDquFAnQFTCITg0q44sLqBlHlpsVLD9segdOao8TOfQdAhCrCScVgPSRr6UDDROOIWA3bIrN9YQ==",
+   "registry": "sha512-Pdg0l5kXm8aLDquFAnQFTCITg0q44sLqBlHlpsVLD9segdOao8TOfQdAhCrCXyVgPSRr6UDDROOIWA3bIrN9YQ=="
+  },
+  {
+   "key": "util-deprecate@1.0.2",
+   "status": "MISMATCH",
+   "lockfile": "sha512-EPD5q1uScFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==",
+   "registry": "sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw=="
+  },
+  {
+   "key": "vue-eslint-parser@10.4.1",
+   "status": "MISMATCH",
+   "lockfile": "sha512-Gk6gRDj0n/fkRa3C3l0bBheoBckUq/Rs0F/TvMWIS6nzzx67amAViMe9CkNgsP2tScQONvGiHQESHwFtZ3aYDA==",
+   "registry": "sha512-Gk6gRDj0n/fkRa3C3l0bBheoBckUq/Rs0F/TvMWIS6nzzx67amAViMe9CkNgsP2tXyQONvGiHQESHwFtZ3aYDA=="
+  },
+  {
+   "key": "yallist@5.0.0",
+   "status": "MISMATCH",
+   "lockfile": "sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRScXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==",
+   "registry": "sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw=="
+  }
+ ],
+ "fetch_errors": []
+}

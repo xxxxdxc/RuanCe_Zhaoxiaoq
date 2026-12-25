@@ -1,0 +1,8 @@
+== D1: app image build (JRE_IMAGE default 25-jre)
+  ok   docker build for the app image is executed (not swallowed by log)
+  ok   app image build passes --build-arg JRE_IMAGE=eclipse-temurin:25-jre
+  ok   app image build targets the committed Dockerfile and app image tag
+  ok   webconsole image build is executed when dist exists
+== D1: JRE_IMAGE is passed through, not hardcoded
+  ok   a custom JRE_IMAGE reaches the app image build as build-arg
+script/test/deploy/xcontainers-build.test.sh: all assertions passed
