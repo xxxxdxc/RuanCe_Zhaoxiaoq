@@ -1,0 +1,11 @@
+== S1-012: four module build.sh must skip git-commit-id in a linked worktree
+  FAIL core build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL edgeruntime build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL connectivity build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL webconsole build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+== S1-012: normal checkout must not pass the skip flag
+  ok   core build.sh passes no gitcommitid skip flag in a normal checkout
+== S1-012: MAVEN_GITCOMMITID_SKIP overrides the worktree detection
+  ok   MAVEN_GITCOMMITID_SKIP=false in a linked worktree removes the skip flag (core)
+  FAIL MAVEN_GITCOMMITID_SKIP=true in a normal checkout forces the skip flag (core)
+script/test/deploy/build-gitcommitid.test.sh: 5 assertion(s) failed
