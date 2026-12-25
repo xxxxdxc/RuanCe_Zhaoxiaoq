@@ -1,0 +1,78 @@
+TAP version 13
+# Subtest: 真实 API 成功响应包含完整九节点、60 Hz 与一致的 Bus 5（SC31-01/TC-SC31-01）
+ok 1 - 真实 API 成功响应包含完整九节点、60 Hz 与一致的 Bus 5（SC31-01/TC-SC31-01）
+  ---
+  duration_ms: 1477.6145
+  type: 'test'
+  ...
+# Subtest: 真实 API 成功响应包含 UUID v4 run_id 与收敛证据元数据（PBI-004/AC01）
+not ok 2 - 真实 API 成功响应包含 UUID v4 run_id 与收敛证据元数据（PBI-004/AC01）
+  ---
+  duration_ms: 430.5899
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-nine-node-api.test.mjs:115:1'
+  failureType: 'testCodeFailure'
+  error: '成功响应必须包含 run_id'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-nine-node-api.test.mjs:119:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: 九节点逐项与独立参考值相对误差均 ≤ 0.5%（SC31-02 / SC02）
+ok 3 - 九节点逐项与独立参考值相对误差均 ≤ 0.5%（SC31-02 / SC02）
+  ---
+  duration_ms: 498.0434
+  type: 'test'
+  ...
+# Bus 1: api=345 ref=345 err=0.0000%\\nBus 2: api=345 ref=345 err=0.0000%\\nBus 3: api=345 ref=345 err=0.0000%\\nBus 4: api=340.5174 ref=340.5174 err=0.0000%\\nBus 5: api=336.5379 ref=336.5379 err=0.0000%\\nBus 6: api=346.1645 ref=346.1645 err=0.0000%\\nBus 7: api=340.0475 ref=340.0475 err=0.0000%\\nBus 8: api=343.6839 ref=343.6839 err=0.0000%\\nBus 9: api=330.3793 ref=330.3793 err=0.0000%
+# Subtest: 连续五次真实运行均成功、无追加且每节点电压稳定、run_id 互不相同（SC05 / AC04 / PBI-004/AC03）
+not ok 4 - 连续五次真实运行均成功、无追加且每节点电压稳定、run_id 互不相同（SC05 / AC04 / PBI-004/AC03）
+  ---
+  duration_ms: 539.6035
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-nine-node-api.test.mjs:153:1'
+  failureType: 'testCodeFailure'
+  error: '第 1 次 run_id 必须为 UUID v4'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-nine-node-api.test.mjs:167:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Bus 5 旧查询语义保持兼容（SC31-03 / SC03）
+ok 5 - Bus 5 旧查询语义保持兼容（SC31-03 / SC03）
+  ---
+  duration_ms: 455.0925
+  type: 'test'
+  ...
+# Subtest: 请求校验与鉴权保持原语义：400/404/401（SC33 / SC36）
+ok 6 - 请求校验与鉴权保持原语义：400/404/401（SC33 / SC36）
+  ---
+  duration_ms: 343.7065
+  type: 'test'
+  ...
+# Subtest: 无 SIMULATION:WRITE 的已登录账号运行返回 403 且无计算结果（AC05 / SC09）
+ok 7 - 无 SIMULATION:WRITE 的已登录账号运行返回 403 且无计算结果（AC05 / SC09）
+  ---
+  duration_ms: 49.2809
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 5
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3994.5687
