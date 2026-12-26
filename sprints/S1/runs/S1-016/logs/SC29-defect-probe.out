@@ -1,0 +1,9 @@
+{
+  "result_grid_innerText": "指定节点 Bus 5 节点电压 336.54 kV",
+  "helper_innerTexts": [
+    "点击后提交当前算例，频率由后端固定算例读取。首次计算可能需要等待内核预热。",
+    "算例：ieee9_wscc；后端原始电压：336.5379 kV（保留返回精度，供核对）。"
+  ],
+  "section_contains_raw_336_5379": true,
+  "section_contains_display_336_54": true
+}

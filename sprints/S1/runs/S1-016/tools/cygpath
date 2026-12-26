@@ -1,0 +1,10 @@
+#!/bin/sh
+# cygpath shim (S1-013 recipe): translate -m output form to -u so that
+# PATH prefixes built by the frozen test resolve under MSYS bash.
+args=""
+for a in "$@"; do
+  if [ "$a" = "-m" ]; then a="-u"; fi
+  args="$args $a"
+done
+# shellcheck disable=SC2086
+exec /usr/bin/cygpath $args
