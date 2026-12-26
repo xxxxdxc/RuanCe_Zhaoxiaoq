@@ -1,0 +1,51 @@
+=== rmi + builder prune start 2026-12-26 13:13:53 ===
+# 前置勘误: 三镜像 created 时间戳证实为 S1-008 候选期产物 (app 2026-12-25T15:10Z, webconsole 15:35Z, local-base 12-24T16:17Z), 非 run-1.md 假定的基线镜像; 仍按 SM 批准阶梯 rmi+重建, 以本卡构建日志建立可审计来源链
+Untagged: sconnect/app:local
+Deleted: sha256:227abf62f434be3fb087cde58a5bc54a6c2cbce7aa0901246e5a3af7cab3b541
+Untagged: sconnect/webconsole:local
+Deleted: sha256:b2eab2b7bfd3ced693c2b801b30e83509feccf63e05fecbe14a1d34ccb147b3e
+Untagged: sconnect/app:local-base
+Deleted: sha256:3026da2c1fc7ebebdb8a9a2da70e63baff9c8474a1b252e7a5907a86b7272e9f
+--- builder prune ---
+ID						RECLAIMABLE	SIZE		LAST ACCESSED
+s83a1d8cch1pf8nfpgsp9lelb               	true 		48.45MB   	20 hours ago
+4iizo5mv290vaq6h829h6ewid*              	true 	25.25MB   	14 hours ago
+9xvttd3j07dm95iuer7xspc7w*              	true 	4.096kB   	14 hours ago
+x6tvs4ucedskkf8a3ow6j6dzk               	true 	31.76MB   	14 hours ago
+j72n39hveohsucxfo6wyv4791               	true 	48.45MB   	14 hours ago
+37a635i4ubme4h0n05v5stq2z*              	true 	8.192kB   	20 hours ago
+8hzptmw4fkxcb8b2q10161ck1*              	true 	118MB     	8 minutes ago
+hep4jxcei772cc4riku8ckb5u*              	true 	16.38kB   	11 hours ago
+p1uxm913y8d65wfh140om1zq4*              	true 	8.192kB   	14 hours ago
+dbbclzz12xl1l9hcpp8jprx1f*              	true 	2.478GB   	20 hours ago
+ek7ndgv22z9am05wohe1ilhw3               	true 	158.5MB   	Less than a second ago
+y2ezx0hgs8wu90spkofdg7aam               	true 	295.2MB   	Less than a second ago
+2b1ebfsnv3wv0lcgnfczjjjnz               	true 	295.2MB   	Less than a second ago
+qhoff6ku9h1ev8oplyyi8vo39*              	true 	4.096kB   	20 hours ago
+gshjifg2btt4vw8qls2x0lzwl               	true 	25.78kB   	Less than a second ago
+gbx1xhbw8krw1idatw077wpzv               	true 	304MB     	Less than a second ago
+njktoh428thx2fs3w6lnph0cm               	true 	153.6MB   	Less than a second ago
+l6wucra18dueqzxo4jy2w6loa               	true 	304MB     	Less than a second ago
+6iqw0f5466d73fdqx3ok0x53p               	true 	294.6MB   	Less than a second ago
+3svwr42rrgo8czj6g07wcqa2k               	true 	156MB     	Less than a second ago
+ham7t9koaoszf8m8rrxwaemzv               	true 	294.6MB   	Less than a second ago
+pyklst98fprx2ous76txvjj66               	true 	299.2MB   	Less than a second ago
+idw76v9se55xvh5kopw6uo755               	true 	299.2MB   	Less than a second ago
+mwcm3xnnyi7u1g5x5ju851hsr               	true 	157.1MB   	Less than a second ago
+u1h24bc6w19u5d75odg8625lm               	true 	301.2MB   	Less than a second ago
+hz9zvantn8d4xbl3a14apvfak               	true 	576.9MB   	Less than a second ago
+l9nvodnuu4ajforbf4vs1wirp               	true 	301.2MB   	Less than a second ago
+9apkdqxdmxg2jqka13qx0eyz5               	true 	1.115GB   	Less than a second ago
+sp4io7ob26r9hs1sapg4fnpud               	true 	208.1MB   	Less than a second ago
+je1f7vbwkzbp3a8b9mez61bgk               	true 	1.115GB   	Less than a second ago
+nsi05ne0wrwvskdxtbh5240ms               	true 	401.3MB   	Less than a second ago
+i292v9x513kw5dhio6tyc75s6               	true 	302.4MB   	Less than a second ago
+lb77h8ittyjc8surjk55vrmfs               	true 	401.3MB   	Less than a second ago
+vzefc1xqw40dqkd4iakbfr0xl               	true 	582.4MB   	Less than a second ago
+l15uq8b4ref7c2epnw11uermc               	true 	576.4MB   	Less than a second ago
+7yfopgim3qd2dfn5y428v87tv               	true 	582.4MB   	Less than a second ago
+ms9gbj17dywl6vbkfkb72gdml               	true 	1.113GB   	Less than a second ago
+3tha47tfyfr5pljgo699v5f43               	true 	1.113GB   	Less than a second ago
+7xw92u0fvc8vj5vbkux29gxg8               	true 	8.285kB   	Less than a second ago
+Total:	14.45GB
+=== done 2026-12-26 13:13:57 ===

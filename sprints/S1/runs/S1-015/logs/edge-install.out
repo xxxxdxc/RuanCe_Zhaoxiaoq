@@ -1,0 +1,51 @@
+[stage] sql=8 files, json dirs: demo edge solutions system tenant 
+[bypass] pg_user=postgres passlen=22 stage=D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/s1015-candidate-src/deliverable/edgeruntime/src/application/target/sc-data-edge
+  _____ _     _                 ____                      _
+ |_   _| |__ (_)_ __   __ _ ___| __ )  ___   __ _ _ __ __| |
+   | | | '_ \| | '_ \ / _` / __|  _ \ / _ \ / _` | '__/ _` |
+   | | | | | | | | | | (_| \__ \ |_) | (_) | (_| | | | (_| |
+   |_| |_| |_|_|_| |_|\__, |___/____/ \___/ \__,_|_|  \__,_|
+                      |___/
+
+ ===========================================================
+ ::  ::      
+ ===========================================================
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by io.netty.util.internal.PlatformDependent0$2 (file:/C:/Users/lch/.m2/repository/io/netty/netty-common/4.1.138.Final/netty-common-4.1.138.Final.jar)
+WARNING: Please consider reporting this to the maintainers of class io.netty.util.internal.PlatformDependent0$2
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.kenai.jffi.internal.StubLoader in an unnamed module (file:/C:/Users/lch/.m2/repository/com/github/jnr/jffi/1.2.16/jffi-1.2.16.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+2026-12-26 13:35:55,753 [main] WARN  org.owasp.validator.html.Policy - The directive "noopenerAndNoreferrerAnchors" is enabled by default, but disabled in this policy. It is recommended to leave it enabled to prevent reverse tabnabbing attacks.
+2026-12-26 13:35:57,701 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:35:59,993 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:00,238 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:01,819 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:02,325 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:02,406 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:02,640 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:05,610 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:06,159 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:06,281 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:06,430 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:06,454 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:06,725 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:06,836 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:07,871 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:07,995 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:08,705 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:10,289 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:10,502 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:11,969 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:12,348 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:12,395 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:13,191 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:14,152 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:14,824 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:15,097 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+2026-12-26 13:36:15,258 [main] WARN  c.s.server.dao.util.ImageUtils - Couldn't process image/png (PNG-IHDR) with ImageIO, leaving preview as original image
+[bypass] installer exit=0

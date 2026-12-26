@@ -1,0 +1,312 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Netty MQTT Client                                                  [jar]
+[INFO] SConnect Server Transport Modules                                  [pom]
+[INFO] SConnect HTTP Transport Service                                    [jar]
+[INFO] SConnect MQTT Transport Service                                    [jar]
+[INFO] SConnect CoAP Transport Service                                    [jar]
+[INFO] SConnect LwM2m Transport Service                                   [jar]
+[INFO] SConnect SNMP Transport Service                                    [jar]
+[INFO] SConnect Connectivity                                              [pom]
+[INFO] 
+[INFO] ----------------------< com.sconnect:netty-mqtt >-----------------------
+[INFO] Building Netty MQTT Client 4.4.1-SNAPSHOT                          [1/8]
+[INFO]   from netty-mqtt\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ netty-mqtt ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\netty-mqtt\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ netty-mqtt ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ netty-mqtt ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ netty-mqtt ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ netty-mqtt ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ netty-mqtt ---
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ netty-mqtt ---
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\netty-mqtt\pom.xml to C:\Users\lch\.m2\repository\com\sconnect\netty-mqtt\4.4.1-SNAPSHOT\netty-mqtt-4.4.1-SNAPSHOT.pom
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\netty-mqtt\target\netty-mqtt-4.4.1-SNAPSHOT.jar to C:\Users\lch\.m2\repository\com\sconnect\netty-mqtt\4.4.1-SNAPSHOT\netty-mqtt-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] -----------------------< com.sconnect:transport >-----------------------
+[INFO] Building SConnect Server Transport Modules 4.4.1-SNAPSHOT          [2/8]
+[INFO]   from transport\pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ transport ---
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\pom.xml to C:\Users\lch\.m2\repository\com\sconnect\transport\4.4.1-SNAPSHOT\transport-4.4.1-SNAPSHOT.pom
+[INFO] 
+[INFO] --------------------< com.sconnect.transport:http >---------------------
+[INFO] Building SConnect HTTP Transport Service 4.4.1-SNAPSHOT            [3/8]
+[INFO]   from transport\http\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Artifact com.sun.winsw:winsw:pom:2.0.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo1.maven.org/maven2/, default, releases+snapshots), sconnect-public-repo (https://repo.thingsboard.io/artifactory/libs-release-public, default, releases+snapshots)]
+[INFO] Artifact com.sun.winsw:winsw:pom:2.0.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo1.maven.org/maven2/, default, releases+snapshots), sconnect-public-repo (https://repo.thingsboard.io/artifactory/libs-release-public, default, releases+snapshots)]
+[WARNING] The POM for com.sun.winsw:winsw:exe:bin:2.0.1 is missing, no dependency information available
+[INFO] 
+[INFO] --- dependency:3.7.0:copy (copy-protoc) @ http ---
+[INFO] Configured Artifact: com.google.protobuf:protoc:windows-x86_64:3.25.5:exe
+[INFO] Copying artifact 'com.google.protobuf:protoc:exe:windows-x86_64:3.25.5' (C:\Users\lch\.m2\repository\com\google\protobuf\protoc\3.25.5\protoc-3.25.5-windows-x86_64.exe) to D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\http\target\protoc-3.25.5-windows-x86_64.exe
+[INFO] 
+[INFO] --- build-helper:1.12:add-source (add-source) @ http ---
+[INFO] Source directory: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\http\target\generated-sources added.
+[INFO] 
+[INFO] --- spring-boot:3.5.15:build-info (build-info) @ http ---
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ http ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ http ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ http ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\http\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ http ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ http ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ http ---
+[INFO] Building jar: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\http\target\sc-http-transport-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.15:repackage (default) @ http ---
+[INFO] Layout: ZIP
+[INFO] Creating repackaged archive D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\http\target\sc-http-transport-4.4.1-SNAPSHOT-boot.jar with classifier boot
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ http ---
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\http\pom.xml to C:\Users\lch\.m2\repository\com\sconnect\transport\http\4.4.1-SNAPSHOT\http-4.4.1-SNAPSHOT.pom
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\http\target\sc-http-transport-4.4.1-SNAPSHOT.jar to C:\Users\lch\.m2\repository\com\sconnect\transport\http\4.4.1-SNAPSHOT\http-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --------------------< com.sconnect.transport:mqtt >---------------------
+[INFO] Building SConnect MQTT Transport Service 4.4.1-SNAPSHOT            [4/8]
+[INFO]   from transport\mqtt\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.7.0:copy (copy-protoc) @ mqtt ---
+[INFO] Configured Artifact: com.google.protobuf:protoc:windows-x86_64:3.25.5:exe
+[INFO] Copying artifact 'com.google.protobuf:protoc:exe:windows-x86_64:3.25.5' (C:\Users\lch\.m2\repository\com\google\protobuf\protoc\3.25.5\protoc-3.25.5-windows-x86_64.exe) to D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\mqtt\target\protoc-3.25.5-windows-x86_64.exe
+[INFO] 
+[INFO] --- build-helper:1.12:add-source (add-source) @ mqtt ---
+[INFO] Source directory: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\mqtt\target\generated-sources added.
+[INFO] 
+[INFO] --- spring-boot:3.5.15:build-info (build-info) @ mqtt ---
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ mqtt ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ mqtt ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ mqtt ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\mqtt\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ mqtt ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ mqtt ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ mqtt ---
+[INFO] Building jar: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\mqtt\target\sc-mqtt-transport-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.15:repackage (default) @ mqtt ---
+[INFO] Layout: ZIP
+[INFO] Creating repackaged archive D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\mqtt\target\sc-mqtt-transport-4.4.1-SNAPSHOT-boot.jar with classifier boot
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ mqtt ---
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\mqtt\pom.xml to C:\Users\lch\.m2\repository\com\sconnect\transport\mqtt\4.4.1-SNAPSHOT\mqtt-4.4.1-SNAPSHOT.pom
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\mqtt\target\sc-mqtt-transport-4.4.1-SNAPSHOT.jar to C:\Users\lch\.m2\repository\com\sconnect\transport\mqtt\4.4.1-SNAPSHOT\mqtt-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --------------------< com.sconnect.transport:coap >---------------------
+[INFO] Building SConnect CoAP Transport Service 4.4.1-SNAPSHOT            [5/8]
+[INFO]   from transport\coap\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.7.0:copy (copy-protoc) @ coap ---
+[INFO] Configured Artifact: com.google.protobuf:protoc:windows-x86_64:3.25.5:exe
+[INFO] Copying artifact 'com.google.protobuf:protoc:exe:windows-x86_64:3.25.5' (C:\Users\lch\.m2\repository\com\google\protobuf\protoc\3.25.5\protoc-3.25.5-windows-x86_64.exe) to D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\coap\target\protoc-3.25.5-windows-x86_64.exe
+[INFO] 
+[INFO] --- build-helper:1.12:add-source (add-source) @ coap ---
+[INFO] Source directory: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\coap\target\generated-sources added.
+[INFO] 
+[INFO] --- spring-boot:3.5.15:build-info (build-info) @ coap ---
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ coap ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ coap ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ coap ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\coap\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ coap ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ coap ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ coap ---
+[INFO] Building jar: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\coap\target\sc-coap-transport-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.15:repackage (default) @ coap ---
+[INFO] Layout: ZIP
+[INFO] Creating repackaged archive D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\coap\target\sc-coap-transport-4.4.1-SNAPSHOT-boot.jar with classifier boot
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ coap ---
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\coap\pom.xml to C:\Users\lch\.m2\repository\com\sconnect\transport\coap\4.4.1-SNAPSHOT\coap-4.4.1-SNAPSHOT.pom
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\coap\target\sc-coap-transport-4.4.1-SNAPSHOT.jar to C:\Users\lch\.m2\repository\com\sconnect\transport\coap\4.4.1-SNAPSHOT\coap-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --------------------< com.sconnect.transport:lwm2m >--------------------
+[INFO] Building SConnect LwM2m Transport Service 4.4.1-SNAPSHOT           [6/8]
+[INFO]   from transport\lwm2m\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.7.0:copy (copy-protoc) @ lwm2m ---
+[INFO] Configured Artifact: com.google.protobuf:protoc:windows-x86_64:3.25.5:exe
+[INFO] Copying artifact 'com.google.protobuf:protoc:exe:windows-x86_64:3.25.5' (C:\Users\lch\.m2\repository\com\google\protobuf\protoc\3.25.5\protoc-3.25.5-windows-x86_64.exe) to D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\lwm2m\target\protoc-3.25.5-windows-x86_64.exe
+[INFO] 
+[INFO] --- build-helper:1.12:add-source (add-source) @ lwm2m ---
+[INFO] Source directory: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\lwm2m\target\generated-sources added.
+[INFO] 
+[INFO] --- spring-boot:3.5.15:build-info (build-info) @ lwm2m ---
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ lwm2m ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ lwm2m ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ lwm2m ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\lwm2m\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ lwm2m ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ lwm2m ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ lwm2m ---
+[INFO] Building jar: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\lwm2m\target\sc-lwm2m-transport-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.15:repackage (default) @ lwm2m ---
+[INFO] Layout: ZIP
+[INFO] Creating repackaged archive D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\lwm2m\target\sc-lwm2m-transport-4.4.1-SNAPSHOT-boot.jar with classifier boot
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ lwm2m ---
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\lwm2m\pom.xml to C:\Users\lch\.m2\repository\com\sconnect\transport\lwm2m\4.4.1-SNAPSHOT\lwm2m-4.4.1-SNAPSHOT.pom
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\lwm2m\target\sc-lwm2m-transport-4.4.1-SNAPSHOT.jar to C:\Users\lch\.m2\repository\com\sconnect\transport\lwm2m\4.4.1-SNAPSHOT\lwm2m-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --------------------< com.sconnect.transport:snmp >---------------------
+[INFO] Building SConnect SNMP Transport Service 4.4.1-SNAPSHOT            [7/8]
+[INFO]   from transport\snmp\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.7.0:copy (copy-protoc) @ snmp ---
+[INFO] Configured Artifact: com.google.protobuf:protoc:windows-x86_64:3.25.5:exe
+[INFO] Copying artifact 'com.google.protobuf:protoc:exe:windows-x86_64:3.25.5' (C:\Users\lch\.m2\repository\com\google\protobuf\protoc\3.25.5\protoc-3.25.5-windows-x86_64.exe) to D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\snmp\target\protoc-3.25.5-windows-x86_64.exe
+[INFO] 
+[INFO] --- build-helper:1.12:add-source (add-source) @ snmp ---
+[INFO] Source directory: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\snmp\target\generated-sources added.
+[INFO] 
+[INFO] --- spring-boot:3.5.15:build-info (build-info) @ snmp ---
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ snmp ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ snmp ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ snmp ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\snmp\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ snmp ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ snmp ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ snmp ---
+[INFO] Building jar: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\snmp\target\sc-snmp-transport-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.5.15:repackage (default) @ snmp ---
+[INFO] Layout: ZIP
+[INFO] Creating repackaged archive D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\snmp\target\sc-snmp-transport-4.4.1-SNAPSHOT-boot.jar with classifier boot
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ snmp ---
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\snmp\pom.xml to C:\Users\lch\.m2\repository\com\sconnect\transport\snmp\4.4.1-SNAPSHOT\snmp-4.4.1-SNAPSHOT.pom
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\transport\snmp\target\sc-snmp-transport-4.4.1-SNAPSHOT.jar to C:\Users\lch\.m2\repository\com\sconnect\transport\snmp\4.4.1-SNAPSHOT\snmp-4.4.1-SNAPSHOT.jar
+[INFO] 
+[INFO] ---------------< com.sconnect.connectivity:connectivity >---------------
+[INFO] Building SConnect Connectivity 4.4.1-SNAPSHOT                      [8/8]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- spring-boot:3.5.15:build-info (build-info) @ connectivity ---
+[INFO] 
+[INFO] --- spring-boot:3.5.15:repackage (default) @ connectivity ---
+[INFO] 
+[INFO] --- install:3.1.4:install (default-install) @ connectivity ---
+[INFO] Installing D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\s1015-candidate-src\deliverable\connectivity\src\pom.xml to C:\Users\lch\.m2\repository\com\sconnect\connectivity\connectivity\4.4.1-SNAPSHOT\connectivity-4.4.1-SNAPSHOT.pom
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for SConnect Connectivity 4.4.1-SNAPSHOT:
+[INFO] 
+[INFO] Netty MQTT Client .................................. SUCCESS [  2.957 s]
+[INFO] SConnect Server Transport Modules .................. SUCCESS [  0.040 s]
+[INFO] SConnect HTTP Transport Service .................... SUCCESS [  5.391 s]
+[INFO] SConnect MQTT Transport Service .................... SUCCESS [  2.559 s]
+[INFO] SConnect CoAP Transport Service .................... SUCCESS [  1.506 s]
+[INFO] SConnect LwM2m Transport Service ................... SUCCESS [  2.029 s]
+[INFO] SConnect SNMP Transport Service .................... SUCCESS [  1.207 s]
+[INFO] SConnect Connectivity .............................. SUCCESS [  0.021 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16.912 s
+[INFO] Finished at: 2026-12-26T01:21:57+08:00
+[INFO] ------------------------------------------------------------------------

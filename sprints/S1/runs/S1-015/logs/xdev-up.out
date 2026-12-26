@@ -1,0 +1,19 @@
+=== xdev up --seed --skip-webconsole 2026-12-26 13:52:09 ===
+[xdev] java:  java version "25.0.1" 2025-10-21 LTS
+[xdev] maven: Apache Maven 3.9.14 (996c630dbc656c76214ce58821dcc58be960875b)
+[xdev] pnpm:  12.15.0
+[xdev] infrastructure: healthy
+[xinfra] database of dev already contains an installation — nothing to do
+[xinfra] to rebuild from scratch: bash script/xinfra.sh --profile=dev reset --up --seed
+[xdev] starting core
+[core] starting (module application)
+[xdev] starting transport-http
+[transport-http] starting (module transport/http)
+[xdev] starting transport-mqtt-1
+[transport-mqtt-1] starting (module transport/mqtt)
+[xdev] starting integration-executor
+[integration-executor] starting (module integration/executor)
+[xdev] core is up: http://localhost:28180
+[xdev] setup not required (state: READY)
+exit=0
+=== done 2026-12-26 13:54:35 ===

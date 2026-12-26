@@ -1,0 +1,17 @@
+[xdev] java:  java version "25.0.1" 2025-10-21 LTS
+[xdev] maven: Apache Maven 3.9.14 (996c630dbc656c76214ce58821dcc58be960875b)
+[xdev] pnpm:  12.15.0
+[xdev] infrastructure: healthy
+[xdev] WARN: host port 28181 already in use
+[xinfra] database of dev already contains an installation — nothing to do
+[xinfra] to rebuild from scratch: bash script/xinfra.sh --profile=dev reset --up --seed
+[xdev] starting core
+[core] starting (module application)
+[xdev] starting transport-http
+[transport-http] already running (pid 25252)
+[xdev] starting transport-mqtt-1
+[transport-mqtt-1] already running (pid 25265)
+[xdev] starting integration-executor
+[integration-executor] already running (pid 25278)
+[xdev] core is up: http://localhost:28180
+[xdev] setup not required (state: READY)

@@ -1,0 +1,109 @@
+=== xcontainers build start 2026-12-26 01:41:25 ===
+[xcontainers] building sconnect/app:local
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from app.Dockerfile
+#1 transferring dockerfile: 1.96kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:25-jre
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 ...
+
+#5 [ 1/12] FROM docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
+#5 resolve docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a 0.1s done
+#5 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 94.36MB 5.0s
+#4 transferring context: 205.93MB 10.1s
+#4 transferring context: 307.70MB 15.1s
+#4 transferring context: 423.73MB 20.1s
+#4 transferring context: 546.41MB 25.2s
+#4 transferring context: 667.46MB 30.2s
+#4 transferring context: 780.22MB 35.4s
+#4 transferring context: 907.89MB 40.4s
+#4 transferring context: 1.04GB 45.5s
+#4 transferring context: 1.15GB 50.5s
+#4 transferring context: 1.27GB 55.6s
+#4 transferring context: 1.38GB 60.7s
+#4 transferring context: 1.52GB 65.8s
+#4 transferring context: 1.63GB 70.9s
+#4 transferring context: 1.75GB 76.0s
+#4 transferring context: 1.84GB 81.0s
+#4 transferring context: 1.96GB 86.1s
+#4 transferring context: 2.10GB 91.1s
+#4 transferring context: 2.18GB 96.2s
+#4 transferring context: 2.31GB 101.3s
+#4 transferring context: 2.42GB 106.4s
+#4 transferring context: 2.48GB 109.0s done
+#4 DONE 109.1s
+
+#6 [ 2/12] WORKDIR /app
+#6 CACHED
+
+#7 [ 3/12] COPY deliverable/core/src/application/target/*-boot.jar          /app/jars/core.jar
+#7 DONE 13.9s
+
+#8 [ 4/12] COPY deliverable/core/src/integration/executor/target/*-boot.jar /app/jars/integration-executor.jar
+#8 DONE 7.4s
+
+#9 [ 5/12] COPY deliverable/core/src/report/target/*-boot.jar               /app/jars/report.jar
+#9 DONE 4.5s
+
+#10 [ 6/12] COPY deliverable/edgeruntime/src/application/target/*-boot.jar   /app/jars/edge.jar
+#10 DONE 13.8s
+
+#11 [ 7/12] COPY deliverable/connectivity/src/transport/http/target/*-boot.jar  /app/jars/transport-http.jar
+#11 DONE 3.6s
+
+#12 [ 8/12] COPY deliverable/connectivity/src/transport/mqtt/target/*-boot.jar  /app/jars/transport-mqtt.jar
+#12 DONE 2.9s
+
+#13 [ 9/12] COPY deliverable/connectivity/src/transport/coap/target/*-boot.jar  /app/jars/transport-coap.jar
+#13 DONE 6.8s
+
+#14 [10/12] COPY deliverable/connectivity/src/transport/lwm2m/target/*-boot.jar /app/jars/transport-lwm2m.jar
+#14 DONE 4.0s
+
+#15 [11/12] COPY deliverable/connectivity/src/transport/snmp/target/*-boot.jar  /app/jars/transport-snmp.jar
+ERROR: failed to build: failed to receive status: rpc error: code = Unavailable desc = error reading from server: EOF
+=== xcontainers build RETRY start 2026-12-26 01:57:10 ===
+[xcontainers] building sconnect/app:local
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from app.Dockerfile
+#1 transferring dockerfile: 1.96kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:25-jre
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [ 1/12] FROM docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
+#4 resolve docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 105.58MB 5.0s
+#5 transferring context: 216.45MB 10.1s
+#5 transferring context: 327.33MB 15.1s
+#5 transferring context: 441.29MB 20.2s
+#5 transferring context: 551.85MB 25.2s
+#5 transferring context: 663.59MB 30.2s
+#5 transferring context: 757.67MB 40.1s
+#5 transferring context: 757.67MB 40.1s done
+ERROR: failed to build: failed to receive status: rpc error: code = Unavailable desc = error reading from server: EOF
+=== xcontainers build exit=1 2026-12-26 01:58:23 ===
+--- image ids:
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+logout

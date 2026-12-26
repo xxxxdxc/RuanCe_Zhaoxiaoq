@@ -1,0 +1,19 @@
+#!/bin/bash
+# S1-013 private mvn shim (D1 env recipe from tdd-development skill notes):
+# the repo's mvn sh wrapper is broken under MSYS on this machine (classworlds
+# ClassNotFound), so forward to mvn.cmd, translating only the argument that
+# follows -f/--file into a Windows path (mvn.cmd rejects MSYS-style paths).
+# Private tooling, not committed to the repo.
+set -eu
+export MSYS2_ARG_CONV_EXCL='*'
+export MSYS_NO_PATHCONV=1
+args=()
+prev=''
+for a in "$@"; do
+  if [ "$prev" = '-f' ] || [ "$prev" = '--file' ]; then
+    a="$(/usr/bin/cygpath -m "$a")"
+  fi
+  args+=("$a")
+  prev="$a"
+done
+exec cmd.exe /c 'D:\Programming\apache-maven-3.9.14\bin\mvn.cmd' "${args[@]}"

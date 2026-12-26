@@ -1,0 +1,12 @@
+=== stop legacy run-8 dev processes 2026-12-26 13:14:15 ===
+[core] stopped
+[transport-http] stopped
+[transport-mqtt-1] stopped
+[integration-executor] stopped
+[webconsole] not running
+--- ports after run.sh stop ---
+ports 28180/28181 free
+--- leftover java (18:28 group / kernel py) ---
+/usr/bin/bash: line 18: kill: W: invalid signal specification
+ports free after kill -W
+java processes remaining: 2

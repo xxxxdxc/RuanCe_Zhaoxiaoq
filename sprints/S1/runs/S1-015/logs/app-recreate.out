@@ -1,0 +1,18 @@
+=== app-layer recreate 2026-12-26 13:37:16 ===
+ Container sconnect-edge-1 Removed 
+ Container sconnect-report-1 Stopped 
+ Container sconnect-report-1 Removing 
+ Container sconnect-report-1 Removed 
+--- up again ---
+swagger-ui             Up About a minute             0.0.0.0:28288->8080/tcp, [::]:28288->8080/tcp
+transport-coap         Up About a minute             0.0.0.0:5683->5683/udp, [::]:5683->5683/udp, 0.0.0.0:28284->28284/tcp, [::]:28284->28284/tcp
+transport-http         Up About a minute             0.0.0.0:28281->28281/tcp, [::]:28281->28281/tcp
+transport-lwm2m        Up About a minute             0.0.0.0:5685-5686->5685-5686/udp, [::]:5685-5686->5685-5686/udp, 0.0.0.0:28285->28285/tcp, [::]:28285->28285/tcp
+transport-mqtt-1       Up About a minute             0.0.0.0:28260->28260/tcp, [::]:28260->28260/tcp, 0.0.0.0:28282->28282/tcp, [::]:28282->28282/tcp
+transport-mqtt-2       Up About a minute             0.0.0.0:28261->28261/tcp, [::]:28261->28261/tcp, 0.0.0.0:28287->28287/tcp, [::]:28287->28287/tcp
+transport-snmp         Up About a minute             0.0.0.0:1161->1161/udp, [::]:1161->1161/udp, 0.0.0.0:28286->28286/tcp, [::]:28286->28286/tcp
+webconsole             Up 2 seconds                  0.0.0.0:28200->80/tcp, [::]:28200->80/tcp
+zookeeper              Up 21 minutes (healthy)       0.0.0.0:28252->2181/tcp, [::]:28252->2181/tcp
+[xcontainers] core is up: http://localhost:28280
+up exit=0
+=== done 2026-12-26 13:39:13 ===

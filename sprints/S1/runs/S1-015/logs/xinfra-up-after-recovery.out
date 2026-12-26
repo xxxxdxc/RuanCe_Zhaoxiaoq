@@ -1,0 +1,8 @@
+=== engine recovered 2026-12-26 13:48:11; xinfra up containers ===
+ Container sconnect-cassandra-1 Healthy 
+ Container sconnect-kafka-2-1 Healthy 
+ Container sconnect-kafka-1-1 Healthy 
+ Container sconnect-redis-1 Healthy 
+ Container sconnect-mailpit-1 Healthy 
+container sconnect-cassandra-init-1 exited (0)
+exit=0

@@ -1,0 +1,9 @@
+{
+  "sprint": "S1",
+  "pr": null,
+  "head_sha": "f903e4a1e33f2bad13575c39d369a48ff892f210",
+  "base_sha": "185efeda5fbf2e2630b4aac1e62ce420a00a772a",
+  "tested_sha": "f903e4a1e33f2bad13575c39d369a48ff892f210",
+  "build_id": "S1-015-B2",
+  "artifact_hash": "boot-jars.txt sha256=31967aaac2928be97920aa46eb45ded958bff8972c83558043cd620d9b33ddc2; app image sconnect/app:local=sha256:47a453d46fda46ea2bf2846047939524ee21e3e817d230899eeac1cf1ae2ef67; webconsole image sconnect/webconsole:local=sha256:dbc5d7ff97658c04a5a080d3590cef55c1333ff46f608a4dbf70fe3e6334cd5d; build log xcontainers-build-rebuild.out sha256=b2b9b200b646fe907c8d378aefb3c10c317d5af41ea79e87d7986d29e4189268; precheck response api-precheck-run-response.json sha256=b5ed770ca7192c8ac8c7e199aacd99a34a2e48315b8929e9905f6a4e1c507d6e"
+}

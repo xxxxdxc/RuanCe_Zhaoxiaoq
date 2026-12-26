@@ -1,0 +1,10 @@
+=== xdev up (core-only restart w/ kernel env) 2026-12-26 14:00:16 ===
+[core] starting (module application)
+[xdev] starting transport-http
+[transport-http] already running (pid 25252)
+[xdev] starting transport-mqtt-1
+[transport-mqtt-1] already running (pid 25265)
+[xdev] starting integration-executor
+[integration-executor] already running (pid 25278)
+[xdev] WARN: core did not answer yet — check: bash script/xdev.sh logs core
+exit=0

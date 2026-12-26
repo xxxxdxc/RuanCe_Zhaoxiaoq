@@ -1,0 +1,11 @@
+=== demo app down (infra+volumes kept) 2026-12-26 13:51:11 ===
+ Container sconnect-core-1 Stopped 
+ Container sconnect-core-1 Removing 
+ Container sconnect-core-1 Removed 
+down exit=0
+=== xinfra up dev ===
+ Container sconnect_dev-postgres-1 Healthy 
+ Container sconnect_dev-mailpit-1 Healthy 
+ Container sconnect_dev-zookeeper-1 Healthy 
+container sconnect_dev-cassandra-init-1 exited (0)
+dev-infra exit=0

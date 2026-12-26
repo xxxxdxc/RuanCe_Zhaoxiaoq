@@ -1,0 +1,12 @@
+{
+ "lock": "deliverable/webconsole/src/pnpm-lock.yaml",
+ "registry": "https://registry.npmmirror.com",
+ "total": 1925,
+ "ok": 1925,
+ "mismatch": 0,
+ "fetch_error": 0,
+ "no_integrity_entries_skipped": 0,
+ "other": [],
+ "mismatches": [],
+ "fetch_errors": []
+}

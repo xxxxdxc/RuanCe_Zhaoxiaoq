@@ -1,0 +1,15 @@
+=== smoke attempt 2 2026-12-26 13:50:54 ===
+[xcontainers] ok   core health
+[xcontainers] ok   http transport health
+[xcontainers] ok   web console front door
+[xcontainers] ok   swagger ui
+[xcontainers] smoke passed
+smoke exit=0
+--- webconsole accessibility ---
+GET /healthz-web -> 200
+GET / -> 200 (0 bytes)
+GET /assets (dist served) -> 200
+--- direct health curls ---
+port 28280 (core): 200404
+port 28281 (transport-http): 200404
+port 28288 (swagger): 404200

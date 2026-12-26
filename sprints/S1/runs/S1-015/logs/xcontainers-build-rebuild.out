@@ -1,0 +1,129 @@
+[xcontainers] building sconnect/app:local
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from app.Dockerfile
+#1 transferring dockerfile: 1.96kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:25-jre
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.1s
+
+#4 [ 1/12] FROM docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
+#4 resolve docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a 0.1s done
+#4 DONE 0.2s
+
+#5 [internal] load build context
+#5 ...
+
+#6 [ 2/12] WORKDIR /app
+#6 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 113.84MB 5.0s
+#5 transferring context: 245.43MB 10.0s
+#5 transferring context: 400.00MB 15.1s
+#5 transferring context: 565.84MB 20.1s
+#5 transferring context: 720.98MB 25.2s
+#5 transferring context: 878.00MB 30.2s
+#5 transferring context: 1.04GB 35.2s
+#5 transferring context: 1.19GB 40.3s
+#5 transferring context: 1.34GB 45.3s
+#5 transferring context: 1.49GB 50.3s
+#5 transferring context: 1.64GB 55.3s
+#5 transferring context: 1.79GB 60.4s
+#5 transferring context: 1.94GB 65.4s
+#5 transferring context: 2.08GB 70.5s
+#5 transferring context: 2.21GB 75.5s
+#5 transferring context: 2.36GB 80.5s
+#5 transferring context: 2.48GB 84.5s done
+#5 DONE 84.6s
+
+#7 [ 3/12] COPY deliverable/core/src/application/target/*-boot.jar          /app/jars/core.jar
+#7 DONE 1.3s
+
+#8 [ 4/12] COPY deliverable/core/src/integration/executor/target/*-boot.jar /app/jars/integration-executor.jar
+#8 DONE 0.8s
+
+#9 [ 5/12] COPY deliverable/core/src/report/target/*-boot.jar               /app/jars/report.jar
+#9 DONE 0.6s
+
+#10 [ 6/12] COPY deliverable/edgeruntime/src/application/target/*-boot.jar   /app/jars/edge.jar
+#10 DONE 1.3s
+
+#11 [ 7/12] COPY deliverable/connectivity/src/transport/http/target/*-boot.jar  /app/jars/transport-http.jar
+#11 DONE 1.2s
+
+#12 [ 8/12] COPY deliverable/connectivity/src/transport/mqtt/target/*-boot.jar  /app/jars/transport-mqtt.jar
+#12 DONE 1.2s
+
+#13 [ 9/12] COPY deliverable/connectivity/src/transport/coap/target/*-boot.jar  /app/jars/transport-coap.jar
+#13 DONE 1.2s
+
+#14 [10/12] COPY deliverable/connectivity/src/transport/lwm2m/target/*-boot.jar /app/jars/transport-lwm2m.jar
+#14 DONE 1.3s
+
+#15 [11/12] COPY deliverable/connectivity/src/transport/snmp/target/*-boot.jar  /app/jars/transport-snmp.jar
+#15 DONE 1.2s
+
+#16 [12/12] COPY deliverable/core/src/application/src/main/data /app/data
+#16 DONE 0.8s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 25.7s done
+#17 exporting manifest sha256:70da58062a67e6896e1e43b98f63a8b5fbcba9be59ad7ad6ba25f0ebd6d40f51 0.0s done
+#17 exporting config sha256:602e63d7787e7ef3dbaeace817c5399d9dbacffc1a611b6a73c93c29e2c7bf67 0.0s done
+#17 exporting attestation manifest sha256:13dac151b74abc5ca36104a37951cf82eb3aa9b023bf1172828c27477116700e
+#17 exporting attestation manifest sha256:13dac151b74abc5ca36104a37951cf82eb3aa9b023bf1172828c27477116700e 0.1s done
+#17 exporting manifest list sha256:47a453d46fda46ea2bf2846047939524ee21e3e817d230899eeac1cf1ae2ef67 0.0s done
+#17 naming to docker.io/sconnect/app:local 0.0s done
+#17 unpacking to docker.io/sconnect/app:local
+#17 unpacking to docker.io/sconnect/app:local 22.0s done
+#17 DONE 48.0s
+[xcontainers] building sconnect/webconsole:local
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from webconsole.Dockerfile
+#1 transferring dockerfile: 927B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/nginx:1.27-alpine
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 ...
+
+#5 [1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#5 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.0s done
+#5 DONE 0.2s
+
+#4 [internal] load build context
+#4 transferring context: 23.31MB 1.6s done
+#4 DONE 1.6s
+
+#6 [2/3] COPY script/deploy/image/webconsole.conf.template /etc/nginx/templates/default.conf.template
+#6 DONE 0.4s
+
+#7 [3/3] COPY deliverable/webconsole/src/apps/console/dist /usr/share/nginx/html
+#7 DONE 0.4s
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers 1.0s done
+#8 exporting manifest sha256:8b5e5438aefb7b86c8a57a7a927897b728ebb4fc05aa138241632fda6e78a4fa 0.0s done
+#8 exporting config sha256:0899bea8f72a851c944ea72ca212c1a28469992093359f86e019a19690b5c908 0.0s done
+#8 exporting attestation manifest sha256:789d8f433f60cb774b9710c9c9bcbe8e2294a08de1c1e6ec7a126f82eb1442c8
+#8 exporting attestation manifest sha256:789d8f433f60cb774b9710c9c9bcbe8e2294a08de1c1e6ec7a126f82eb1442c8 0.0s done
+#8 exporting manifest list sha256:dbc5d7ff97658c04a5a080d3590cef55c1333ff46f608a4dbf70fe3e6334cd5d 0.0s done
+#8 naming to docker.io/sconnect/webconsole:local done
+#8 unpacking to docker.io/sconnect/webconsole:local
+#8 unpacking to docker.io/sconnect/webconsole:local 0.5s done
+#8 DONE 1.7s

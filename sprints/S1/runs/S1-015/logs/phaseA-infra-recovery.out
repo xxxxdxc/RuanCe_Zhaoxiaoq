@@ -1,0 +1,12 @@
+=== phase split: dev infra down 2026-12-26 13:31:45 (volumes preserved) ===
+ Container sconnect_dev-kafka-3-1 Removing 
+ Container sconnect_dev-kafka-3-1 Removed 
+ Network sconnect_dev_net Removing 
+ Network sconnect_dev_net Removed 
+=== cassandra restart ===
+sconnect-cassandra-1
+health=healthy
+=== keyspaces ===
+
+sconnect  system_auth         system_schema  system_views         
+system    system_distributed  system_traces  system_virtual_schema

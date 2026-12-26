@@ -1,0 +1,153 @@
+=== xinfra up containers 2026-12-26 13:16:50 ===
+[xinfra] profile:         containers
+[xinfra] compose project: sconnect
+[xinfra] network:         sconnect_net
+[xinfra] image ok:        postgres:16-alpine
+[xinfra] image ok:        redis:7-alpine
+[xinfra] image ok:        zookeeper:3.9
+[xinfra] image ok:        cassandra:4.1
+[xinfra] image ok:        apache/kafka:3.9.0
+[xinfra] image ok:        axllent/mailpit:v1.20
+[xinfra] state:           stopped
+[xinfra] starting infrastructure
+ Container sconnect-cassandra-init-1 Recreate 
+ Container sconnect-postgres-1 Recreate 
+ Container sconnect-cassandra-init-1 Recreated 
+ Container sconnect-postgres-1 Recreated 
+ Container sconnect-kafka-3-1 Starting 
+ Container sconnect-kafka-1-1 Starting 
+ Container sconnect-kafka-2-1 Starting 
+ Container sconnect-postgres-1 Starting 
+ Container sconnect-mailpit-1 Starting 
+ Container sconnect-zookeeper-1 Starting 
+ Container sconnect-redis-1 Starting 
+ Container sconnect-cassandra-1 Starting 
+ Container sconnect-kafka-3-1 Started 
+ Container sconnect-kafka-1-1 Started 
+ Container sconnect-kafka-2-1 Started 
+ Container sconnect-postgres-1 Started 
+ Container sconnect-mailpit-1 Started 
+ Container sconnect-zookeeper-1 Started 
+ Container sconnect-redis-1 Started 
+ Container sconnect-cassandra-1 Started 
+ Container sconnect-cassandra-1 Waiting 
+ Container sconnect-cassandra-1 Healthy 
+ Container sconnect-cassandra-init-1 Starting 
+ Container sconnect-cassandra-init-1 Started 
+ Container sconnect-kafka-3-1 Waiting 
+ Container sconnect-mailpit-1 Waiting 
+ Container sconnect-postgres-1 Waiting 
+ Container sconnect-kafka-2-1 Waiting 
+ Container sconnect-kafka-1-1 Waiting 
+ Container sconnect-cassandra-init-1 Waiting 
+ Container sconnect-redis-1 Waiting 
+ Container sconnect-zookeeper-1 Waiting 
+ Container sconnect-cassandra-1 Waiting 
+ Container sconnect-mailpit-1 Healthy 
+ Container sconnect-cassandra-1 Healthy 
+ Container sconnect-kafka-2-1 Healthy 
+ Container sconnect-kafka-1-1 Healthy 
+ Container sconnect-redis-1 Healthy 
+ Container sconnect-cassandra-init-1 Healthy 
+ Container sconnect-kafka-3-1 Healthy 
+ Container sconnect-postgres-1 Healthy 
+ Container sconnect-zookeeper-1 Healthy 
+SERVICE     STATUS                    PORTS
+cassandra   Up 33 seconds (healthy)   0.0.0.0:28253->9042/tcp, [::]:28253->9042/tcp
+kafka-1     Up 36 seconds             0.0.0.0:28254->9092/tcp, [::]:28254->9092/tcp
+kafka-2     Up 35 seconds             0.0.0.0:28255->9093/tcp, [::]:28255->9093/tcp
+kafka-3     Up 37 seconds             0.0.0.0:28256->9094/tcp, [::]:28256->9094/tcp
+mailpit     Up 35 seconds (healthy)   0.0.0.0:28257->1025/tcp, [::]:28257->1025/tcp, 0.0.0.0:28258->8025/tcp, [::]:28258->8025/tcp
+postgres    Up 35 seconds (healthy)   0.0.0.0:28250->5432/tcp, [::]:28250->5432/tcp
+redis       Up 34 seconds (healthy)   0.0.0.0:28251->6379/tcp, [::]:28251->6379/tcp
+zookeeper   Up 34 seconds (healthy)   0.0.0.0:28252->2181/tcp, [::]:28252->2181/tcp
+[xinfra] infrastructure is healthy
+[xinfra] host endpoints: postgres :28250, redis :28251, zookeeper :28252,
+[xinfra]                 cassandra :28253, kafka :28254/:28255/:28256
+[xinfra]                 mailpit :28258
+exit=0
+=== xinfra up dev 2026-12-26 13:17:50 ===
+[xinfra] profile:         dev
+[xinfra] compose project: sconnect_dev
+[xinfra] network:         sconnect_dev_net
+[xinfra] image ok:        postgres:16-alpine
+[xinfra] image ok:        redis:7-alpine
+[xinfra] image ok:        zookeeper:3.9
+[xinfra] image ok:        cassandra:4.1
+[xinfra] image ok:        apache/kafka:3.9.0
+[xinfra] image ok:        axllent/mailpit:v1.20
+[xinfra] state:           stopped
+[xinfra] starting infrastructure
+ Container sconnect_dev-postgres-1 Recreate 
+ Container sconnect_dev-cassandra-init-1 Recreate 
+ Container sconnect_dev-cassandra-init-1 Recreated 
+ Container sconnect_dev-postgres-1 Recreated 
+ Container sconnect_dev-zookeeper-1 Starting 
+ Container sconnect_dev-cassandra-1 Starting 
+ Container sconnect_dev-redis-1 Starting 
+ Container sconnect_dev-kafka-1-1 Starting 
+ Container sconnect_dev-kafka-3-1 Starting 
+ Container sconnect_dev-kafka-2-1 Starting 
+ Container sconnect_dev-postgres-1 Starting 
+ Container sconnect_dev-mailpit-1 Starting 
+ Container sconnect_dev-zookeeper-1 Started 
+ Container sconnect_dev-cassandra-1 Started 
+ Container sconnect_dev-cassandra-1 Waiting 
+ Container sconnect_dev-redis-1 Started 
+ Container sconnect_dev-kafka-1-1 Started 
+ Container sconnect_dev-kafka-3-1 Started 
+ Container sconnect_dev-kafka-2-1 Started 
+ Container sconnect_dev-postgres-1 Started 
+ Container sconnect_dev-mailpit-1 Started 
+ Container sconnect_dev-cassandra-1 Healthy 
+ Container sconnect_dev-cassandra-init-1 Starting 
+ Container sconnect_dev-cassandra-init-1 Started 
+ Container sconnect_dev-mailpit-1 Waiting 
+ Container sconnect_dev-kafka-3-1 Waiting 
+ Container sconnect_dev-postgres-1 Waiting 
+ Container sconnect_dev-kafka-1-1 Waiting 
+ Container sconnect_dev-zookeeper-1 Waiting 
+ Container sconnect_dev-redis-1 Waiting 
+ Container sconnect_dev-cassandra-init-1 Waiting 
+ Container sconnect_dev-cassandra-1 Waiting 
+ Container sconnect_dev-kafka-2-1 Waiting 
+ Container sconnect_dev-redis-1 Healthy 
+ Container sconnect_dev-cassandra-init-1 Healthy 
+ Container sconnect_dev-kafka-3-1 Healthy 
+ Container sconnect_dev-kafka-1-1 Healthy 
+ Container sconnect_dev-kafka-2-1 Healthy 
+ Container sconnect_dev-cassandra-1 Healthy 
+ Container sconnect_dev-zookeeper-1 Healthy 
+ Container sconnect_dev-postgres-1 Healthy 
+ Container sconnect_dev-mailpit-1 Healthy 
+SERVICE     STATUS                    PORTS
+cassandra   Up 34 seconds (healthy)   0.0.0.0:28153->9042/tcp, [::]:28153->9042/tcp
+kafka-1     Up 34 seconds             0.0.0.0:28154->9092/tcp, [::]:28154->9092/tcp
+kafka-2     Up 33 seconds             0.0.0.0:28155->9093/tcp, [::]:28155->9093/tcp
+kafka-3     Up 33 seconds             0.0.0.0:28156->9094/tcp, [::]:28156->9094/tcp
+mailpit     Up 32 seconds (healthy)   0.0.0.0:28157->1025/tcp, [::]:28157->1025/tcp, 0.0.0.0:28158->8025/tcp, [::]:28158->8025/tcp
+postgres    Up 32 seconds (healthy)   0.0.0.0:28150->5432/tcp, [::]:28150->5432/tcp
+redis       Up 34 seconds (healthy)   0.0.0.0:28151->6379/tcp, [::]:28151->6379/tcp
+zookeeper   Up 35 seconds (healthy)   0.0.0.0:28152->2181/tcp, [::]:28152->2181/tcp
+[xinfra] infrastructure is healthy
+[xinfra] host endpoints: postgres :28150, redis :28151, zookeeper :28152,
+[xinfra]                 cassandra :28153, kafka :28154/:28155/:28156
+[xinfra]                 mailpit :28158
+exit=0
+--- docker ps infra ---
+sconnect_dev-cassandra-1	Up 38 seconds (healthy)
+sconnect_dev-kafka-1-1	Up 37 seconds
+sconnect_dev-kafka-2-1	Up 36 seconds
+sconnect_dev-kafka-3-1	Up 37 seconds
+sconnect_dev-mailpit-1	Up 35 seconds (healthy)
+sconnect_dev-postgres-1	Up 36 seconds (healthy)
+sconnect_dev-redis-1	Up 38 seconds (healthy)
+sconnect_dev-zookeeper-1	Up 38 seconds (healthy)
+sconnect-cassandra-1	Up About a minute (healthy)
+sconnect-kafka-1-1	Up About a minute
+sconnect-kafka-2-1	Up About a minute
+sconnect-kafka-3-1	Up About a minute
+sconnect-mailpit-1	Up About a minute (healthy)
+sconnect-postgres-1	Up About a minute (healthy)
+sconnect-redis-1	Up About a minute (healthy)
+sconnect-zookeeper-1	Up About a minute (healthy)

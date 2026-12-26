@@ -1,0 +1,12 @@
+=== smoke 2026-12-26 13:39:53 ===
+[xcontainers] WARN: fail core health (http://localhost:28280/actuator/health)
+[xcontainers] WARN: fail http transport health (http://localhost:28281/actuator/health)
+[xcontainers] ok   web console front door
+[xcontainers] ok   swagger ui
+[xcontainers] ERROR: smoke failed
+smoke exit=1
+--- webconsole accessibility ---
+GET /healthz-web -> 200
+GET / -> 200 (0 bytes)
+--- app services summary ---
+request returned 500 Internal Server Error for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.56/containers/json?filters=%7B%22label%22%3A%7B%22com.docker.compose.project%3Dsconnect%22%3Atrue%7D%7D, check if the server supports the requested API version
