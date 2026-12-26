@@ -128,16 +128,24 @@ case "$cmd" in
     ;;
   exec)
     db=""
+    sql=""
     prev=""
     for a in "$@"; do
       [ "$prev" = "-d" ] && db="$a"
+      sql="$a"
       prev="$a"
     done
     if [ -z "$db" ]; then
       echo "mock docker exec: no -d <db> in: $*" >&2
       exit 64
     fi
-    if [ -e "$state/db/$db" ]; then echo 1; else echo empty; fi
+    # Faithful psql answers: the edge guard selects 'ready'/'empty', the core
+    # guard selects 'empty' or a row count; both keyed on the same state dir.
+    if [ -e "$state/db/$db" ]; then
+      if [ "${sql#*to_regclass}" != "$sql" ]; then echo ready; else echo 1; fi
+    else
+      echo empty
+    fi
     ;;
   *)
     echo "mock docker: unsupported command: $cmd" >&2
@@ -275,7 +283,7 @@ assert_eq "H1 core installer invoked exactly once" \
 assert_eq "A2 edge installer invoked exactly once" \
   "$(count_inv com.sconnect.server.ScEdgeInstallApplication)" "1"
 
-edge_cp="$(inv_field com.sconnect.server.ScEdgeInstallApplication "cp ")"
+edge_cp="$(inv_field com.sconnect.server.ScEdgeInstallApplication "cp=")"
 case "$edge_cp" in
   *edgeruntime/src/application/target/classes*) ok "B1 edge classpath is the edge module" ;;
   *) bad "B1 edge classpath is the edge module (cp: $edge_cp)" ;;
@@ -330,7 +338,7 @@ assert_eq "G2 core installer not invoked again" \
 assert_eq "G3 edge installer invoked" \
   "$(count_inv com.sconnect.server.ScEdgeInstallApplication)" "1"
 
-# === scenario D-dev: fresh dev-profile environment =============================
+# === D-dev: fresh dev-profile environment =============================
 echo "=== D-dev: dev profile, fresh databases ==="
 reset_state
 run_seed "--profile=dev"
@@ -340,6 +348,18 @@ assert_eq "D3 edge installer targets sconnect_edge on the dev port" \
   "$dev_url" "jdbc:postgresql://localhost:28150/sconnect_edge"
 assert_eq "D4 dev seed installs the edge schema" \
   "$(count_inv com.sconnect.server.ScEdgeInstallApplication)" "1"
+
+# === D-containers: explicit --profile=containers (the xcontainers.sh up
+# --seed shape, which passes the profile instead of relying on the default) ===
+echo "=== D-containers: explicit --profile=containers, fresh databases ==="
+reset_state
+run_seed "--profile=containers"
+assert_eq "D5 explicit containers seed exits 0" "$?" "0"
+assert_eq "D6 explicit containers profile installs the edge schema" \
+  "$(count_inv com.sconnect.server.ScEdgeInstallApplication)" "1"
+cnt_url="$(inv_field com.sconnect.server.ScEdgeInstallApplication "env SPRING_DATASOURCE_URL=")"
+assert_eq "D7 explicit containers profile targets the containers port" \
+  "$cnt_url" "jdbc:postgresql://localhost:28250/sconnect_edge"
 
 echo
 echo "=== summary: $pass passed, $fail failed ==="
