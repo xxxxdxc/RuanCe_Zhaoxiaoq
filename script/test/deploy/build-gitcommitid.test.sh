@@ -16,6 +16,16 @@
 # assertion helpers are inlined and this file must never source unmerged
 # branch code. mvn is stubbed; no Java is executed.
 #
+# S1-012-r2 revision (QA, t_b99a1fac S1-016): the only change versus the
+# frozen 7bfd45e6 version is inside capture(): the mvn stub dir added to
+# PATH is converted with `cygpath -u` when cygpath exists, because MSYS bash
+# PATH lookup silently skips Windows-style items (C:/..., produced by the
+# `cygpath -m` tmp conversion above), which bypassed the stub on Windows
+# (defect reported by Developer in S1-013 run-1 §5 and independently
+# reproduced by QA; see sprints/S1/runs/S1-016/logs/S1-012-recheck.md).
+# No assertion, fixture, or semantics change; non-MSYS platforms keep the
+# original single-line export.
+#
 # Usage:
 #   script/test/deploy/build-gitcommitid.test.sh          # run assertions
 #   script/test/deploy/build-gitcommitid.test.sh --list   # print assertion IDs only
@@ -102,7 +112,13 @@ capture() { # <build.sh-path> [KEY=VAL...] -> recorded mvn argv
   shift
   local kv
   (
-    export PATH="$stub_dir:$PATH"
+    # r2: PATH items must be MSYS-style to resolve under MSYS bash PATH
+    # lookup; cygpath -m output (C:/...) is silently skipped on Windows.
+    if command -v cygpath >/dev/null 2>&1; then
+      export PATH="$(cygpath -u "$stub_dir"):$PATH"
+    else
+      export PATH="$stub_dir:$PATH"
+    fi
     for kv in "$@"; do export "${kv%%=*}"="${kv#*=}"; done
     cd /
     # build.sh self-locates via BASH_SOURCE; the neutral cwd proves the
