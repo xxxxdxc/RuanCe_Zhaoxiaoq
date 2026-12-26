@@ -1,5 +1,14 @@
 // S1-005 新增：九节点电压结果展示 + 运行标识/收敛证据的浏览器端到端用例（S1 r2）。
 //
+// r2 修订（QA，t_b99a1fac S1-016）：SC29 用例最后一条断言「旧 Bus 5 原始精度
+// 336.5379 应保留供核对」在 r1（test_sha 0e4e581）中把查找范围限定在
+// #simulation-preview .result-grid，而原始精度文本由基线即有的 helper 行
+// （#simulation-preview .helper「后端原始电压：…（保留返回精度，供核对）」）
+// 承载，是 .result-grid 的兄弟节点——r1 断言对基线与候选 DOM 均不可满足，
+// 属测试缺陷（定位器范围错误），已在 S1-016 复测中登记并按修订流程出新
+// test_sha；仅放宽该条断言的查找范围到整个预览区，其余断言与全部用例零修改。
+// 见 sprints/S1/runs/S1-016/。
+//
 // 运行前提：
 //   1. 控制台 dev server 在运行（默认 http://localhost:3001，S1_UI_BASE 可覆盖）；
 //   2. 后端核心在运行且能登录演示账号（S1_E2E_USER / S1_E2E_PASSWORD 可覆盖）；
@@ -396,7 +405,11 @@ test('SC29/SC01/AC01/AC02/AC03：真实运行在页面展示完整九节点表�
     const legacyText = (await legacy.innerText()).replace(/\s+/g, ' ');
     assert.match(legacyText, /Bus\s*5/, '旧 Bus 5 查询区域应保留 Bus 5');
     assert.match(legacyText, /336\.54/, '旧 Bus 5 查询区域显示 336.54');
-    assert.match(legacyText, /336\.5379/, '旧 Bus 5 原始精度 336.5379 应保留供核对');
+    // r2：原始精度由基线即有的 helper 行（.result-grid 的兄弟节点）承载，
+    // r1 把本断言限定在 .result-grid 内，对任何版本的 DOM 都不可满足
+    // （测试缺陷，见文件头修订说明）。改为在整个预览区断言原始精度保留。
+    const previewText = (await page.locator('#simulation-preview').innerText()).replace(/\s+/g, ' ');
+    assert.match(previewText, /336\.5379/, '页面保留接口原始精度 336.5379 供核对（基线 helper 行为保持）');
   } finally {
     await context.close();
   }
