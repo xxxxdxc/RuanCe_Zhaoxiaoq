@@ -1,0 +1,9 @@
+[core] starting (module application)
+[transport-http] starting (module transport/http)
+[transport-mqtt-1] starting (module transport/mqtt)
+[integration-executor] starting (module integration/executor)
+--- waiting for dev core health ---
+[run8dev] core is up: http://localhost:28180
+--- first-run setup for the dev instance ---
+[run8dev] completing first-run setup (admin@sconnect.local, loadDemo=true)
+[run8dev] setup complete

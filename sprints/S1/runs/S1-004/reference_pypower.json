@@ -1,0 +1,67 @@
+{
+  "case_id": "ieee9_wscc",
+  "reference_source": "MATPOWER case9 (IEEE 9-bus WSCC) via PYPOWER runpf",
+  "tool": {
+    "pypower": "5.1.21",
+    "pandapower": "3.5.6"
+  },
+  "frequency_hz": 60.0,
+  "base_kv": 345.0,
+  "check_bus_id": 5,
+  "nodes": [
+    {
+      "bus_id": 1,
+      "vm_pu": 1.0,
+      "base_kv": 345.0,
+      "voltage_kv": 345.0
+    },
+    {
+      "bus_id": 2,
+      "vm_pu": 1.0,
+      "base_kv": 345.0,
+      "voltage_kv": 345.0
+    },
+    {
+      "bus_id": 3,
+      "vm_pu": 1.0,
+      "base_kv": 345.0,
+      "voltage_kv": 345.0
+    },
+    {
+      "bus_id": 4,
+      "vm_pu": 0.987007,
+      "base_kv": 345.0,
+      "voltage_kv": 340.5174
+    },
+    {
+      "bus_id": 5,
+      "vm_pu": 0.975472,
+      "base_kv": 345.0,
+      "voltage_kv": 336.5379
+    },
+    {
+      "bus_id": 6,
+      "vm_pu": 1.003375,
+      "base_kv": 345.0,
+      "voltage_kv": 346.1645
+    },
+    {
+      "bus_id": 7,
+      "vm_pu": 0.985645,
+      "base_kv": 345.0,
+      "voltage_kv": 340.0475
+    },
+    {
+      "bus_id": 8,
+      "vm_pu": 0.996185,
+      "base_kv": 345.0,
+      "voltage_kv": 343.6839
+    },
+    {
+      "bus_id": 9,
+      "vm_pu": 0.957621,
+      "base_kv": 345.0,
+      "voltage_kv": 330.3793
+    }
+  ]
+}

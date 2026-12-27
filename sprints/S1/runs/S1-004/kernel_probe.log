@@ -1,0 +1,2 @@
+{"ready": true}
+{"case_id": "ieee9_wscc", "converged": false, "error": "contract is missing required fields: base_mva, check_bus_id, bus_vn_kv, slack, generators, loads, lines"}

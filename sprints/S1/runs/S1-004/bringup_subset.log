@@ -1,0 +1,117 @@
+--- render env (documented command: xcontainers.sh render) ---
+[xcontainers] env rendered: .generated/env/core.env
+[xcontainers] env rendered: .generated/env/edge.env
+[xcontainers] env rendered: .generated/env/integration-executor.env
+[xcontainers] env rendered: .generated/env/report.env
+[xcontainers] env rendered: .generated/env/transport-http.env
+[xcontainers] env rendered: .generated/env/transport-mqtt-1.env
+[xcontainers] env rendered: .generated/env/transport-mqtt-2.env
+[xcontainers] env rendered: .generated/env/transport-coap.env
+[xcontainers] env rendered: .generated/env/transport-lwm2m.env
+[xcontainers] env rendered: .generated/env/transport-snmp.env
+--- sanitize generated env files (ops workaround: drop Windows env vars with invalid compose keys) ---
+sanitized core.env: 259 -> 256 lines
+sanitized edge.env: 259 -> 256 lines
+sanitized integration-executor.env: 244 -> 241 lines
+sanitized report.env: 250 -> 247 lines
+sanitized transport-coap.env: 242 -> 239 lines
+sanitized transport-http.env: 242 -> 239 lines
+sanitized transport-lwm2m.env: 242 -> 239 lines
+sanitized transport-mqtt-1.env: 243 -> 240 lines
+sanitized transport-mqtt-2.env: 244 -> 241 lines
+sanitized transport-snmp.env: 242 -> 239 lines
+--- seed (idempotent; documented command) ---
+[xinfra] database of containers already contains an installation — nothing to do
+[xinfra] to rebuild from scratch: bash script/xinfra.sh --profile=containers reset --up --seed
+--- app containers (11 of 12; webconsole blocked by lockfile defect) ---
+time="2026-12-25T18:10:25+08:00" level=warning msg="Found orphan containers (sconnect-cassandra-init-1, sconnect-kafka-1-1, sconnect-kafka-2-1, sconnect-zookeeper-1, sconnect-postgres-1, sconnect-mailpit-1, sconnect-redis-1, sconnect-cassandra-1, sconnect-kafka-3-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container sconnect-transport-snmp-1 Creating 
+ Container sconnect-integration-executor-1 Creating 
+ Container sconnect-transport-lwm2m-1 Creating 
+ Container sconnect-report-1 Creating 
+ Container sconnect-core-1 Creating 
+ Container sconnect-transport-mqtt-2-1 Creating 
+ Container sconnect-transport-http-1 Creating 
+ Container sconnect-edge-1 Creating 
+ Container sconnect-transport-mqtt-1-1 Creating 
+ Container sconnect-transport-coap-1 Creating 
+ Container sconnect-swagger-ui-1 Creating 
+ Container sconnect-swagger-ui-1 Created 
+ Container sconnect-transport-mqtt-2-1 Created 
+ Container sconnect-report-1 Created 
+ Container sconnect-edge-1 Created 
+ Container sconnect-transport-lwm2m-1 Created 
+ Container sconnect-integration-executor-1 Created 
+ Container sconnect-transport-coap-1 Created 
+ Container sconnect-core-1 Created 
+ Container sconnect-transport-mqtt-1-1 Created 
+ Container sconnect-transport-snmp-1 Created 
+ Container sconnect-transport-http-1 Created 
+ Container sconnect-transport-snmp-1 Starting 
+ Container sconnect-report-1 Starting 
+ Container sconnect-transport-http-1 Starting 
+ Container sconnect-transport-mqtt-1-1 Starting 
+ Container sconnect-edge-1 Starting 
+ Container sconnect-transport-coap-1 Starting 
+ Container sconnect-transport-lwm2m-1 Starting 
+ Container sconnect-swagger-ui-1 Starting 
+ Container sconnect-transport-mqtt-2-1 Starting 
+ Container sconnect-integration-executor-1 Starting 
+ Container sconnect-core-1 Starting 
+ Container sconnect-transport-snmp-1 Started 
+ Container sconnect-report-1 Started 
+ Container sconnect-transport-http-1 Started 
+ Container sconnect-transport-mqtt-1-1 Started 
+ Container sconnect-edge-1 Started 
+ Container sconnect-transport-coap-1 Started 
+ Container sconnect-transport-lwm2m-1 Started 
+ Container sconnect-swagger-ui-1 Started 
+ Container sconnect-transport-mqtt-2-1 Started 
+ Container sconnect-integration-executor-1 Started 
+ Container sconnect-core-1 Started 
+ Container sconnect-transport-snmp-1 Waiting 
+ Container sconnect-edge-1 Waiting 
+ Container sconnect-report-1 Waiting 
+ Container sconnect-transport-mqtt-2-1 Waiting 
+ Container sconnect-transport-lwm2m-1 Waiting 
+ Container sconnect-transport-mqtt-1-1 Waiting 
+ Container sconnect-integration-executor-1 Waiting 
+ Container sconnect-transport-coap-1 Waiting 
+ Container sconnect-swagger-ui-1 Waiting 
+ Container sconnect-transport-http-1 Waiting 
+ Container sconnect-core-1 Waiting 
+ Container sconnect-transport-mqtt-2-1 Healthy 
+ Container sconnect-transport-lwm2m-1 Healthy 
+ Container sconnect-integration-executor-1 Healthy 
+ Container sconnect-transport-http-1 Healthy 
+ Container sconnect-transport-snmp-1 Healthy 
+ Container sconnect-swagger-ui-1 Healthy 
+ Container sconnect-report-1 Healthy 
+ Container sconnect-edge-1 Healthy 
+ Container sconnect-transport-coap-1 Healthy 
+ Container sconnect-transport-mqtt-1-1 Healthy 
+ Container sconnect-core-1 Healthy 
+SERVICE                STATUS                        PORTS
+cassandra              Up 31 minutes (healthy)       0.0.0.0:28253->9042/tcp, [::]:28253->9042/tcp
+core                   Up About a minute (healthy)   0.0.0.0:28280->28280/tcp, [::]:28280->28280/tcp
+integration-executor   Up About a minute             0.0.0.0:28291->28291/tcp, [::]:28291->28291/tcp
+kafka-1                Up 31 minutes                 0.0.0.0:28254->9092/tcp, [::]:28254->9092/tcp
+kafka-2                Up 31 minutes                 0.0.0.0:28255->9093/tcp, [::]:28255->9093/tcp
+kafka-3                Up 31 minutes                 0.0.0.0:28256->9094/tcp, [::]:28256->9094/tcp
+mailpit                Up 31 minutes (healthy)       0.0.0.0:28257->1025/tcp, [::]:28257->1025/tcp, 0.0.0.0:28258->8025/tcp, [::]:28258->8025/tcp
+postgres               Up 31 minutes (healthy)       0.0.0.0:28250->5432/tcp, [::]:28250->5432/tcp
+redis                  Up 31 minutes (healthy)       0.0.0.0:28251->6379/tcp, [::]:28251->6379/tcp
+report                 Up About a minute             0.0.0.0:28292->28292/tcp, [::]:28292->28292/tcp
+swagger-ui             Up About a minute             0.0.0.0:28288->8080/tcp, [::]:28288->8080/tcp
+transport-coap         Up About a minute             0.0.0.0:5683->5683/udp, [::]:5683->5683/udp, 0.0.0.0:28284->28284/tcp, [::]:28284->28284/tcp
+transport-http         Up About a minute             0.0.0.0:28281->28281/tcp, [::]:28281->28281/tcp
+transport-lwm2m        Up About a minute             0.0.0.0:5685-5686->5685-5686/udp, [::]:5685-5686->5685-5686/udp, 0.0.0.0:28285->28285/tcp, [::]:28285->28285/tcp
+transport-mqtt-1       Up About a minute             0.0.0.0:28260->28260/tcp, [::]:28260->28260/tcp, 0.0.0.0:28282->28282/tcp, [::]:28282->28282/tcp
+transport-mqtt-2       Up About a minute             0.0.0.0:28261->28261/tcp, [::]:28261->28261/tcp, 0.0.0.0:28287->28287/tcp, [::]:28287->28287/tcp
+transport-snmp         Up About a minute             0.0.0.0:1161->1161/udp, [::]:1161->1161/udp, 0.0.0.0:28286->28286/tcp, [::]:28286->28286/tcp
+zookeeper              Up 31 minutes (healthy)       0.0.0.0:28252->2181/tcp, [::]:28252->2181/tcp
+--- core health ---
+core up: http://localhost:28280
+--- first-run setup (uses xaccount values; never printed) ---
+[run8] completing first-run setup (admin@sconnect.local, loadDemo=true)
+[run8] setup complete

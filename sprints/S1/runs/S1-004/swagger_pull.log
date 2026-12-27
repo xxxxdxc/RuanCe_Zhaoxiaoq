@@ -1,0 +1,50 @@
+v5.17.14: Pulling from swaggerapi/swagger-ui
+929bb7365cb3: Pulling fs layer
+51c6306186bf: Pulling fs layer
+4abcf2066143: Pulling fs layer
+3129a53fcac0: Pulling fs layer
+097adf26662d: Pulling fs layer
+ddd8d697b5e9: Pulling fs layer
+98679bd10007: Pulling fs layer
+27b4ece6aebb: Pulling fs layer
+1f6741cdef32: Pulling fs layer
+b1a0e0d8fc1d: Pulling fs layer
+d885e54a3282: Pulling fs layer
+7101c7574452: Pulling fs layer
+984accb9bb08: Pulling fs layer
+72a7766f51c7: Pulling fs layer
+51c6306186bf: Download complete
+929bb7365cb3: Download complete
+98679bd10007: Download complete
+3129a53fcac0: Download complete
+097adf26662d: Download complete
+ddd8d697b5e9: Download complete
+4abcf2066143: Download complete
+1f6741cdef32: Download complete
+4abcf2066143: Pull complete
+27b4ece6aebb: Download complete
+3129a53fcac0: Pull complete
+51c6306186bf: Pull complete
+097adf26662d: Pull complete
+27b4ece6aebb: Pull complete
+d885e54a3282: Download complete
+7101c7574452: Download complete
+98679bd10007: Pull complete
+7101c7574452: Pull complete
+984accb9bb08: Download complete
+b1a0e0d8fc1d: Download complete
+b1a0e0d8fc1d: Pull complete
+72a7766f51c7: Download complete
+ddd8d697b5e9: Pull complete
+72a7766f51c7: Pull complete
+1f6741cdef32: Pull complete
+984accb9bb08: Pull complete
+929bb7365cb3: Pull complete
+d885e54a3282: Pull complete
+Digest: sha256:cb968cc70260c6027b44f227d054a0f12381736e9ab628ef6b6070a19fdf2172
+Status: Downloaded newer image for swaggerapi/swagger-ui:v5.17.14
+docker.io/swaggerapi/swagger-ui:v5.17.14
+v5.17.14: Pulling from swaggerapi/swagger-ui
+Digest: sha256:cb968cc70260c6027b44f227d054a0f12381736e9ab628ef6b6070a19fdf2172
+Status: Image is up to date for swaggerapi/swagger-ui:v5.17.14
+docker.io/swaggerapi/swagger-ui:v5.17.14

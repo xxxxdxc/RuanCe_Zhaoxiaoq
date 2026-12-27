@@ -1,0 +1,51 @@
+commit a57402200a91065401249496a5705368ebf84920
+Author:     lch <Liao_ch2024@163.com>
+AuthorDate: Sat Dec 26 00:13:48 2026 +0800
+Commit:     lch <Liao_ch2024@163.com>
+CommitDate: Sat Dec 26 00:13:48 2026 +0800
+
+    docs: record lefthook install side effects in build-from-source
+    
+    Per S1-011 decision (accept-and-record, no package.json change):
+    document the side effects of a fresh `pnpm install` in any real
+    checkout - a prepare-commit-msg stub written into the shared
+    .git/hooks embedding the absolute node_modules path of the workspace
+    that ran the install, plus a sample lefthook.yml created at the repo
+    root (main repository and linked worktrees alike); the
+    LEFTHOOK=0 pnpm install workaround; the cleanup recipe (delete root
+    lefthook.yml and non-sample .git/hooks files); and the note that
+    leftover root residue interferes with the SDP 6.5.4 independent
+    reproduction check, which requires an empty git status --porcelain.
+    
+    Task: S1-014 (t_ea59acf8, devops); baseline 185efeda5fbf2e2630b4aac1e62ce420a00a772a.
+
+diff --git a/doc/build-from-source.md b/doc/build-from-source.md
+index 4507380..a6679e6 100644
+--- a/doc/build-from-source.md
++++ b/doc/build-from-source.md
+@@ -27,7 +27,24 @@ the console:
+ 
+ - The root `prepare` script runs `lefthook install`, which needs a `.git`
+   directory. The source archive has none, so the build script sets `CI=true` for
+-  `pnpm install`; `is-ci` then skips the hook.
++  `pnpm install`; `is-ci` then skips the hook. In any real checkout the hook
++  does run, with side effects on every fresh `pnpm install` — in the main
++  repository and in linked worktrees alike: it writes a `prepare-commit-msg`
++  stub into the **shared** `.git/hooks` directory, embedding the absolute
++  `node_modules` path of whichever workspace ran the install (the embedded path
++  goes stale once that workspace is removed), and it creates a sample
++  `lefthook.yml` at the repository root. The stubs only echo — they never block
++  a commit — and they never take effect in this monorepo layout anyway, because
++  lefthook resolves its config at the git root while the tracked `lefthook.yml`
++  lives under `deliverable/webconsole/src/`. This is pollution, not breakage.
++  What to do about it:
++
++  - Avoid it: run `LEFTHOOK=0 pnpm install` instead of a bare `pnpm install`.
++  - Clean it up: delete the root `lefthook.yml` and the non-`*.sample` files in
++    `.git/hooks`.
++  - The SDP 6.5.4 independent reproduction check requires an empty
++    `git status --porcelain` in a clean worktree; a leftover root `lefthook.yml`
++    is untracked residue that shows up in and interferes with that check.
+ - Some mirrors repack tarballs, so the frozen install reports
+   `ERR_PNPM_TARBALL_INTEGRITY`. The build script retries with
+   `--no-frozen-lockfile --update-checksums` for that build tree only and prints a

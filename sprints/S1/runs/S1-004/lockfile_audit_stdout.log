@@ -1,0 +1,19 @@
+parsed 785 lockfile entries
+progress 200/785
+progress 400/785
+progress 600/785
+{
+ "total": 785,
+ "ok": 776,
+ "mismatch": 9,
+ "fetch_error": 0
+}
+MISMATCH @babel/plugin-transform-logical-assignment-operators@7.29.7
+MISMATCH @babel/plugin-transform-unicode-property-regex@7.29.7
+MISMATCH @changesets/changelog-git@0.2.1
+MISMATCH @ctrl/tinycolor@4.2.0
+MISMATCH @oxlint/binding-linux-arm-gnueabihf@1.80.0
+MISMATCH @parcel/watcher-darwin-arm64@2.6.0
+MISMATCH @v-c/mutate-observer@1.0.2
+MISMATCH @v-c/switch@1.0.1
+MISMATCH @yuku-parser/binding-linux-arm-musl@0.8.7

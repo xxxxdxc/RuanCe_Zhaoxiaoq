@@ -1,0 +1,9 @@
+{"status":403,"message":"You don't have permission to perform this operation!","errorCode":20,"timestamp":1798193678033}T6 tenant-admin run ieee9_wscc: http=403
+T6 body (kernel-dependent; on demo core expect kernel-unavailable error):
+{"status":403,"message":"You don't have permission to perform this operation!","errorCode":20,"timestamp":1798193678142}
+T7 tenant-admin login: token received (len 564)
+T7 tenant-admin run: 500 (200 = tenant admin carries SIMULATION:WRITE; 403 = needs grant)
+=== end http checks ===
+T4 invalid case id 'IEEE9' (tenant token): 400 (expect 400)
+T4 invalid case id 'bad case!' (tenant token): 400 (expect 400)
+T5 unknown case 'no_such_case_xyz' (tenant token): 404 (expect 404)

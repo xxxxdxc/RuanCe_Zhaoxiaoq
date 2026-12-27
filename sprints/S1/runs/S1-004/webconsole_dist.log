@@ -1,0 +1,75 @@
+Scope: all 42 workspace projects
+✓ Lockfile passes supply-chain policies (verified 2m ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1581
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+[WARN] GET https://registry.npmjs.org/@changesets/changelog-git/-/changelog-git-0.2.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/util-deprecate/-/util-deprecate-1.0.2.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/@v-c/switch/-/switch-1.0.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+Progress: resolved 1581, reused 1561, downloaded 0, added 59
+[WARN] GET https://registry.npmjs.org/yallist/-/yallist-5.0.0.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/cookie-es/-/cookie-es-2.0.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/json-parse-even-better-errors/-/json-parse-even-better-errors-2.3.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/functions-have-names/-/functions-have-names-1.2.3.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/@babel/plugin-transform-logical-assignment-operators/-/plugin-transform-logical-assignment-operators-7.29.7.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/mime/-/mime-4.1.0.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/@babel/plugin-transform-unicode-property-regex/-/plugin-transform-unicode-property-regex-7.29.7.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/@ctrl/tinycolor/-/tinycolor-4.2.0.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/node-cleanup/-/node-cleanup-2.1.2.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/h3/-/h3-1.15.11.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/vue-eslint-parser/-/vue-eslint-parser-10.4.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+Progress: resolved 1581, reused 1561, downloaded 0, added 214
+[WARN] GET https://registry.npmjs.org/@v-c/mutate-observer/-/mutate-observer-1.0.2.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+[WARN] GET https://registry.npmjs.org/prosemirror-view/-/prosemirror-view-1.42.2.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 10 seconds. 2 retries left.
+Progress: resolved 1581, reused 1561, downloaded 0, added 362
+Progress: resolved 1581, reused 1561, downloaded 0, added 485
+Progress: resolved 1581, reused 1561, downloaded 0, added 567
+Progress: resolved 1581, reused 1561, downloaded 0, added 635
+Progress: resolved 1581, reused 1561, downloaded 0, added 670
+Progress: resolved 1581, reused 1561, downloaded 0, added 709
+Progress: resolved 1581, reused 1561, downloaded 0, added 732
+Progress: resolved 1581, reused 1561, downloaded 0, added 738
+Progress: resolved 1581, reused 1561, downloaded 0, added 825
+[WARN] GET https://registry.npmjs.org/@changesets/changelog-git/-/changelog-git-0.2.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/yallist/-/yallist-5.0.0.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/@v-c/switch/-/switch-1.0.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/util-deprecate/-/util-deprecate-1.0.2.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/cookie-es/-/cookie-es-2.0.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/functions-have-names/-/functions-have-names-1.2.3.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/json-parse-even-better-errors/-/json-parse-even-better-errors-2.3.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/@babel/plugin-transform-logical-assignment-operators/-/plugin-transform-logical-assignment-operators-7.29.7.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/@babel/plugin-transform-unicode-property-regex/-/plugin-transform-unicode-property-regex-7.29.7.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/node-cleanup/-/node-cleanup-2.1.2.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/mime/-/mime-4.1.0.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/@ctrl/tinycolor/-/tinycolor-4.2.0.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/h3/-/h3-1.15.11.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+Progress: resolved 1581, reused 1561, downloaded 0, added 880
+[WARN] GET https://registry.npmjs.org/vue-eslint-parser/-/vue-eslint-parser-10.4.1.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/@v-c/mutate-observer/-/mutate-observer-1.0.2.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+[WARN] GET https://registry.npmjs.org/prosemirror-view/-/prosemirror-view-1.42.2.tgz error (ERR_PNPM_TARBALL_INTEGRITY). Will retry in 1 minute. 1 retries left.
+Progress: resolved 1581, reused 1561, downloaded 0, added 966
+Progress: resolved 1581, reused 1561, downloaded 0, added 1012
+Progress: resolved 1581, reused 1561, downloaded 0, added 1056
+Progress: resolved 1581, reused 1561, downloaded 0, added 1108
+Progress: resolved 1581, reused 1561, downloaded 0, added 1169
+Progress: resolved 1581, reused 1561, downloaded 0, added 1274
+Progress: resolved 1581, reused 1561, downloaded 0, added 1362
+Progress: resolved 1581, reused 1561, downloaded 0, added 1438
+Progress: resolved 1581, reused 1561, downloaded 0, added 1479
+Progress: resolved 1581, reused 1561, downloaded 0, added 1557
+Progress: resolved 1581, reused 1561, downloaded 0, added 1558
+Progress: resolved 1581, reused 1561, downloaded 0, added 1560
+Progress: resolved 1581, reused 1561, downloaded 0, added 1561
+Progress: resolved 1581, reused 1561, downloaded 0, added 1564
+Progress: resolved 1581, reused 1561, downloaded 0, added 1565
+[ERR_PNPM_TARBALL_INTEGRITY] Got unexpected checksum for "https://registry.npmjs.org/@changesets/changelog-git/-/changelog-git-0.2.1.tgz". Wanted "sha512-x/xEleCFLH28c3bQeQIyeZf8lFScDFVn1SgcBiR2Tw/r4IAWlk1fzxCEZ6NxQAjF2Nwtczoen3OA2qR+UawQ8Q==". Got "sha512-x/xEleCFLH28c3bQeQIyeZf8lFXyDFVn1SgcBiR2Tw/r4IAWlk1fzxCEZ6NxQAjF2Nwtczoen3OA2qR+UawQ8Q==".
+
+The downloaded tarball does not match the integrity recorded in the lockfile. pnpm will not silently overwrite the locked integrity — that would defeat the lockfile's protection if a registry or proxy is serving tampered content.
+
+If you trust the new content (legitimate republish, or stale local metadata cache):
+
+  - Run "pnpm store prune" and retry, in case only the metadata cache is out of date.
+  - Run "pnpm install --update-checksums" to refresh the locked integrity from the registry.
+
+If you did not expect this package to change, treat it as a potential supply-chain issue and verify the new content before re-running with --update-checksums.

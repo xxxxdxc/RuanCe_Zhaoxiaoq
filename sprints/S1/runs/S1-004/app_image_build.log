@@ -1,0 +1,65 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from app.Dockerfile
+#1 transferring dockerfile: 1.96kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:25-jre
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [ 1/12] FROM docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
+#4 resolve docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 162.37kB 1.8s done
+#5 DONE 1.8s
+
+#6 [11/12] COPY deliverable/connectivity/src/transport/snmp/target/*-boot.jar  /app/jars/transport-snmp.jar
+#6 CACHED
+
+#7 [ 2/12] WORKDIR /app
+#7 CACHED
+
+#8 [ 3/12] COPY deliverable/core/src/application/target/*-boot.jar          /app/jars/core.jar
+#8 CACHED
+
+#9 [ 6/12] COPY deliverable/edgeruntime/src/application/target/*-boot.jar   /app/jars/edge.jar
+#9 CACHED
+
+#10 [ 7/12] COPY deliverable/connectivity/src/transport/http/target/*-boot.jar  /app/jars/transport-http.jar
+#10 CACHED
+
+#11 [ 8/12] COPY deliverable/connectivity/src/transport/mqtt/target/*-boot.jar  /app/jars/transport-mqtt.jar
+#11 CACHED
+
+#12 [ 9/12] COPY deliverable/connectivity/src/transport/coap/target/*-boot.jar  /app/jars/transport-coap.jar
+#12 CACHED
+
+#13 [ 4/12] COPY deliverable/core/src/integration/executor/target/*-boot.jar /app/jars/integration-executor.jar
+#13 CACHED
+
+#14 [ 5/12] COPY deliverable/core/src/report/target/*-boot.jar               /app/jars/report.jar
+#14 CACHED
+
+#15 [10/12] COPY deliverable/connectivity/src/transport/lwm2m/target/*-boot.jar /app/jars/transport-lwm2m.jar
+#15 CACHED
+
+#16 [12/12] COPY deliverable/core/src/application/src/main/data /app/data
+#16 CACHED
+
+#17 exporting to image
+#17 exporting layers done
+#17 exporting manifest sha256:5ffd587a70bf26130fad0aff97bc4cd96f3b63df70258f4b80d443df9bc63dce done
+#17 exporting config sha256:4c6a58ae62669669c20e80b3ad885532fefc2d007bc58e5b742d6c9bb97703e2 done
+#17 exporting attestation manifest sha256:c671c2885b444f5070691284b7ac2f0677f78ad038eb230809675e0a55ec0cca 0.0s done
+#17 exporting manifest list sha256:8044eb7040824ab27e09ae04b9d2f67e8ff882f99d4179216432e29b34755d78
+#17 exporting manifest list sha256:8044eb7040824ab27e09ae04b9d2f67e8ff882f99d4179216432e29b34755d78 0.0s done
+#17 naming to docker.io/sconnect/app:local done
+#17 unpacking to docker.io/sconnect/app:local
+#17 unpacking to docker.io/sconnect/app:local 10.9s done
+#17 DONE 11.0s
