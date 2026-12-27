@@ -30,10 +30,10 @@ ADMIN_TOKEN=$(curl -s --max-time 20 -X POST "$BASE/api/auth/login" -H 'Content-T
 if [ -n "$ADMIN_TOKEN" ]; then log "T2 admin login: token received (len ${#ADMIN_TOKEN})"; else log "T2 admin login: FAILED"; fi
 
 # T3 — customer login + run -> expect 403 (plain customer, read-only)
-# demo credentials are hardcoded in SetupDataService (L98 CUSTOMER_CRED="customer",
-# L153 tenant password "tenant") — they are public course-demo placeholders, not secrets.
+# demo credentials are hardcoded in SetupDataService (L98 CUSTOMER_CRED="<demo-placeholder-masked>",
+# L153 tenant password "<demo-placeholder-masked>") — they are public course-demo placeholders, not secrets.
 CUST_TOKEN=$(curl -s --max-time 20 -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
-  -d '{"username":"customer@sconnect.org","password":"customer"}' | tok)
+  -d '{"username":"customer@sconnect.org","password":"<demo-placeholder-masked>"}' | tok)
 if [ -n "$CUST_TOKEN" ]; then
   log "T3 customer login: token received (len ${#CUST_TOKEN})"
   c=$(code_of -X POST "$BASE/api/simulation/run" -H 'Content-Type: application/json' \
@@ -73,7 +73,7 @@ fi
 
 # T7 — tenant-admin login (for permission probing)
 TENANT_TOKEN=$(curl -s --max-time 20 -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
-  -d '{"username":"tenant@sconnect.org","password":"tenant"}' | tok)
+  -d '{"username":"tenant@sconnect.org","password":"<demo-placeholder-masked>"}' | tok)
 if [ -n "$TENANT_TOKEN" ]; then
   log "T7 tenant-admin login: token received (len ${#TENANT_TOKEN})"
   c=$(code_of -X POST "$BASE/api/simulation/run" -H 'Content-Type: application/json' \
