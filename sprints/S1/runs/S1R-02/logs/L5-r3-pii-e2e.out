@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: 真实运行后页面与运行响应不暴露账号邮箱原文（TC-12 页面面/AC04）
+not ok 1 - 真实运行后页面与运行响应不暴露账号邮箱原文（TC-12 页面面/AC04）
+  ---
+  duration_ms: 4746.8934
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-pii-r3.e2e.mjs:170:1'
+  failureType: 'testCodeFailure'
+  error: '仿真预览区不得包含账号邮箱原文（命中上下文: …SConnect / 电网仿真 用 tenant@sconnect.org 仿真工程师 · 可运行仿真 电网仿真 选择示例电网，查看指定节点的电压结果。 仿真算例 真实计算 示例电网 IEEE 9…）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-pii-r3.e2e.mjs:195:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5497.9778

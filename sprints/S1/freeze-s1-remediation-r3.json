@@ -1,0 +1,91 @@
+{
+  "test_sha": "c3c9f9b3a3fe13741bb8c83c144f2f0f41dcfab3",
+  "revision_of": {
+    "original_test_sha": "17b237db17d5ab94bb3de197951b87858930f655",
+    "original_manifest": "sprints/S1/freeze-s1-005-nine-node-metadata-r2.json",
+    "reason": "S1R-02（任务 t_1d933119，组长指令六 + 审计 AUD-08/09/10/11 修复方案）：只增不改 r2 七冻结断言，新增 r3 测试资产（TC-12 PII 三面落地、TC-13 未授权 TENANT_ADMIN 反例 + SimulationService.run 零调用计数、TC-14 失败响应 run_id 关联、TC-15 run_id 请求级/伪 run_id 忽略、TC-16 check_node.vm_pu 契约面、R3-e 401 有控复现诊断）。r2 的 54 用例 ID 原样保留（不含在本清单 test_ids 内，见 r2 manifest）。",
+    "authority_comparison": "SM 恢复增量⑥（先对照再冻结）已执行：断言口径对照 S1R-10 AC↔TC 映射表（architect 分支 58a3ad8，integration/d1-architect 需求三件套 @6c255bf）§2.5 通用脱敏、§2.6 失败 run_id 逐类表与三条使用规则（非 200 只断状态码+错误结构，不作 run_id 存在性/缺席断言）、§2.7 vm_pu 落 L3/L4（L2 三键=展示层收窄登记）、§4 R3-a…f 计划映射。"
+  },
+  "files": [
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/controller/SimulationControllerPiiMaskingTest.java",
+      "digest": "sha256:2228f0abbd38b000049df68e299fd02fc00c1ca8f8ba5ef79ed5b48cbb812de6",
+      "note": "r3 新增：TC-12 日志/响应 PII（Logback ListAppender，探针邮箱 pii.probe.r3@sconnect-demo.invalid）+ TC-13 TENANT_ADMIN/CUSTOMER_USER 反例与 verifyNoInteractions 零调用计数"
+    },
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/controller/SimulationControllerRunIdCorrelationTest.java",
+      "digest": "sha256:0d82782825b34502042c8633e78bdad039981645fe88a6bcadd52b7bebf357a0",
+      "note": "r3 新增：TC-14 内核失败路径 run_id 日志关联（AUD-10 RED）+ 未收敛 200 run_id==日志行 + TC-15 伪 run_id 忽略 / 成功响应==日志行"
+    },
+    {
+      "path": "script/test/simulation-runid-pii-r3.test.mjs",
+      "digest": "sha256:6881e5591d2442c78ec4c5f9dce6ff2f54e5c8f4510ffb4f9bd2d3047158284b",
+      "note": "r3 新增 L4：伪 run_id / 响应==core.log 行（S1_CORE_LOG 增量窗口）/ 404 失败日志增量 run_id / 非 200 错误结构矩阵（400·31|404·32|401·10|403·20，不作 run_id 断言）/ vm_pu 契约面 / 日志文件 PII 两面"
+    },
+    {
+      "path": "script/test/ui/simulation-pii-r3.e2e.mjs",
+      "digest": "sha256:2ae4968a484d37d6e02dec5c504861778216122042d49294aefa4724bae74532",
+      "note": "r3 新增 L5：页面预览区 + 运行响应不含账号邮箱；登录判据/路由适配 vite preview 哈希路由（探针证据 runs/S1R-02/logs/e2e-login-probe.png），不改冻结 E2E；app 外壳账号菜单只记 diagnostic 不作断言（观察项）"
+    },
+    {
+      "path": "script/test/run.sh",
+      "digest": "sha256:e154aee60d9666f585b7e3781dfef9d2a7776af6256b86c125b2af039ad342fb",
+      "note": "r2 冻结值 ca594c35… 的唯一合法变更：module_tests application 行追加注册 SimulationControllerPiiMaskingTest,SimulationControllerRunIdCorrelationTest（SDP 6.1.1 新单测注册要求；单行替换，其余零改动，冻结命令语义无影响）。沿 S1-007 hunks 先例登记。"
+    },
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/service/simulation/SimulationServiceContractTest.java",
+      "digest": "sha256:8f58bfaee9386bedd5ede1b8f8b8be46fc3a7ec0406a3e283c52188045b90d1e",
+      "note": "r2 冻结文件零改写复核（blob 与 r2 manifest 逐位一致）"
+    },
+    {
+      "path": "script/simulation/test_nine_node_reference.py",
+      "digest": "sha256:5dd57b2f159d1f5fb99de3ed492ea7781d9a6186ff1e8f66be51522e0d8c891b",
+      "note": "r2 冻结文件零改写复核"
+    },
+    {
+      "path": "script/test/simulation-nine-node.test.mjs",
+      "digest": "sha256:2d614286e1be202099419812577b636407de09f45286cc80e7aeea2bedc17dd5",
+      "note": "r2 冻结文件零改写复核"
+    },
+    {
+      "path": "script/test/simulation-nine-node-api.test.mjs",
+      "digest": "sha256:aa1e7f5d85ddff1a018ec23d11e0671de64dc467f87ff7df8deb1761a16fea15",
+      "note": "r2 冻结文件零改写复核"
+    },
+    {
+      "path": "script/test/ui/simulation-nine-node.e2e.mjs",
+      "digest": "sha256:9981734ff551099b7a220b48d120543379b9fe3c8c1ed443af5719275bf566b5",
+      "note": "r2 冻结文件零改写复核（r2 修订版）"
+    },
+    {
+      "path": "deliverable/core/src/application/src/main/resources/simulation/ieee9_wscc.json",
+      "digest": "sha256:a95ab080fff82eeca71ec67005f9497cad9b78f2756b5d4d57bd01fdd6450cb6",
+      "note": "r2 冻结文件零改写复核"
+    }
+  ],
+  "test_ids": [
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#successfulRunLogDoesNotContainUserEmail",
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#deniedRunLogDoesNotContainUserEmail",
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#runResponseCarriesNoUserEmail",
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#tenantAdminWithoutSimulationWriteIsRejectedWithZeroServiceCalls",
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#customerUserWithoutSimulationWriteIsRejectedWithZeroServiceCalls",
+    "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#successResponseRunIdEqualsLogLineRunId",
+    "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#kernelFailureStillEmitsRequestRunIdInLog",
+    "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#nonConvergedResponseContainsRunIdEqualToLogLine",
+    "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#runIdInRequestBodyIsIgnored",
+    "请求体伪 run_id 被忽略：响应 run_id 为服务端生成的 UUID v4（PBI-004/AC03 生成来源）",
+    "成功响应 run_id 与控制器日志行严格相等（契约 §3.1 日志关联）",
+    "内核域失败（未知算例 404）后日志仍可关联请求级 run_id（AUD-10 失败面）",
+    "非 200 错误结构逐类断言：400/31、404/32、401/10、403/20（不作 run_id 断言）",
+    "check_node.vm_pu 与 buses[].vm_pu 按契约保留于服务端响应（p.u. 6 位小数）",
+    "授权运行的日志增量与响应不出现账号邮箱原文（AC04 日志文件面）",
+    "权限拒绝（403）的日志增量不出现账号邮箱原文（AC04 拒绝路径面）",
+    "真实运行后页面与运行响应不暴露账号邮箱原文（TC-12 页面面/AC04）"
+  ],
+  "discovery_command": "mvn.cmd -Dmaven.gitcommitid.skip=true -f deliverable/core/src/pom.xml -pl application -Dtest='SimulationControllerPiiMaskingTest,SimulationControllerRunIdCorrelationTest' -DfailIfNoSpecifiedTests=false test ; node --test --test-reporter=tap script/test/simulation-runid-pii-r3.test.mjs ; PLAYWRIGHT_CORE_PATH=<playwright-core 目录> node --test --test-reporter=tap script/test/ui/simulation-pii-r3.e2e.mjs",
+  "run_command": "L3：mvn.cmd -Dmaven.gitcommitid.skip=true -f deliverable/core/src/pom.xml -pl application -Dtest='SimulationControllerPiiMaskingTest,SimulationControllerRunIdCorrelationTest' -DfailIfNoSpecifiedTests=false test（须在含候选实现的树执行；离线不可行时在线，沿 S1-006/S1-016 偏差 2/3）｜L4：S1_CORE_LOG=<实例 core.log 只读路径> S1_API_BASE=http://localhost:28180 node --test script/test/simulation-runid-pii-r3.test.mjs（账号 tenant@sconnect.org/customer@sconnect.org，仓库公开演示值；S1_CORE_LOG 未提供时日志文件面用例 t.skip 单列，不算有效 RED）｜L5：PLAYWRIGHT_CORE_PATH=<playwright-core 目录> S1_UI_BASE=http://localhost:3001 S1_E2E_USER=tenant@sconnect.org node --test script/test/ui/simulation-pii-r3.e2e.mjs",
+  "expected_verdict_on_candidate_f903e4a": "17 用例 = 7 RED + 10 GREEN + 0 跳过（2026-12-28 实测，runs/S1R-02/logs/）。RED×7：L3 PII 日志×2（AUD-09 INFO/WARN 行含探针邮箱）、L4 日志文件×2（授权运行/403 拒绝增量含演示账号邮箱原文）、L5 页面预览区原文渲染邮箱、L3+L4 失败路径 run_id 不可关联（AUD-10）。GREEN×10：TC-13 零调用×2、未收敛 run_id、错误结构矩阵、TC-15×2、TC-16 vm_pu、TC-12 响应面×2——基线已通过故无 RED（SDP 5.3 判定表第 3 行），补覆盖回归锁定。GREEN 基线 = S1R-03 修复后候选。",
+  "reference_version": "S1 r2 契约口径（integration/d1-architect @6c255bf）+ S1R-10 映射表（architect 58a3ad8）：run_id UUID v4 小写、控制器请求级生成（先于服务调用）、非 200 响应不承诺 run_id（errorCode：400→31 BAD_REQUEST_PARAMS、404→32 ITEM_NOT_FOUND、401→10 AUTHENTICATION、403→20 PERMISSION_DENIED）；PII 判据=页面/日志/响应不含账号邮箱原文（探针 pii.probe.r3@sconnect-demo.invalid + 演示账号全称；app 外壳账号菜单为展示层观察项不作断言）；check_node.vm_pu/buses[].vm_pu 服务端响应面保留（p.u. ≤6 位小数，check_node==buses[5]）；L2 三键=展示层收窄（S1R-10 §2.7 登记）；演示账号 tenant@sconnect.org/customer@sconnect.org（smoke.sh 同源公开值）；401 复现判据见 runs/S1R-02/401-root-cause-classification.md",
+  "evidence": "sprints/S1/runs/S1R-02/（run-1.md + 401-root-cause-classification.md + logs/ + tools/；分支 test/s1-remediation-r3 本地提交，按 SM 禁推条款 2026-12-28 未推送）",
+  "next_action": "Developer（S1R-03）自本 test_sha 接续：在含修复的树上复现同 7 条 RED 断言失败后实现（日志脱敏 userRef/演示名映射 + run_id 请求级生成贯穿失败路径 + 页面预览区脱敏），GREEN 后交 QA 独立复测；最终全套验证由 S1R-06 在 S1R-04 统一集成候选执行，不得用修复前结果拼接。"
+}

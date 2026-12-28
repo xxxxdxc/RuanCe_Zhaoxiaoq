@@ -1,0 +1,23 @@
+[S0] 正常登录 tenant：HTTP 200，token 字段存在=true（(len=564，不回显任何字符)，不回显）
+[T1] GET /api/auth/user  X-Authorization: Bearer <登录token字段> -> HTTP 200 message="email=tenant@sconnect.org"
+[T2] GET /api/auth/user  Authorization: Bearer <登录token字段>（双头对照） -> HTTP 200 message="email=tenant@sconnect.org"
+[T3] POST /api/simulation/run  X-Authorization: Bearer <token> -> HTTP 200 message="converged=true run_id=4a9e4b6f-df0a-448d-be43-45e0bbf915d7"
+[T4] GET /api/auth/user  无令牌 -> HTTP 401 errorCode=10 message="Authentication failed"
+[T5] GET /api/auth/user  Bearer not-a-jwt-garbage -> HTTP 401 errorCode=10 message="Invalid username or password"
+[T6] GET /api/auth/user  Bearer <签名篡改 JWT> -> HTTP 401 errorCode=11 message="Token has expired"
+[T7] GET /api/auth/user  Bearer <refreshToken 当 access token> -> HTTP 500 errorCode=2 message="Cannot invoke "java.lang.Boolean.booleanValue()" because the"
+[T8] GET /api/auth/user  X-Authorization: <裸 token 无 Bearer 前缀> -> HTTP 404 errorCode=32 message="No static resource index.html."
+[T9] POST /api/simulation/run  customer（无 SIMULATION:WRITE） -> HTTP 403 errorCode=20 message="You don't have permission to perform this operation!"
+
+== 汇总（不含任何 token 内容）==
+T1 | GET /api/auth/user  X-Authorization: Bearer <登录token字段> | HTTP 200 | errorCode=- | 
+T2 | GET /api/auth/user  Authorization: Bearer <登录token字段>（双头对照） | HTTP 200 | errorCode=- | 
+T3 | POST /api/simulation/run  X-Authorization: Bearer <token> | HTTP 200 | errorCode=- | 
+T4 | GET /api/auth/user  无令牌 | HTTP 401 | errorCode=10 | 
+T5 | GET /api/auth/user  Bearer not-a-jwt-garbage | HTTP 401 | errorCode=10 | 
+T6 | GET /api/auth/user  Bearer <签名篡改 JWT> | HTTP 401 | errorCode=11 | 
+T7 | GET /api/auth/user  Bearer <refreshToken 当 access token> | HTTP 500 | errorCode=2 | 
+T8 | GET /api/auth/user  X-Authorization: <裸 token 无 Bearer 前缀> | HTTP 404 | errorCode=32 | 
+T9 | POST /api/simulation/run  customer（无 SIMULATION:WRITE） | HTTP 403 | errorCode=20 | 
+
+注：401/11（JWT_TOKEN_EXPIRED）未在窗口内自然构造（无过期样本，见报告）；错误码定义见 SconnectErrorCode（10=AUTHENTICATION，11=JWT_TOKEN_EXPIRED，20=PERMISSION_DENIED）。

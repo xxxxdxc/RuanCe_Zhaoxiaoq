@@ -160,3 +160,28 @@
 - E2E：「九节点结果表缺失：页面未出现 [data-testid="nine-node-table"]」——页面仅渲染 Bus 5。
 
 环境故障（`t.skip`、`run.sh sim` 打印 `skipped:`、401 因服务未起）**不记 RED**，转 DevOps。
+
+---
+
+## 5. S1R-02 r3 新增用例（2026-12-28，任务 t_1d933119；只增不改 r1/r2 冻结断言）
+
+**输入**：审计 AUD-08/09/10/11 + 组长指令六 + SM 恢复增量①–⑥；口径依据 S1R-10 AC↔TC 映射表（architect `58a3ad8`）§2.5/§2.6/§2.7/§4。**分支**：`test/s1-remediation-r3`（自 r2 分支续）。
+
+| TC | 内容（断言口径） | 层次与文件 | 基线预期 | S1R-10 §4 对照 |
+|---|---|---|---|---|
+| TC-12 | PII 脱敏三面：①控制器日志（成功 INFO 行 + 拒绝 WARN 行）不得出现账号邮箱原文（探针标记邮箱 `pii.probe.r3@sconnect-demo.invalid` / 演示账号全称）；②运行响应体不含邮箱；③页面仿真预览区 `#simulation-preview` 渲染文本不含邮箱。app 外壳账号菜单不在断言范围（展示层口径观察项，见 S1R-10 §2.5 备注） | L3 `SimulationControllerPiiMaskingTest` + L4 `simulation-runid-pii-r3.test.mjs`（日志文件面）+ L5 `simulation-pii-r3.e2e.mjs`（页面面） | **RED**（AUD-09：`SimulationController` 两处 `currentUser.getEmail()` 日志 + 页面预览区原文渲染） | R3-a |
+| TC-13 | 未授权 TENANT_ADMIN 反例：无 SIMULATION:WRITE 的 TENANT_ADMIN / CUSTOMER_USER 直连运行 → AccessDeniedException（403），且 `SimulationService.run` 调用计数 = 0（Mockito `verifyNoInteractions` 替身计数） | L3 `SimulationControllerPiiMaskingTest` | 预期 GREEN（行为已在，补自动化覆盖；Q3 裁决回归锁定）。L4 真 TENANT_ADMIN 反例因环境无「未授权 TENANT_ADMIN 账号」且不新建账号（任务边界）→ 单列环境受限，由 L3 计数断言承载 AC05 判据 | R3-b |
+| TC-14 | 失败响应 run_id 关联：内核域失败（未知算例 404）后日志增量必须出现请求级 UUID v4 run_id；非 200 响应按契约「不承诺」只断言状态码 + errorCode 结构（31/32/10/20），**不作 run_id 存在性/缺席断言**；未收敛 200 必含 run_id 且与日志严格相等（L3） | L3 `SimulationControllerRunIdCorrelationTest` + L4（404 日志增量 + 错误结构矩阵） | **RED**（AUD-10：候选 run_id 在 `service.run` 之后生成，失败路径无 run_id 可关联） | R3-c |
+| TC-15 | run_id 请求级生成来源：①请求体伪 run_id（`00000000-0000-4000-8000-000000000000`）被忽略，响应为服务端 UUID v4；②成功响应 run_id 与控制器日志行严格相等（契约 §3.1 日志关联的自动化落地） | L3 `SimulationControllerRunIdCorrelationTest` + L4 | 预期 GREEN（成功面行为已在，补覆盖） | R3-d |
+| TC-16 | `check_node.vm_pu` / `buses[].vm_pu` 契约面：响应保留标幺字段（数值有限、≤6 位小数、check_node 与 buses[5] 同值同源）——契约不变，L2 三键为展示层收窄（S1R-10 §2.7 已确认） | L4 `simulation-runid-pii-r3.test.mjs` | 预期 GREEN（回归锁定；登记口径见下） | R3-f |
+| R3-e | 401 有控复现（诊断活动，非 AC 断言）：正常登录 `token` 字段 → 双头对照 → 401/10 vs 401/11 vs 403 逐形态复现；不回显 token | `runs/S1R-02/tools/401-repro.mjs` + `401-root-cause-classification.md` | 结论：操作问题（token/格式）高度可能，服务缺陷未复现；附加发现 refreshToken 误用 → 500、裸 token 无 Bearer → 404（单列交 SM/Architect 裁决） | R3-e |
+
+**r3 执行结果（候选 f903e4a，2026-12-28）**：17 用例 = **7 RED + 10 GREEN + 0 跳过**。
+- RED×7（全部指向候选真实缺陷，非环境故障）：TC-12 日志面×2（L3 成功行/拒绝行含邮箱）+ TC-12 日志文件面×2（L4 授权运行/403 拒绝增量含邮箱）+ TC-12 页面面×1（L5 预览区原文渲染邮箱）+ TC-14 失败路径×2（L3 内核失败无 run_id；L4 404 日志增量无 run_id）。
+- GREEN×10：TC-13×2（TENANT_ADMIN/CUSTOMER 零调用）、TC-14 未收敛 run_id 与错误结构矩阵、TC-15×2（伪 run_id 忽略 + 响应==日志行）、TC-16（vm_pu 契约面）、TC-12 响应面（L3/L4）。
+- 原始日志：`runs/S1R-02/logs/`（L3/L4/L5 全量 TAP/mvn 输出；`L3-r3-newtests.baseline-tree-INVALID.out` 为误在基线树的一次执行，留档不作 RED 依据）。
+
+**口径登记（交 Architect 确认，QA 不改契约）**：
+1. `check_node.vm_pu`：API 契约要求响应含 6 位小数标幺（L4 已证）；前端数据层 `parseSuccess` 收窄为三键属**展示层自由度**（S1R-10 §2.7 已登记），r3 在 L4 层冻结服务端响应面，未来若页面需展示标幺值须走 SDP 4.5。
+2. 页面 app 外壳账号菜单显示登录账号邮箱：平台基线行为、非本轮 AC 断言对象；r3 以 diagnostic 记录（`logs/e2e-login-probe.png` 及探针输出），是否纳入 AC04 断言范围由 Architect/组长按 SDP 4.5 裁决。
+3. 401 复现附加发现（refreshToken 误用 → 500 GENERAL NPE；裸 token 无 Bearer → 404）：平台基线鉴权面，QA 未自行开缺陷单，见 `401-root-cause-classification.md` §3。
