@@ -1,0 +1,25 @@
+parsed 1925 integrity entries (0 entries without integrity, skipped)
+progress 500/1925
+progress 1000/1925
+progress 1500/1925
+MISMATCH @babel/plugin-transform-logical-assignment-operators@7.29.7
+MISMATCH @babel/plugin-transform-unicode-property-regex@7.29.7
+MISMATCH @changesets/changelog-git@0.2.1
+MISMATCH @ctrl/tinycolor@4.2.0
+MISMATCH @oxlint/binding-linux-arm-gnueabihf@1.80.0
+MISMATCH @parcel/watcher-darwin-arm64@2.6.0
+MISMATCH @v-c/mutate-observer@1.0.2
+MISMATCH @v-c/switch@1.0.1
+MISMATCH @yuku-parser/binding-linux-arm-musl@0.8.7
+MISMATCH cookie-es@2.0.1
+MISMATCH functions-have-names@1.2.3
+MISMATCH h3@1.15.11
+MISMATCH json-parse-even-better-errors@2.3.1
+MISMATCH mime@4.1.0
+MISMATCH node-cleanup@2.1.2
+MISMATCH prosemirror-view@1.42.2
+MISMATCH util-deprecate@1.0.2
+MISMATCH vue-eslint-parser@10.4.1
+MISMATCH yallist@5.0.0
+summary: total=1925 ok=1906 mismatch=19 fetch_error=0
+rewrote 19 corrupted digests in deliverable/webconsole/src/pnpm-lock.yaml

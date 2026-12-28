@@ -1,0 +1,15 @@
+# D4b live reproduction: script/test/run.sh java, first attempt (pre-fix test
+# runner), 2026-12-25. Excerpt — the full log was overwritten by the
+# post-fix re-run (logs/check-java-tests.out); this excerpt preserves the
+# decisive lines as captured in the session transcript.
+
+common/data: PermissionModelTest,SchedulerScheduleTest          (no FAILED line)
+common/transport/mqtt: MqttTopicMatchingTest                    (no FAILED line)
+common/transport/lwm2m: LwM2MTopicParsingTest                   (no FAILED line)
+--- application: ReportStoreContractTest,CustomerAssignmentRoutesTest,SimulationControllerTest,SimulationServiceReapTest
+    FAILED
+[ERROR] Failed to execute goal io.github.git-commit-id:git-commit-id-maven-plugin:5.0.0:revision (get-the-git-infos) on project application: Could not complete Mojo execution...: Error: Could not get HEAD Ref, are you sure you have some commits in the dotGitDirectory? -> [Help 1]
+[ERROR] Failed to execute goal ... MojoExecutionException
+
+== summary
+  FAILED  java module tests
