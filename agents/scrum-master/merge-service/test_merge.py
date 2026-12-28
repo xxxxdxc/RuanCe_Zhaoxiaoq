@@ -24,7 +24,7 @@ import protection as policy
 
 def setup_api(t):
     rules, detail = test_protection.guard()
-    detail.update(bypass_actors=[], current_user_can_bypass="never")
+    detail.update(bypass_actors=[], current_user_can_bypass="never", updated_at=iso(t.now-180))
     facts = {"reasons": []}
     policy.check_ruleset(rules, detail, dict.fromkeys(policy.CONTEXTS, 15368), facts)
     assert not facts["reasons"]
@@ -32,7 +32,7 @@ def setup_api(t):
     rules.append(policy.row_for(acl, 601))
     writer = dict(detail, id=601, rules=[acl], bypass_actors=[
         dict(actor_type="Integration", actor_id=90, bypass_mode="pull_request")])
-    guard = dict(decision="approved", ref="review-1", updated_at=detail["updated_at"], version_id=73,
+    guard = dict(decision="approved", approved_at=iso(t.now-120), ref="review-1", updated_at=detail["updated_at"], version_id=73,
                  semantics_sha256=facts["semantics_sha256"],
                  writer=dict(id=601, updated_at=detail["updated_at"], version_id=89))
     cfg = t.cfg["github"]
@@ -122,6 +122,7 @@ class Merge(unittest.TestCase):
         sm.guard(gh)
         pages = t.pages
         for target, change in [
+            (gh.cfg["guard"], dict(approved_at=iso(t.now-200))),
             (pages[t.prefix + policy.DETAIL], dict(bypass_actors=[dict(actor_id=90)])),
             (pages[t.prefix + policy.DETAIL], dict(current_user_can_bypass="always")),
             (pages[t.prefix + policy.DETAIL + policy.HISTORY][0], dict(version_id=74)),
@@ -143,7 +144,7 @@ class Merge(unittest.TestCase):
         pages[t.prefix + policy.DETAIL + policy.HISTORY][0]["version_id"] = 74
         pages[t.prefix + policy.DETAIL + "/history/74"] = dict(
             version_id=74, state=deepcopy(pages[t.prefix + policy.DETAIL]))
-        gh.cfg["guard"].update(version_id=74, ref="review-2")
+        gh.cfg["guard"].update(version_id=74, ref="review-2", approved_at=iso(t.now-5))
         write(t.control / "main-guard.json", gh.cfg["guard"])
         sm.guard(gh)
 

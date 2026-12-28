@@ -8,7 +8,7 @@ if __name__ == "__main__":
     sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / "s1"),
                     str(Path(__file__).resolve().parents[3] / "script/governance")]
 
-from reader_sources import REPO, ResponseError, request, same
+from reader_sources import REPO, ResponseError, instant, request, require, same
 from delivery import digest, encode
 
 RULESET = 30403140
@@ -67,6 +67,14 @@ def row_for(rule, number):
     return dict(rule, ruleset_source_type="Repository", ruleset_source=REPO, ruleset_id=number)
 
 
+def approval_time(policy):
+    approved = instant(policy["approved_at"])
+    require(policy["decision"] == "approved" and instant(policy["updated_at"]) <= approved)
+    if policy.get("writer"):
+        require(instant(policy["writer"]["updated_at"]) <= approved)
+    return approved
+
+
 def inspect(get, registered, cfg=None):
     """Never use the service's actor as a bypass on the quality guard."""
     reasons, readings = [], {}
@@ -118,6 +126,8 @@ def inspect(get, registered, cfg=None):
                         and revision(policy["updated_at"]) == actual["updated_at"]
                         and policy["semantics_sha256"] == facts["semantics_sha256"]):
                     reasons.append("unapproved_ruleset_revision")
+                else:
+                    approval_time(policy)
             # The writer ACL must be distinct from the non-bypassable guard.
             writer = policy and policy.get("writer")
             if writer:

@@ -57,6 +57,7 @@
     },
     "guard": {
       "decision": "pending",
+      "approved_at": null,
       "ref": "<independent-approval>",
       "version_id": 64943386,
       "updated_at": "2026-12-28T22:00:35.404+08:00",
