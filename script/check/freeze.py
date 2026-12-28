@@ -36,6 +36,7 @@ REQUIRED_FIELDS = (
 )
 SHA_PATTERN = re.compile(r"[0-9a-f]{40}")
 DIGEST_PATTERN = re.compile(r"sha256:[0-9a-f]{64}")
+ORIGINAL_MANIFEST = re.compile(r"sprints/S([1-4])/freeze-s\1-[0-9]{3}(?:-(?!r[0-9]+\.json)[a-z0-9]+)*\.json")
 
 
 class UsageError(Exception):
@@ -109,18 +110,39 @@ def read_json(path_text: str, label: str) -> tuple[bytes, dict]:
     return raw, data
 
 
+def validate_revision(revision, test_sha: str) -> None:
+    fields = {"original_test_sha", "original_manifest", "reason", "defect_evidence"}
+    if not isinstance(revision, dict):
+        raise UsageError("请由 QA 提供 revision_of 对象")
+    if set(revision) != fields:
+        raise UsageError("请由 QA 补齐或移除 revision_of 差异字段: " + ", ".join(sorted(fields ^ set(revision))))
+    original = revision["original_test_sha"]
+    if (not isinstance(original, str) or not SHA_PATTERN.fullmatch(original)
+            or original in ("0" * 40, test_sha)):
+        raise UsageError("revision_of.original_test_sha 请填写与本版不同的原测试提交 40 位小写十六进制 SHA")
+    path = revision["original_manifest"]
+    if not isinstance(path, str) or not ORIGINAL_MANIFEST.fullmatch(path):
+        raise UsageError("revision_of.original_manifest 请填写原版清单路径，如 sprints/S2/freeze-s2-001-demo.json")
+    for key in ("reason", "defect_evidence"):
+        if not isinstance(revision[key], str) or not revision[key].strip():
+            raise UsageError(f"revision_of.{key} 请填写非空文本")
+
+
 def load_manifest(path_text: str) -> tuple[bytes, dict]:
     raw, data = read_json(path_text, "清单")
     missing = [key for key in REQUIRED_FIELDS if key not in data]
     if missing:
         raise UsageError("清单缺少字段: " + ", ".join(missing))
-    unknown = sorted(set(data) - set(REQUIRED_FIELDS))
+    unknown = sorted(set(data) - set(REQUIRED_FIELDS) - {"revision_of"})
     if unknown:
         raise UsageError("清单含未知字段: " + ", ".join(unknown))
 
     test_sha = data["test_sha"]
     if not isinstance(test_sha, str) or not SHA_PATTERN.fullmatch(test_sha):
         raise UsageError("清单字段 test_sha 必须是 40 位小写十六进制 commit SHA")
+    revised = "revision_of" in data
+    if revised:
+        validate_revision(data["revision_of"], test_sha)
     for key in ("discovery_command", "run_command", "reference_version"):
         value = data[key]
         if not isinstance(value, str) or not value.strip():
@@ -133,9 +155,13 @@ def load_manifest(path_text: str) -> tuple[bytes, dict]:
     for index, entry in enumerate(files):
         if not isinstance(entry, dict):
             raise UsageError(f"清单 files[{index}] 必须是对象")
-        extra = sorted(set(entry) - {"path", "digest"})
+        extra = sorted(set(entry) - {"path", "digest", "note"})
         if extra:
             raise UsageError(f"清单 files[{index}] 含未知字段: " + ", ".join(extra))
+        if "note" in entry:
+            note = entry["note"]
+            if not revised or not isinstance(note, str) or not note.strip():
+                raise UsageError(f"请核对 files[{index}].note，仅修订版可附非空文本备注")
         file_path = entry.get("path")
         digest = entry.get("digest")
         if not isinstance(file_path, str) or not file_path.strip():
@@ -265,6 +291,8 @@ def verify_run(opts: dict, manifest: dict, manifest_raw: bytes, results_raw: byt
 
 def evaluate(opts: dict, out: "Output") -> int:
     manifest_raw, manifest = load_manifest(opts["manifest"])
+    if "revision_of" in manifest:
+        out.add("r2 清单格式已核对，原版来源与缺陷依据须另行复核，备注不豁免冻结检查")
     example = opts["example"]
     required = ("base", "results", "run_record", "run_log")
     if not example and any(not opts[key] for key in required):
