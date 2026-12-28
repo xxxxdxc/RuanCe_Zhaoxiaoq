@@ -99,8 +99,8 @@ Simulation run denied: userRef=u-0eb9f20902be lacks SIMULATION:WRITE
 
 ## 7. 检查（scripts/scope/ARCH）
 
-- scope：`bash script/check/scope.sh --base f903e4a --allow <10 glob>` → **exit 0**（12 改动文件全命中；受保护路径 standards/**、.github/**、tests/**、SDP.md、doc/baselines.md 零触碰）。证据：`logs/check-scope-pre-evidence.out`（证据文件提交后终态复跑 `logs/check-scope-final.out`）。
-- 架构：`bash script/check/architecture.sh --base f903e4a` → **exit 0**，ARCH-01/02/03 全部「结果: 通过 / 复检结果: 通过」（提交号=HEAD）。勘验注记：检查要求 `deliverable/core/src` 工作区干净——运行残留目录（S1A-02 裁定保留的内核 pid 残留）按「临时移出 scratch → 检查 → 原位移回」处置，文件字节未动，如实记录。证据：`logs/check-architecture.out`。
+- scope：`bash script/check/scope.sh --base f903e4a --allow <10 glob>` → **exit 0**（12 改动文件全命中；受保护路径 standards/**、.github/**、tests/**、SDP.md、doc/baselines.md 零触碰）。证据：`logs/check-scope-pre-evidence.out`（12 产品/测试文件）；证据归档后终态复跑 `logs/check-scope-final.out`（30 文件含证据，exit 0）。
+- 架构：`bash script/check/architecture.sh --base f903e4a` → **exit 0**，ARCH-01/02/03 全部「结果: 通过 / 复检结果: 通过」。正式记录=实现提交 `ea55685`（`logs/check-architecture.out`）；证据归档提交 `addeec5` 上复检同通过（`logs/check-architecture-final-head.out`，提交号 addeec5——其后仅证据文件追加提交，不影响受检源码/规则面）。勘验注记：检查要求 `deliverable/core/src` 工作区干净——运行残留目录（S1A-02 裁定保留的内核 pid 残留）两次均按「临时移出 scratch → 检查 → 原位移回」处置，文件字节未动，如实记录。
 
 ## 8. 偏差、未验证项与移交
 
