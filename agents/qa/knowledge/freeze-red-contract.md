@@ -21,6 +21,21 @@
 | `run_command` | 候选复验实际执行的命令 | 见样例清单 |
 | `reference_version` | 参考值版本、算例/参考包摘要、单位、阈值、舍入与错误码口径 | 见样例清单 |
 
+**QA 修订与重新交接（SDP 5.3）**
+
+初版沿用六字段模板。修订时保留原版、理由和差异，用新 `test_sha` 重算冻结摘要，在清单顶层增加下列 `revision_of` 对象（合成示例）。`original_manifest` 指向同轮原版清单，按 `sprints/S2/freeze-s2-001-demo.json` 命名，轮次 S1 至 S4，三位编号，可附小写字母或数字组成的短横线分段，不带修订后缀。
+
+```json
+{
+  "original_test_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "original_manifest": "sprints/S2/freeze-s2-001-demo.json",
+  "reason": "修正测试数据定位错误",
+  "defect_evidence": "sprints/S2/runs/S2-002/run.md + logs/probe.out"
+}
+```
+
+四项必填。原测试 SHA 必须是与新版不同的非全零 40 位小写十六进制值，理由与缺陷证据索引用非空文本。仅修订版可在单个 `files[]` 的 `path`、`digest` 旁附非空字符串 `note`。备注参与整份清单的运行摘要绑定，不豁免任何检查。格式拒绝时退回 QA 核对并重新交接。格式通过仍须独立核对原版来源、缺陷依据和修订范围，按下文用新版清单原始字节绑定运行记录并正式复验。
+
 **用例 ID 约定（QA 定义，写进清单与测试计划）**
 
 - node:test（数据层/API/E2E）：取顶层 TAP 行 `ok N - <标题>` / `not ok N - <标题>` 的标题原文；参数化子测试是缩进行，不单列，受文件摘要保护。顶层标题需全局唯一，重复时在测试提交里改名。
