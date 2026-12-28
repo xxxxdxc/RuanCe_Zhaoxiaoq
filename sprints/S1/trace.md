@@ -21,6 +21,6 @@
 
 ## 看板与轮次状态（2026-12-28）
 
-- S1 整改轮（S1R-*）：S1R-01 环境固化 done、S1R-02 QA RED done、S1R-03 修复 done、S1R-04 集成 done（本卡）；S1R-05/S1R-06 排队（父=S1R-04）。
-- S1A 审计脱敏系列：devops 树 integration/d1-devops 线性追加（S1A-05~08），与本集成线独立。
-- 剩余关卡：候选级验证（QA）→ 人工验收（组长/验收人）→ 推送/PR/合并（组长批准）。
+- S1 整改轮（S1R-*）：S1R-01 环境固化 done、S1R-02 QA RED done、S1R-03 修复 done、S1R-04 集成 done（本卡）；S1R-05 部署 done（devops run-2 @ integration/d1-devops 2c69c2fa，build_id S1-B3-07b92baa）、S1R-06 QA 候选级验证 done（decision=passed，qa-report @ test/s1-remediation-r3 a15f642）、S1R-07 交接门禁＋交接件发起 done（SM @ integration/d1-scrum-master 58b155b，验收人李佳雨，四项全 PASS）、S1R-08 验收结论回读 done（SM eca0124：组长令通知通过，签署件待补证 S1B-01；门禁复测无漂移）、S1R-09 收尾文档 done（SM：sprint-report/review/retrospective/quality-metrics @ integration/d1-scrum-master 1fced50；lessons 提案四篇 @ proposal/s1r09-lessons 6fbb27f）。S1A 审计脱敏系列：devops 树 integration/d1-devops 线性追加（S1A-05~08），与本集成线独立。
+- 人工验收状态：组长 2026-12-28 收尾令通知验收通过（转述）；**李佳雨正式验收记录待补证（S1B-01），Agent 不代签**；补证前 Q1 与正式增量入库保持待验证。
+- 剩余关卡：验收签署件归档（S1B-01）→ 推送/PR/合并（组长批准；SM 禁推条款下全部本地）。
