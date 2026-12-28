@@ -99,6 +99,22 @@ def file_state(path):
     return sha(path)
 
 
+def probe_environment(home, isolated):
+    env = {k: os.environ[k] for k in ("SystemRoot", "TEMP", "TMP", "WINDIR", "PATH", "COMSPEC")
+           if k in os.environ}
+    if os.name == "nt":
+        # With an unexpanded %SystemDrive%, Windows can create relative cache paths
+        # under the role's cwd. Use the OS drive, not a caller-provided path.
+        import win32api
+        drive = Path(win32api.GetWindowsDirectory()).drive
+        require(len(drive) == 2 and drive[0].isascii() and drive[0].isalpha()
+                and drive[1] == ":", "unknown Windows system drive")
+        env["SystemDrive"] = drive
+    env.update(HERMES_HOME=str(home), HERMES_DISABLE_LAZY_INSTALLS="1")
+    env.update(dict.fromkeys(("USERPROFILE", "LOCALAPPDATA", "APPDATA", "HOME"), isolated))
+    return env
+
+
 class Site:
     def __init__(self, control, action):
         gate.check_control(ROOT, control)
@@ -386,16 +402,11 @@ class Site:
         home = self.root / role
         win.protected(checked(home / "config.yaml"), self.installer)
         challenge = secrets.token_hex(32)
-        env = {k: os.environ[k] for k in
-               ("SystemRoot", "TEMP", "TMP", "WINDIR", "PATH", "COMSPEC")
-               if k in os.environ}
-        env["HERMES_HOME"] = str(home)
-        env["HERMES_DISABLE_LAZY_INSTALLS"] = "1"
         with tempfile.TemporaryDirectory() as isolated:
-            env.update(dict.fromkeys(("USERPROFILE", "LOCALAPPDATA", "APPDATA", "HOME"), isolated))
             data = subprocess.run(
                 [str(self.python), "-I", "-B", str(HERE / "probe.py"), str(self.hermes), challenge],
-                cwd=self.work[role], env=env, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                cwd=self.work[role], env=probe_environment(home, isolated),
+                stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 stdout=subprocess.PIPE, check=True, timeout=90).stdout
         live = json.loads(data, object_pairs_hook=gate.unique)
         require(live.pop("challenge") == challenge and directory(live.pop("home")) == home
@@ -403,10 +414,16 @@ class Site:
                 and live["profile"] == role, "session binding mismatch")
         return live
 
+    def clean_workspaces(self):
+        for role, root in self.work.items():
+            require(not gate.git(directory(root), "status", "--porcelain", "--untracked-files=all"),
+                    f"dirty {role} workspace")
+
     def observe(self):
         approval = self.approve()
         self.ready()
         self.offline()
+        self.clean_workspaces()
         now = int(time.time())
         ref = secrets.token_hex(16)
         batch = self.outbox / ref
@@ -431,6 +448,7 @@ class Site:
             gate.check_role(role, self.permissions, approval["profiles"][role], live)
             require(live["files"] == self.source[role], "unapproved originals")
             profiles[role] = live
+        self.clean_workspaces()
         self.ready()
         self.stable()
         expiry = min(approval["deployment"]["expires_at"], now + 600)

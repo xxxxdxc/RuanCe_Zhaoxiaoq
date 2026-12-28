@@ -14,6 +14,21 @@ import deploy as d
 @unittest.skipUnless(os.name == "nt" and importlib.util.find_spec("win32security")
                      and importlib.util.find_spec("psutil"), "requires pywin32 and psutil")
 class Boundary(unittest.TestCase):
+    def test_probe_uses_os_drive_and_isolated_environment(self):
+        import win32api
+        expected = Path(win32api.GetWindowsDirectory()).drive
+        with patch.dict(os.environ, {"SystemDrive": "untrusted", "SECRET_TEST_VALUE": "private",
+                                    "HERMES_HOME": "other", "USERPROFILE": "other"}):
+            env = d.probe_environment(Path("profile"), "isolated")
+        self.assertEqual(env["SystemDrive"], expected)
+        self.assertNotIn("SECRET_TEST_VALUE", env)
+        self.assertEqual(env["HERMES_HOME"], "profile")
+        for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA"):
+            self.assertEqual(env[key], "isolated")
+        with patch.object(win32api, "GetWindowsDirectory", return_value="relative"), \
+                self.assertRaisesRegex(d.gate.Blocked, "system drive"):
+            d.probe_environment(Path("profile"), "isolated")
+
     def test_real_token_owner_and_lease(self):
         import pywintypes
         with tempfile.TemporaryDirectory() as temp:

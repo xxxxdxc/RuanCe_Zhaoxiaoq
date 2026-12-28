@@ -69,6 +69,8 @@ $pin = (Get-FileHash -Algorithm SHA256 -LiteralPath "$control\profile-approval.j
 
 3. **observer** 在停派状态运行，不接受外部 JSON 或调用方提供的装载件。记录返回的 run。
 
+观测开始前和生成运行件前，五个 Git 工作树必须全部干净，含暂存、未暂存和未跟踪文件。探针仍在角色实际工作目录启动。Windows 子进程从系统 API 返回的 Windows 目录取盘符，只补入 SystemDrive，继续使用环境白名单和临时用户目录。若发现字面量 `%SystemDrive%` 目录或其他变更，保留原树并阻塞取证。不要添加忽略项、移动或删除缓存来让检查通过。详见[五树与联合复验记录](windows-stack-check.md)。
+
 ```powershell
 & $py -I -B $tool --control-dir $control observe
 ```

@@ -122,7 +122,16 @@ class Deployment(unittest.TestCase):
     @unittest.skipUnless(os.getenv("SC_TEST_HERMES"), "needs isolated pinned Hermes checkout and dependencies")
     def test_real_hermes(self):
         self.site("install").install(self.confirm, False)
-        batch = self.site("observe").observe()
+        site = self.site("observe")
+        # These disposable repositories contain only .git. Check the filesystem too:
+        # ignored files or empty cache directories would escape a porcelain-only assertion.
+        for work in site.work.values():
+            self.assertEqual({p.name for p in work.iterdir()}, {".git"})
+        batch = site.observe()
+        for role, work in site.work.items():
+            with self.subTest(role=role):
+                self.assertEqual({p.name for p in work.iterdir()}, {".git"})
+                self.assertFalse(git(work, "status", "--porcelain", "--untracked-files=all"))
         self.site("publish").publish(batch["run"])
         policy, readback = d.gate.preflight(self.repo, self.control)
         resume.verify_checkout(self.control, policy, readback)
@@ -137,6 +146,19 @@ class Deployment(unittest.TestCase):
         save(config, value)
         with self.assertRaises(subprocess.CalledProcessError):
             self.site("observe").launch("qa")
+
+    def test_existing_dirt_blocks_before_probe_and_is_preserved(self):
+        self.site("install").install(self.confirm, False)
+        site = self.site("observe")
+        work = site.work["scrum-master"]
+        local = work / "in-progress.md"
+        local.write_bytes(b"operator work")
+        with patch.object(site, "launch") as launch, self.assertRaisesRegex(
+                d.gate.Blocked, "dirty scrum-master workspace"):
+            site.observe()
+        launch.assert_not_called()
+        self.assertEqual(local.read_bytes(), b"operator work")
+        self.assertFalse(list(self.outbox.iterdir()))
 
     def test_inventory_and_rehearsal_are_non_mutating(self):
         site = self.site()
@@ -300,3 +322,15 @@ class Deployment(unittest.TestCase):
         self.assertEqual(d.record(site.readback), self.prior)
         with self.assertRaises(d.gate.Blocked):
             d.gate.preflight(self.repo, self.control)
+
+        def dirty_probe(role):
+            if role == "qa":
+                (site.work[role] / "unexpected.db").write_bytes(b"preserve")
+            return sample(role)
+
+        completed = set(self.outbox.glob("*/profile-runtime.json"))
+        with patch.object(site, "launch", side_effect=dirty_probe), self.assertRaisesRegex(
+                d.gate.Blocked, "dirty qa workspace"):
+            site.observe()
+        self.assertEqual(completed, set(self.outbox.glob("*/profile-runtime.json")))
+        self.assertEqual((site.work["qa"] / "unexpected.db").read_bytes(), b"preserve")
