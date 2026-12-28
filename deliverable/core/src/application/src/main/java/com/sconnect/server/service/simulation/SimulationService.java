@@ -9,6 +9,7 @@ import com.sconnect.server.common.data.exception.SconnectException;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -58,6 +59,14 @@ public class SimulationService {
 
     private static final String CASE_RESOURCE_DIR = "simulation/";
     private static final String READY_MARKER = "ready";
+
+    /**
+     * MDC key under which the controller publishes the request-scoped run_id before
+     * calling {@link #run(String)} (S1R-03, AUD-10; same literal as the controller's
+     * RUN_ID_MDC_KEY — deliberately duplicated, this service must not import the
+     * controller package). Read for the kernel dispatch log line only.
+     */
+    private static final String RUN_ID_MDC_KEY = "run_id";
 
     /** Dedicated pool for blocking reads: never shares threads with request handling. */
     private static final ExecutorService READER_POOL = Executors.newCachedThreadPool(r -> {
@@ -145,6 +154,12 @@ public class SimulationService {
 
         synchronized (this) {
             startKernelIfNeeded();
+            // Kernel-stage correlation (S1R-03, AUD-10): every dispatch is logged with
+            // the request-scoped run_id the controller minted and published on the MDC
+            // of this thread, so a kernel-side run can be tied to its request without
+            // widening the service signature. Standalone callers (no request scope,
+            // e.g. direct contract tests) log "-" instead of leaking an unrelated id.
+            log.info("Simulation kernel dispatch: run_id={}, case={}", currentRunId(), caseId);
             try {
                 kernelIn.write(spec.toString());
                 kernelIn.newLine();
@@ -164,6 +179,16 @@ public class SimulationService {
             validateKernelOutput(caseId, result);
             return result;
         }
+    }
+
+    /**
+     * The run_id of the request currently being served on this thread, or {@code "-"}
+     * when there is none (the controller clears the MDC in a finally block, so the
+     * value never outlives its request).
+     */
+    private static String currentRunId() {
+        String runId = MDC.get(RUN_ID_MDC_KEY);
+        return runId != null && !runId.isBlank() ? runId : "-";
     }
 
     /**
