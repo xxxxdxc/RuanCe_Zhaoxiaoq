@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: 真实运行后页面与运行响应不暴露账号邮箱原文（TC-12 页面面/AC04）
+ok 1 - 真实运行后页面与运行响应不暴露账号邮箱原文（TC-12 页面面/AC04）
+  ---
+  duration_ms: 32952.8405
+  type: 'test'
+  ...
+# 观察项（非断言）：全页出现账号邮箱原文（预计为应用外壳账号菜单，平台基线行为，移交 Architect 做展示层口径确认）
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35969.8494

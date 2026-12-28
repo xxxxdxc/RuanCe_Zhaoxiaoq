@@ -1,0 +1,15 @@
+# S1R-03 GREEN 实例现场行摘录（script/deploy/logs/core.log @ 28195，2026-12-28 14:03）
+# 页面↔响应↔控制器日志↔内核派发日志 同一 run_id（AUD-10 成功面 + 失败面 + 拒绝面）
+# userRef 稳定：tenant 两次运行同 u-35701aa8acca；customer 拒绝 u-0eb9f20902be
+# 全日志 grep 'tenant@sconnect.org|customer@sconnect.org' = 0 命中（L4 同断言）
+
+2026-12-28 14:03:24,583 [http-nio-0.0.0.0-28195-exec-9] WARN  c.s.s.c.SimulationController - Simulation run failed: run_id=f95e27c6-8d8d-4bd1-a415-57ad2fa2210d, userRef=u-35701aa8acca, case=no_such_case_r3, error=Unknown simulation case: no_such_case_r3
+2026-12-28 14:03:24,695 [http-nio-0.0.0.0-28195-exec-10] WARN  c.s.s.c.SimulationController - Simulation run denied: userRef=u-0eb9f20902be lacks SIMULATION:WRITE
+2026-12-28 14:03:24,730 [http-nio-0.0.0.0-28195-exec-1] INFO  c.s.s.s.simulation.SimulationService - Simulation kernel dispatch: run_id=788fee42-bb9f-407d-8cf8-6babef5d6668, case=ieee9_wscc
+2026-12-28 14:03:24,979 [http-nio-0.0.0.0-28195-exec-1] INFO  c.s.s.c.SimulationController - Simulation run: run_id=788fee42-bb9f-407d-8cf8-6babef5d6668, userRef=u-35701aa8acca, case=ieee9_wscc, converged=true, node=5, voltage_kv=336.5379, elapsed_ms=249
+2026-12-28 14:03:25,013 [http-nio-0.0.0.0-28195-exec-2] INFO  c.s.s.s.simulation.SimulationService - Simulation kernel dispatch: run_id=675dbc20-e56f-4b19-9d78-8d29d860cfb3, case=ieee9_wscc
+2026-12-28 14:03:25,264 [http-nio-0.0.0.0-28195-exec-2] INFO  c.s.s.c.SimulationController - Simulation run: run_id=675dbc20-e56f-4b19-9d78-8d29d860cfb3, userRef=u-35701aa8acca, case=ieee9_wscc, converged=true, node=5, voltage_kv=336.5379, elapsed_ms=251
+2026-12-28 14:03:25,301 [http-nio-0.0.0.0-28195-exec-3] WARN  c.s.s.c.SimulationController - Simulation run denied: userRef=u-0eb9f20902be lacks SIMULATION:WRITE
+
+# L5 e2e 同实例运行（经 3011 preview）页面对应的响应 run_id 见 logs/L5-r3-green1.out（断言通过，
+# 页面 [data-testid="run-id"] 渲染值 = 该次响应 run_id = core.log 对应两行 run_id）。
