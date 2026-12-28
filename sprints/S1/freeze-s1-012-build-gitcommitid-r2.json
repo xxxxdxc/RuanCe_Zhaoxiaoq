@@ -1,0 +1,31 @@
+{
+  "test_sha": "089d9d80ba4b6795989bffe81e2d7d840486c7ec",
+  "revision_of": {
+    "original_test_sha": "7bfd45e647ee350b6307f23fe132cf939beea005",
+    "original_manifest": "sprints/S1/freeze-s1-012-build-gitcommitid.json",
+    "reason": "S1-016 复测（t_b99a1fac，SM comment 2026-12-26 01:02 授权）确认 r1 冻结测试存在 PATH 可移植性缺陷：MSYS bash PATH 查找不解析 Windows 风格项（cygpath -m 输出的 C:/...），capture() 内 `export PATH=\"$stub_dir:$PATH\"` 的 stub 被静默绕过，本机 GREEN 判据不可达且修复/未修复签名相同（Developer S1-013 run-1 §5 发现，QA 独立复现含 runner 自身复刻该机制的对照）。修订仅改 capture() 内 PATH 前缀按平台 cygpath -u 转换（无 cygpath 平台保持原行为），断言、fixture、语义零修改。原版 7bfd45e6 零修改保留。",
+    "defect_evidence": "sprints/S1/runs/S1-012/run-2-revision.md + sprints/S1/runs/S1-016/logs/S1-012-recheck.md"
+  },
+  "files": [
+    {
+      "path": "script/test/deploy/build-gitcommitid.test.sh",
+      "digest": "sha256:8fac7fac0fbe5c1ce6c1666e3c819e2596aadbb8fd9311eaf817145554866a46"
+    },
+    {
+      "path": "script/test/deploy/.gitattributes",
+      "digest": "sha256:5342d541ca10b21923c99be951f6c89ae0e12ad83a8ae6a9de0a015d26546d3d"
+    }
+  ],
+  "test_ids": [
+    "core build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree",
+    "edgeruntime build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree",
+    "connectivity build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree",
+    "webconsole build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree",
+    "core build.sh passes no gitcommitid skip flag in a normal checkout",
+    "MAVEN_GITCOMMITID_SKIP=false in a linked worktree removes the skip flag (core)",
+    "MAVEN_GITCOMMITID_SKIP=true in a normal checkout forces the skip flag (core)"
+  ],
+  "discovery_command": "bash script/test/deploy/build-gitcommitid.test.sh --list",
+  "run_command": "bash script/test/deploy/build-gitcommitid.test.sh",
+  "reference_version": "语义与 r1 冻结版一致（S1-011 决定 t_f008ffce comment_id 17）；修订仅恢复本机（MSYS bash + 全局 MSYS2_ARG_CONV_EXCL=*/MSYS_NO_PATHCONV=1）下 stub PATH 前缀的可解析性。r2 验证判据：修复树（feat/s1-013-worktree-build-fixes @4397cc8 四份 build.sh）无环境修正 7/7 exit 0；未修复树（候选 f903e4a1 build.sh）无环境修正 5 失败 exit 1（RED 语义保留）；见 sprints/S1/runs/S1-012/run-2-revision.md 与 sprints/S1/runs/S1-016/logs/S1-012-r2-verify.out"
+}
