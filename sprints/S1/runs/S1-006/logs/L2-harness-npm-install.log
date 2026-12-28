@@ -1,0 +1,4 @@
+npm error code ENOSPC
+npm error syscall write
+npm error errno ENOSPC
+npm error A complete log of this run can be found in: C:\Users\lch\AppData\Local\npm-cache\_logs\2026-12-25T10_51_32_025Z-debug-0.log

@@ -150,7 +150,7 @@
 
 **ID 口径（QA 定义，写入冻结清单）**：node:test 取顶层 TAP 标题；JUnit 取 `classname#method`；pytest 取 `--collect-only -q` node id（含参数后缀）。
 
-**冻结清单**：`test_sha`（待测试分支提交后回填）、`files`（上表 5 个测试文件 + `script/test/run.sh` + `ieee9_wscc.json` 共 7 文件 sha256 摘要）、`test_ids`、`discovery_command`、`run_command`、`reference_version`。后续 Developer 不得修改 QA 冻结资产（SDP 5.3）。
+**冻结清单**：`test_sha` = `0e4e5810531e46862556c0e57d53bf5ec24a6d7c`（测试代码提交，分支 `test/s1-005-nine-node-metadata`）；`files`（7 文件 sha256 摘要）、`test_ids`（54 个，数据层 15 + API 7 + E2E 6 + Java 契约 10 + 内核参考 16）、`discovery_command`、`run_command`、`reference_version` 见 `sprints/S1/freeze-s1-005-nine-node-metadata.json`。后续 Developer 不得修改 QA 冻结资产（SDP 5.3）。
 
 **RED 记录（当前状态：待环境）**：环境阻塞（S1-004），本轮**未运行** HTTP/E2E 测试，不产生有效 RED，不记 executed/passed。环境恢复后在同基线 `b8d8aba` 复跑，预期失败断言点名缺失行为：
 

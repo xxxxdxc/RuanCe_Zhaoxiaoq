@@ -1,0 +1,14 @@
+npm error code EUNSUPPORTEDPROTOCOL
+npm error Unsupported URL Type "catalog:": catalog:
+npm error A complete log of this run can be found in: D:\npm-cache\_logs\2026-12-25T14_21_53_580Z-debug-0.log
+npm error code ECONNRESET
+npm error errno ECONNRESET
+npm error network Invalid response body while trying to fetch https://registry.npmjs.org/typescript: aborted
+npm error network This is a problem related to network connectivity.
+npm error network In most cases you are behind a proxy or have bad network settings.
+npm error network
+npm error network If you are behind a proxy, please make sure that the
+npm error network 'proxy' config is set properly.  See: 'npm help config'
+npm error A complete log of this run can be found in: D:\npm-cache\_logs\2026-12-25T14_22_05_034Z-debug-0.log
+
+added 24 packages in 3s
