@@ -1,0 +1,51 @@
+{
+  "test_sha": "e2e08e6c93d00e8107dfb1d4f2a18e64607c1887",
+  "files": [
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/controller/SimulationControllerPiiMaskingTest.java",
+      "digest": "sha256:2228f0abbd38b000049df68e299fd02fc00c1ca8f8ba5ef79ed5b48cbb812de6"
+    },
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/controller/SimulationControllerRunIdCorrelationTest.java",
+      "digest": "sha256:0d82782825b34502042c8633e78bdad039981645fe88a6bcadd52b7bebf357a0"
+    },
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/service/simulation/SimulationServiceContractTest.java",
+      "digest": "sha256:8f58bfaee9386bedd5ede1b8f8b8be46fc3a7ec0406a3e283c52188045b90d1e"
+    },
+    {
+      "path": "script/test/run.sh",
+      "digest": "sha256:e154aee60d9666f585b7e3781dfef9d2a7776af6256b86c125b2af039ad342fb"
+    },
+    {
+      "path": "script/test/simulation-runid-pii-r3.test.mjs",
+      "digest": "sha256:6881e5591d2442c78ec4c5f9dce6ff2f54e5c8f4510ffb4f9bd2d3047158284b"
+    },
+    {
+      "path": "script/test/ui/simulation-pii-r3.e2e.mjs",
+      "digest": "sha256:2ae4968a484d37d6e02dec5c504861778216122042d49294aefa4724bae74532"
+    }
+  ],
+  "test_ids": [
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#successfulRunLogDoesNotContainUserEmail",
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#deniedRunLogDoesNotContainUserEmail",
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#runResponseCarriesNoUserEmail",
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#tenantAdminWithoutSimulationWriteIsRejectedWithZeroServiceCalls",
+    "com.sconnect.server.controller.SimulationControllerPiiMaskingTest#customerUserWithoutSimulationWriteIsRejectedWithZeroServiceCalls",
+    "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#successResponseRunIdEqualsLogLineRunId",
+    "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#kernelFailureStillEmitsRequestRunIdInLog",
+    "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#nonConvergedResponseContainsRunIdEqualToLogLine",
+    "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#runIdInRequestBodyIsIgnored",
+    "请求体伪 run_id 被忽略：响应 run_id 为服务端生成的 UUID v4（PBI-004/AC03 生成来源）",
+    "成功响应 run_id 与控制器日志行严格相等（契约 §3.1 日志关联）",
+    "内核域失败（未知算例 404）后日志仍可关联请求级 run_id（AUD-10 失败面）",
+    "非 200 错误结构逐类断言：400/31、404/32、401/10、403/20（不作 run_id 断言）",
+    "check_node.vm_pu 与 buses[].vm_pu 按契约保留于服务端响应（p.u. 6 位小数）",
+    "授权运行的日志增量与响应不出现账号邮箱原文（AC04 日志文件面）",
+    "权限拒绝（403）的日志增量不出现账号邮箱原文（AC04 拒绝路径面）",
+    "真实运行后页面与运行响应不暴露账号邮箱原文（TC-12 页面面/AC04）"
+  ],
+  "discovery_command": "mvn.cmd -Dmaven.gitcommitid.skip=true -f deliverable/core/src/pom.xml -pl application -Dtest='SimulationControllerPiiMaskingTest,SimulationControllerRunIdCorrelationTest' -DfailIfNoSpecifiedTests=false test ; node --test --test-reporter=tap script/test/simulation-runid-pii-r3.test.mjs ; PLAYWRIGHT_CORE_PATH=<playwright-core 目录> node --test --test-reporter=tap script/test/ui/simulation-pii-r3.e2e.mjs",
+  "run_command": "L3：mvn.cmd -Dmaven.gitcommitid.skip=true -f deliverable/core/src/pom.xml -pl application -Dtest='SimulationControllerPiiMaskingTest,SimulationControllerRunIdCorrelationTest' -DfailIfNoSpecifiedTests=false test（须在含候选实现的树执行；离线不可行时在线，沿 S1-006/S1-016 偏差 2/3）｜L4：S1_CORE_LOG=<实例 core.log 只读路径> S1_API_BASE=http://localhost:28180 node --test script/test/simulation-runid-pii-r3.test.mjs（账号 tenant@sconnect.org/customer@sconnect.org，仓库公开演示值；S1_CORE_LOG 未提供时日志文件面用例 t.skip 单列，不算有效 RED）｜L5：PLAYWRIGHT_CORE_PATH=<playwright-core 目录> S1_UI_BASE=http://localhost:3001 S1_E2E_USER=tenant@sconnect.org node --test script/test/ui/simulation-pii-r3.e2e.mjs",
+  "reference_version": "S1 r2 契约口径（integration/d1-architect @6c255bf）+ S1R-10 映射表（architect 58a3ad8）：run_id UUID v4 小写、控制器请求级生成（先于服务调用）、非 200 响应不承诺 run_id（errorCode：400→31 BAD_REQUEST_PARAMS、404→32 ITEM_NOT_FOUND、401→10 AUTHENTICATION、403→20 PERMISSION_DENIED）；PII 判据=页面/日志/响应不含账号邮箱原文（探针 pii.probe.r3@sconnect-demo.invalid + 演示账号全称；app 外壳账号菜单为展示层观察项不作断言）；check_node.vm_pu/buses[].vm_pu 服务端响应面保留（p.u. ≤6 位小数，check_node==buses[5]）；L2 三键=展示层收窄（S1R-10 §2.7 登记）；演示账号 tenant@sconnect.org/customer@sconnect.org（smoke.sh 同源公开值）；401 复现判据见 runs/S1R-02/401-root-cause-classification.md"
+}

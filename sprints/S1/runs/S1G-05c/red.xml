@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest" time="5.864" tests="1" errors="0" skipped="0" failures="1">
+    <properties>
+    <property name="run_id" value="s1g05c-qa-run1-20261229T020052+0800"/>
+    <property name="test_sha" value="e2e08e6c93d00e8107dfb1d4f2a18e64607c1887"/>
+    <property name="baseline_sha" value="3451d113bdce7f0a8097564b5adf672348ed21a2"/>
+    <property name="reproduce" value="mvn.cmd -Dmaven.gitcommitid.skip=true -f deliverable/core/src/pom.xml -pl application -Dtest=SimulationControllerRunIdCorrelationTest#kernelFailureStillEmitsRequestRunIdInLog -DfailIfNoSpecifiedTests=false test"/>
+  </properties>
+  <testcase name="kernelFailureStillEmitsRequestRunIdInLog" classname="com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest" time="5.44">
+    <failure message="[内核/服务失败路径仍应输出请求级 run_id（SAD §3.4 生成先于服务调用；AUD-10 验收：内核错误时同一 run_id 仍可关联日志）] &#10;Expecting value to be true but was false" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+[内核/服务失败路径仍应输出请求级 run_id（SAD §3.4 生成先于服务调用；AUD-10 验收：内核错误时同一 run_id 仍可关联日志）] 
+Expecting value to be true but was false
+	at com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest.kernelFailureStillEmitsRequestRunIdInLog(SimulationControllerRunIdCorrelationTest.java:142)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+]]></failure>
+    <system-out><![CDATA[02:00:51,288 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found logback-core version 1.5.38
+02:00:51,293 |-INFO in ch.qos.logback.classic.util.ContextInitializer@aa4d8cc - Here is a list of configurators discovered as a service, by rank: 
+02:00:51,293 |-INFO in ch.qos.logback.classic.util.ContextInitializer@aa4d8cc -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+02:00:51,293 |-INFO in ch.qos.logback.classic.util.ContextInitializer@aa4d8cc - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+02:00:51,294 |-INFO in ch.qos.logback.classic.util.ContextInitializer@aa4d8cc - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+02:00:51,300 |-INFO in ch.qos.logback.classic.util.ContextInitializer@aa4d8cc - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 1 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+02:00:51,300 |-INFO in ch.qos.logback.classic.util.ContextInitializer@aa4d8cc - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+02:00:51,302 |-INFO in ch.qos.logback.classic.util.ContextInitializer@aa4d8cc - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+02:00:51,303 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback-test.xml] at [file:/D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/wt/s1-t79b35036/deliverable/core/src/application/target/test-classes/logback-test.xml]
+02:00:51,308 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@3cb8c8ce - Resource [logback-test.xml] occurs multiple times on the classpath.
+02:00:51,308 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@3cb8c8ce - Resource [logback-test.xml] occurs at [file:/D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/wt/s1-t79b35036/deliverable/core/src/application/target/test-classes/logback-test.xml]
+02:00:51,308 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@3cb8c8ce - Resource [logback-test.xml] occurs at [jar:file:/C:/Users/lch/.m2/repository/com/sconnect/dao/4.4.1-SNAPSHOT/dao-4.4.1-SNAPSHOT-tests.jar!/logback-test.xml]
+02:00:51,583 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Scan attribute not set or set to unrecognized value.
+02:00:51,600 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [console]
+02:00:51,600 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+02:00:51,615 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+02:00:51,708 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - NOTE: Writing to the console can be slow. Try to avoid logging to the 
+02:00:51,708 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
+02:00:51,708 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
+02:00:51,717 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.controller.ScTestWebSocketClient] to INFO
+02:00:51,717 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server] to WARN
+02:00:51,717 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework] to WARN
+02:00:51,717 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.boot.test] to WARN
+02:00:51,717 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.cassandra] to WARN
+02:00:51,717 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.testcontainers] to INFO
+02:00:51,717 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.eclipse.leshan] to INFO
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.controller.AbstractWebTest] to INFO
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.service.script] to INFO
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.transport.lwm2m.server.downlink.DefaultLwM2mDownlinkMsgHandler] to TRACE
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.transport.lwm2m.server.uplink.DefaultLwM2mUplinkMsgHandler] to TRACE
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.transport.lwm2m.server.ota.DefaultLwM2MOtaUpdateService] to TRACE
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.transport.lwm2m.server] to INFO
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.eclipse.californium.core] to INFO
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.catalina.loader.WebappClassLoaderBase] to ERROR
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.service.queue.DefaultScClusterService] to ERROR
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.service.security.auth.jwt.settings.DefaultJwtSettingsService] to ERROR
+02:00:51,718 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics] to ERROR
+02:00:51,719 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.test.web.servlet.result] to DEBUG
+02:00:51,719 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to WARN
+02:00:51,720 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[ROOT]
+02:00:51,721 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@1fde0371 - End of configuration.
+02:00:51,723 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@70c0a3d5 - Registering current configuration as safe fallback point
+02:00:51,723 |-INFO in ch.qos.logback.classic.util.ContextInitializer@aa4d8cc - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 421 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+]]></system-out>
+  </testcase>
+</testsuite>

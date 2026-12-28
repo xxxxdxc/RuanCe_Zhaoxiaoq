@@ -1,0 +1,29 @@
+{
+  "requirement": "PBI-004\uff08S1R-02 r3 TC-14\uff1a\u5951\u7ea6 \u00a73.1 run_id \u8bf7\u6c42\u7ea7\u751f\u6210\u5148\u4e8e SimulationService.run \u5e76\u8d2f\u7a7f\u5931\u8d25\u8def\u5f84\uff1b\u5ba1\u8ba1 AUD-10\uff09",
+  "criteria": [
+    "\u5185\u6838/\u670d\u52a1\u5931\u8d25\u8def\u5f84\u4e0a\u540c\u4e00\u8bf7\u6c42\u7ea7 run_id \u4ecd\u53ef\u4ece\u63a7\u5236\u5668\u65e5\u5fd7\u5173\u8054\uff08SAD \u00a73.4/\u5951\u7ea6 \u00a73.1\uff0cAUD-10 \u9a8c\u6536\u53e3\u5f84\uff09"
+  ],
+  "test_case": "com.sconnect.server.controller.SimulationControllerRunIdCorrelationTest#kernelFailureStillEmitsRequestRunIdInLog",
+  "producer": "qa",
+  "receiver": "developer",
+  "baseline_sha": "3451d113bdce7f0a8097564b5adf672348ed21a2",
+  "test_sha": "e2e08e6c93d00e8107dfb1d4f2a18e64607c1887",
+  "environment": "Windows 11 \u5bbf\u4e3b\u673a\uff1aMaven 3.9.14\uff08mvn.cmd\uff09+ Java 25.0.1 + maven-surefire 3.5.4\uff08JUnit5/AssertJ/Mockito\uff09\uff1bL3 \u7eaf\u5355\u6d4b\uff08Logback ListAppender + Spring Security \u6d4b\u8bd5\u4ee4\u724c\uff09\uff0c\u65e0\u9700 28180/3001 \u5b9e\u4f8b\uff08\u4e24\u5b9e\u4f8b\u5df2\u6309 S1R-08 \u64a4\u9500\u505c\u7528\uff09\uff1b\u72ec\u7acb feat/s1g05c-gate \u5de5\u4f5c\u6811 @ T'=e2e08e6c93d00e8107dfb1d4f2a18e64607c1887\uff08\u5e72\u51c0\u6811\uff09",
+  "reproduce": "mvn.cmd -Dmaven.gitcommitid.skip=true -f deliverable/core/src/pom.xml -pl application -Dtest=SimulationControllerRunIdCorrelationTest#kernelFailureStillEmitsRequestRunIdInLog -DfailIfNoSpecifiedTests=false test",
+  "observed": "\u57fa\u7ebf 3451d113\uff08\u672a\u542b\u4fee\u590d\uff09+ \u51bb\u7ed3\u6d4b\u8bd5 T' \u4e0a\u540c\u547d\u4ee4 2 \u6b21\u72ec\u7acb\u590d\u8dd1\u5747\u5931\u8d25\uff08run_id s1g05c-qa-run1-20261229T020052+0800 \u4e0e s1g05c-qa-run2-20261229T020218+0800\uff0c\u5931\u8d25\u6d88\u606f\u9010\u5b57\u8282\u4e00\u81f4\uff09\uff1a\u65ad\u8a00\u539f\u6587\u300c[\u5185\u6838/\u670d\u52a1\u5931\u8d25\u8def\u5f84\u4ecd\u5e94\u8f93\u51fa\u8bf7\u6c42\u7ea7 run_id\uff08SAD \u00a73.4 \u751f\u6210\u5148\u4e8e\u670d\u52a1\u8c03\u7528\uff1bAUD-10 \u9a8c\u6536\uff1a\u5185\u6838\u9519\u8bef\u65f6\u540c\u4e00 run_id \u4ecd\u53ef\u5173\u8054\u65e5\u5fd7\uff09] \nExpecting value to be true but was false\u300d\uff1b\u8be5\u7528\u4f8b\u4e3a S1R-02 r3 \u539f\u5b9e\u8bc1 7 \u6761 RED \u4e4b\u4e00\uff08AUD-10 \u5931\u8d25\u8def\u5f84 run_id \u4e0d\u53ef\u5173\u8054\uff09",
+  "evidence": "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/e2e08e6c93d00e8107dfb1d4f2a18e64607c1887",
+  "next_action": "Developer \u4ece test_sha\uff08T'=e2e08e6c93d00e8107dfb1d4f2a18e64607c1887\uff09\u5efa feat/ \u5206\u652f\uff0c\u6309 reproduce \u590d\u73b0\u540c\u4e00\u5931\u8d25\u540e\u5b9e\u73b0\uff08run_id \u8bf7\u6c42\u7ea7\u751f\u6210\u5148\u4e8e\u670d\u52a1\u8c03\u7528\u5e76\u5199\u5165\u5931\u8d25\u8def\u5f84\u65e5\u5fd7\uff09\uff0cGREEN \u540e\u4ea4 QA \u72ec\u7acb\u590d\u6d4b\uff1b\u51bb\u7ed3\u6e05\u5355\u89c1\u672c\u63d0\u4ea4 sprints/S1/freeze-s1-005-nine-node-metadata-rebuild.json",
+  "return_to": null,
+  "recheck": {
+    "conclusion": "accepted",
+    "by": "developer",
+    "at": "2026-12-29T02:03:30+08:00",
+    "note": "RED \u95e8\u521d\u59cb\u6001\uff08tdd_source.py verify_red \u8981\u6c42 accepted/null return_to\uff09\uff1b\u5f00\u53d1\u5b9e\u9645\u590d\u73b0\u56de\u6267\u4ee5 Developer runs \u8bb0\u5f55\u4e3a\u51c6\uff08SDP 3.4.2\uff09\u3002"
+  },
+  "artifacts": [
+    {
+      "type": "test_commit",
+      "url": "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/e2e08e6c93d00e8107dfb1d4f2a18e64607c1887"
+    }
+  ]
+}
