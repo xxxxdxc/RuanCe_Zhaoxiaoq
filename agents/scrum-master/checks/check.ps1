@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('baseline-start','baseline-review','planning','dispatch','handoff','blocker','merge','retrospective')][string]$Gate,
-    [Parameter(Mandatory)][string]$Snapshot
+    [Parameter(Mandatory)][string]$Snapshot,
+    [string]$ControlDir
 )
 $ErrorActionPreference = 'Stop'
 try {
@@ -14,6 +15,11 @@ try {
         'baseline-review' { Assert-SmBaselineReview $data }
         planning { Assert-SmPlanning $data }
         dispatch {
+            if (!$ControlDir) { throw 'Profile evidence missing. Supply -ControlDir from the SM host.' }
+            $result = & python -I -B (Join-Path $Root 'script/governance/profile_gate.py') --control-dir $ControlDir
+            if ($LASTEXITCODE -ne 0 -or $result -isnot [string] -or $result -cnotlike 'PROFILE_MATCH:*') {
+                throw "Profile check failed. Pause dispatch and verify controlled evidence. $result"
+            }
             $action = Get-SmDispatchAction $data
             if ($action -eq 'REUSE_EXISTING') {
                 Write-Output "REUSE_EXISTING: $($data.matching_card_ids[0])"
