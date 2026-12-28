@@ -87,7 +87,7 @@ def login():
     status, body = call(
         "POST",
         "/api/auth/login",
-        {"username": "tenant@sconnect.org", "password": "tenant"},
+        {"username": "tenant@sconnect.org", "password": "<demo-placeholder-masked>"},
     )
     if status != 200 or not (body or {}).get("token"):
         return None

@@ -74,7 +74,7 @@ def call(method, path, body=None, token=None, base=CORE, raw=False):
 
 
 def login():
-    status, body = call("POST", "/api/auth/login", {"username": "tenant@sconnect.org", "password": "tenant"})
+    status, body = call("POST", "/api/auth/login", {"username": "tenant@sconnect.org", "password": "<demo-placeholder-masked>"})
     if status != 200:
         raise SystemExit(f"login failed: {status} {body}")
     return body["token"]
