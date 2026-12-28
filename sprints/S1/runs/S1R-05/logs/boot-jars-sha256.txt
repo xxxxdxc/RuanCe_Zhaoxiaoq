@@ -1,0 +1,26 @@
+# S1R-05 boot jar SHA-256 manifest — candidate 07b92baa, built 2026-12-28T14:59:20+08:00 via bash script/build-source.sh
+# build_id=S1-B3-07b92baa
+407e18a6128748a938c60b939541cb746fd504fbc916e2f43c187f79c4cbde20 *deliverable/connectivity/src/transport/coap/target/sc-coap-transport-4.4.1-SNAPSHOT-boot.jar
+127b3b38e1d65459854ae2c76b07a5947dd0df2720acb97f8d28eb7281b47897 *deliverable/connectivity/src/transport/http/target/sc-http-transport-4.4.1-SNAPSHOT-boot.jar
+c22b0cfa5512db157b1abe5cf325ddc4d6effb146aec0a8d6d83017da5b87206 *deliverable/connectivity/src/transport/lwm2m/target/sc-lwm2m-transport-4.4.1-SNAPSHOT-boot.jar
+95d5c276e041b08be9fd055ab38117866451f3418772d405abd624823cdccf22 *deliverable/connectivity/src/transport/mqtt/target/sc-mqtt-transport-4.4.1-SNAPSHOT-boot.jar
+461f201f602bfbcb29ddc450d5bccf7c1e3c8866c1ffaaa2ed31dfd3e58c2fa0 *deliverable/connectivity/src/transport/snmp/target/sc-snmp-transport-4.4.1-SNAPSHOT-boot.jar
+b973a34049991a9f58bb120ff2c76bca2efc066949cfb7bcde748b221684ce2a *deliverable/core/src/application/target/sconnect-4.4.1-SNAPSHOT-boot.jar
+e2774a1c2a61b318096fddfa4445098eaf9cc2bf6b9e0c67f992958d4b371d99 *deliverable/core/src/edgequery/target/sc-edgequery-4.4.1-SNAPSHOT-boot.jar
+128facec032deecdf31a5d93b18eda495710c4af209e521d3bae57edc7a18a89 *deliverable/core/src/integration/apache-pulsar/target/sc-apache-pulsar-integration-4.4.1-SNAPSHOT-boot.jar
+c27c3cbecc97554302c79c703954cf44e7f0a22a32a8fd883bb13ad45f36a450 *deliverable/core/src/integration/aws/target/sc-aws-integration-4.4.1-SNAPSHOT-boot.jar
+36462abdcc9d1252387a5f071878f6898d5dec536156160f394cf0bbaaa2c954 *deliverable/core/src/integration/azure/target/sc-azure-integration-4.4.1-SNAPSHOT-boot.jar
+f213d0defccaf4f17d7fb6011a8b8e345a1c1a14fe09713f0cec19b91315a44a *deliverable/core/src/integration/coap/target/sc-coap-integration-4.4.1-SNAPSHOT-boot.jar
+83cd662a5c881c6a2bccddc0f1798fc9e17e4553ad34d572c41950abd5041003 *deliverable/core/src/integration/executor/target/sc-integration-executor-4.4.1-SNAPSHOT-boot.jar
+010a16e2107a6b2cd77838ce7f3fb1da45cf32ff1f0a31474b61b7863e9e7b2c *deliverable/core/src/integration/http/target/sc-http-integration-4.4.1-SNAPSHOT-boot.jar
+c813ad7b1bf7bfc0a0561f04e5b3e0dba9dda43f9a04678ed38db5cf3c364895 *deliverable/core/src/integration/kafka/target/sc-kafka-integration-4.4.1-SNAPSHOT-boot.jar
+61dd5656dea2d38748b1eef5e39fdc38ae074047694d7294a2e3425ab447093a *deliverable/core/src/integration/mqtt/target/sc-mqtt-integration-4.4.1-SNAPSHOT-boot.jar
+40203342bb307866350d5939ec067c62b64a1bee2e1b9966183c9565fa2ba004 *deliverable/core/src/integration/opc-ua/target/sc-opc-ua-integration-4.4.1-SNAPSHOT-boot.jar
+f77966c7df9a6f86bbdcac4e6891a9ef79e1b073cb1c56298f817428c094fdef *deliverable/core/src/integration/pubsub/target/sc-pubsub-integration-4.4.1-SNAPSHOT-boot.jar
+798e6435c3c1d98e8f0135647ce6547eed631ec1b4cb33611b9a0046fae6020c *deliverable/core/src/integration/rabbitmq/target/sc-rabbitmq-integration-4.4.1-SNAPSHOT-boot.jar
+c5937b985949ee5b36cccabea8c709244fb540eec58b8703dc214b7cbdf61ac4 *deliverable/core/src/integration/tcp-udp/target/sc-tcp-udp-integration-4.4.1-SNAPSHOT-boot.jar
+27050dabfeb045c87e487ea461abea93f8cb0c729c0c76223a0863f4d3898f4d *deliverable/core/src/integration/tuya/target/sc-tuya-integration-4.4.1-SNAPSHOT-boot.jar
+69344986686e8321fb6b5703f12c21949a98a056074ebdbdbbd3615500e3a97a *deliverable/core/src/migrator/target/sc-migrator-4.4.1-SNAPSHOT-boot.jar
+f69c733bbda9684ca40418ce7b7d13a52d25f339147bad67af22f2d70ba0a6f0 *deliverable/core/src/monitoring/target/sc-monitoring-4.4.1-SNAPSHOT-boot.jar
+7fb990fd20a1e49fa3e23b72f5b52755ffbaaac8af4eaf9e2725757b3edf6f3c *deliverable/core/src/report/target/sc-report-4.4.1-SNAPSHOT-boot.jar
+b032bce46ca505b81a56c4e694aa0d01b7a41d76b993104badff0ec75b43ac85 *deliverable/edgeruntime/src/application/target/sc-edge-4.4.1-SNAPSHOT-boot.jar

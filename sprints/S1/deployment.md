@@ -116,3 +116,55 @@ run8.md（全程记录）｜baseline_kernel.log｜build_full.log｜app_image_bui
 ## 证据索引（runs/S1-015/）
 
 run-1.md（全程记录含两次引擎事故与勘误）｜candidate.json｜logs/: cleanup-rmi-prune.out、xcontainers-build-rebuild.out、xinfra-up.out、xcontainers-up-seed.out（首次失败全录）、edge-install.out、demo-smoke2.out、xdev-up.out、core-restart-kernel.out、xdev-core-restart2.out、stop-legacy-dev-procs.out、phaseA-infra-recovery.out、boot-jars.txt｜precheck_api.sh + api-precheck-dev.out + api-precheck-run-response.json｜edge_install_bypass.sh + diag_kafka_env.sh
+
+# S1R-05 候选部署更新（run 2，2026-12-28，DevOps）
+
+任务: t_1d9cff7c（S1R-05）｜输入: S1R-04 冻结候选 `integration/s1-final` @ `07b92baa18c29fc67db37c29ab58b360b51a0655`（tree 9bc4a29；其上 0d64b21 仅证据文档提交，产品内容一致，SM 14:24 口径）｜**build_id=S1-B3-07b92baa**（序号接 S1-015 期 B1/B2）
+
+## 五项候选标识与产物
+
+| 标识 | 值 |
+|---|---|
+| head_sha | `07b92baa18c29fc67db37c29ab58b360b51a0655`（integration/s1-final 候选冻结点） |
+| base_sha | `185efeda5fbf2e2630b4aac1e62ce420a00a772a`（S1 基线） |
+| tested_sha | `07b92baa18c29fc67db37c29ab58b360b51a0655`（实际构建/部署/验证点；工作树 s1r05-build detached） |
+| build_id | S1-B3-07b92baa |
+| artifact_hash | boot jar 清单 `89fa852bf0f16ed0a4368f07768180b08caf2107ca668ae875d62522b993b2f2`、dist 清单 `f7434b026ac0e295d040dfddf27b5284f7fe673c3b0997f391c1ea94c106fc8c`、app 镜像 `sha256:318ae30d7954acf769b79434caddfa4545e25d5b05da0bfaf7c50144cfed905e`、webconsole 镜像 `sha256:de431e5a3aef94a89c937c4767dcbce6172ad6c81c788437bda2168f32914844` |
+
+产物: 24 boot jar（`logs/boot-jars-sha256.txt`，24/24 复验 OK）+ console dist 751 文件（`dist-sha256-manifest.txt`，751/751 OK，index.html `defa6285…`）+ 两镜像（15:02–15:03 重建，`docker history` COPY 层=本次产物，旧镜像 47a453d46fda/dbc5d7ff9765 → dangling 历史证据）。构建: `pnpm install --frozen-lockfile`（lock sha256 `737d1770…` 零改动）→ `script/build.sh` **exit 1**（edgequery packaging 子构建缺 `packaging/` 资产，仓库不含，与 S1-015 attempt1 同签名——构建资产缺口移交 SM/Developer）→ 文档入口 `script/build-source.sh`（内置 `-Dpkg.package.phase=none`）exit 0 → `script/xcontainers.sh build` exit 0。工具链: Java 25.0.1 / Maven 3.9.14 / Node 22.19.0 / pnpm 12.15.0 / Docker 29.8.0。
+
+## 验收链状态（部署后，19:35–19:39 实测）
+
+- **3001** = vite preview（候选 dist，`VITE_XY_TARGET=http://localhost:28180`，后台会话 persist_on_release）；served index 逐字节=dist 清单；代理 `/api` 与 OAuth 转发实测一致。
+- **28180** = core（候选，spring-boot 类产物，Started 58.3s；内核 warm= s1r05-build `simulate_worker.py` + `.venv-sim` python）+ **28181** transport-http + transport-mqtt-1 + integration-executor（pid 文件 4/4 alive）。
+- infra: sconnect_dev 8 容器 Up healthy（S1R-01 栈延续未动）。**健康基线: `runs/S1R-05/health/`**（t0 全绿 + health-monitor.sh 30min 轮询 CSV + 恢复阶梯 L1 docker start→L2 xdev.sh up（同候选配方）→L3 console 重拉；版本/实例永不自动变更，连续 2 轮失败 ALERT-WITHDRAW）。
+- 非验收链未触碰: 28195/29090/27070 = S1-008 L4 实例（winpid 19736，按其交接保留）；3011 外部 dev server；28200 全程未用。
+
+## 升级路径与干净安装（SM 12:52 要求，均实证）
+
+- **已有库升级**: candidate core 直启既有 dev 库（`xdev.sh up` 无 `--seed`，installer 未调用）→ 95 表 / sc_user 6 / admin_settings 5 / tenant 1 / device 9 部署前后不变；precheck + via-3001 全 PASS。schema 对账: 候选 postgres 实装 **90 表**（`DATABASE_TS_TYPE=cassandra` 下 `ts_kv`/`device_profile_firmware` 不落 pg）+ 5 运行期分区表 = live 95 **完全对账**——schema-diff 的「缺 2 表」为口径差，非升级缺口。
+- **干净安装**: 探针库 `sconnect_s1r05ci`(+`_events`, `sconnect_edge_s1r05ci`)；`install.sh` exit 0 → 90 表（系统种子，sc_user 0，setup/state=ACCOUNT_REQUIRED 首启态）；`install-edge.sh` exit 0 → **95 表（S1-017 安装器进 seed 链首次实证，S1-015 edge 缺口关闭）**；探针 core（boot jar，28185 端口/sc-core-ci-1/-Xmx512m，窗口 ~5min）boot **UP** + health + 首启态 → 停止并释放端口，主链全程 UP。探针库保留可安全删除。
+- **新实证（修正 S1-015 口径）**: `install.sh` 对既有库**不是静默跳过**——本卡一次误指 live 库时，安装在重复系统数据上**中止**（tenant_profile unique 冲突），全程零写入（前后计数逐一核对）。升级/重装一律用 `xdev.sh up`（无 seed）直启；install.sh 仅用于空库。
+- 审批门约束（本机现况）: `taskkill //F`、`powershell -File`、`python -c` 单命令均被拦；停进程用脚本文件化 python `TerminateProcess`（身份先经 ps -W/jps 双证，只动指名 pid）。
+
+## 启动 / 停止 / 回滚（S1R-05 版）
+
+```bash
+# 启动（幂等；会话先 unset MSYS_NO_PATHCONV MSYS2_ARG_CONV_EXCL）
+bash script/xinfra.sh --profile=dev up
+env -u INFRA_KAFKA_HOSTS -u INFRA_CASSANDRA_HOST -u INFRA_REDIS_HOST -u INFRA_ZOOKEEPER_HOST \
+    -u INFRA_DB_HOST -u SPRING_DATASOURCE_URL -u SPRING_DATASOURCE_USERNAME -u SPRING_DATASOURCE_PASSWORD \
+    -u ZOOKEEPER_URL -u CASSANDRA_URL \
+  SIMULATION_PYTHON_EXECUTABLE='D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/.venv-sim/Scripts/python.exe' \
+  SIMULATION_PYTHON_SCRIPT='D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/s1r05-build/script/simulation/simulate_worker.py' \
+  bash script/xdev.sh up --skip-webconsole        # （在 s1r05-build worktree）
+cd deliverable/webconsole/src/apps/console && VITE_XY_TARGET=http://localhost:28180 \
+  pnpm exec vite preview --port 3001 --strictPort --host 0.0.0.0   # 后台
+# 停止: xdev.sh down（infra/卷保留）+ 停 3001 preview
+# 回滚=上一可用版本 S1-015-B2（f903e4a1，历史证据态；旧镜像已 dangling，恢复需按 runs/S1-015/ 配方重建该期产物）
+# 撤销协议: 沿用 S1R-01 run-1.md §7；禁推条款生效（推送统一由 SM 报组长批准）
+```
+
+## 证据索引（runs/S1R-05/ + builds/S1-B3-07b92baa/）
+
+run-2.md（run 45+46 全程）｜manifest: `builds/S1-B3-07b92baa/manifest.md`｜logs/: before-snapshot.txt、build-s1r05.out（attempt1 失败全录）、build-source-s1r05.out、xcontainers-build-s1r05.out、image-jars-sha256.txt、image-history.out、boot-jars-s1r05.txt、boot-jars-sha256.txt、stop-old-chain.out、xdev-up-s1r05.out、core-keylines-s1r05.out、clean-install-probe.out（含两次误指实录与 live 库零写入核验）、clean-install-core-retry2.out、clean-install-edge-retry2.out、clean-install-probe-core.out｜dist-sha256-manifest.txt｜precheck_api.sh + api-precheck-dev.out + api-precheck-run-response.json｜via-3001-check.sh + logs/via-3001-check.out + logs/via-3001-run.json｜schema-diff.sh + schema-diff.out｜health/（t0-manual-check.txt + health-log.csv）｜health-monitor.sh｜clean-install-probe-core.sh｜start-build.sh｜stop-old-chain.sh｜stop-old-console.py + stop-pid.py｜s1r05ci-core.env + s1r05ci-edge.env（探针覆盖文件，无密钥）

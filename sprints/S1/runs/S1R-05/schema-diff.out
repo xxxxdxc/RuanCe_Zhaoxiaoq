@@ -1,0 +1,23 @@
+=== S1R-05 schema diff 2026-12-28 14:47:27 ===
+candidate tree: /d/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/s1r05-build (07b92baa)
+core schema file: /d/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/s1r05-build/deliverable/core/src/dao/src/main/resources/sql/schema-entities.sql
+candidate core CREATE TABLE count: 92
+candidate edge CREATE TABLE count: 95
+live sconnect table count: 95
+live sconnect_edge table count: 0
+
+--- candidate core tables MISSING from live sconnect (installer will skip these on the existing DB) ---
+device_profile_firmware
+ts_kv
+
+--- live sconnect tables not in candidate schema (legacy, informational) ---
+audit_log_1798070400000
+cf_debug_event_1798192800000
+lc_event_1798070400000
+notification_1798070400000
+stats_event_1798070400000
+
+--- candidate edge tables MISSING from live sconnect_edge (S1-017 installer will create these) ---
+95
+
+=== end schema diff ===

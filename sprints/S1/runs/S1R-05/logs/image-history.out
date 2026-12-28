@@ -1,0 +1,22 @@
+=== S1R-05 image provenance: docker history COPY layers 2026-12-28 19:46:11 ===
+--- sconnect/app:local sha256:318ae30d7954acf769b79434caddfa4545e25d5b05da0bfaf7c50144cfed905e created=2026-12-28T07:02:28.218490526Z ---
+COPY deliverable/core/src/application/src/main/data /app/data # buildkit
+COPY deliverable/connectivity/src/transport/snmp/target/*-boot.jar /app/jars/transport-snmp.jar # buildkit
+COPY deliverable/connectivity/src/transport/lwm2m/target/*-boot.jar /app/jars/transport-lwm2m.jar # buildkit
+COPY deliverable/connectivity/src/transport/coap/target/*-boot.jar /app/jars/transport-coap.jar # buildkit
+COPY deliverable/connectivity/src/transport/mqtt/target/*-boot.jar /app/jars/transport-mqtt.jar # buildkit
+COPY deliverable/connectivity/src/transport/http/target/*-boot.jar /app/jars/transport-http.jar # buildkit
+COPY deliverable/edgeruntime/src/application/target/*-boot.jar /app/jars/edge.jar # buildkit
+COPY deliverable/core/src/report/target/*-boot.jar /app/jars/report.jar # buildkit
+COPY deliverable/core/src/integration/executor/target/*-boot.jar /app/jars/integration-executor.jar # buildkit
+COPY deliverable/core/src/application/target/*-boot.jar /app/jars/core.jar # buildkit
+COPY --chmod=755 entrypoint.sh /__cacert_entrypoint.sh # buildkit
+--- sconnect/webconsole:local sha256:de431e5a3aef94a89c937c4767dcbce6172ad6c81c788437bda2168f32914844 created=2026-12-28T07:03:06.269041709Z ---
+COPY deliverable/webconsole/src/apps/console/dist /usr/share/nginx/html # buildkit
+COPY script/deploy/image/webconsole.conf.template /etc/nginx/templates/default.conf.template # buildkit
+COPY 30-tune-worker-processes.sh /docker-entrypoint.d # buildkit
+COPY 20-envsubst-on-templates.sh /docker-entrypoint.d # buildkit
+COPY 15-local-resolvers.envsh /docker-entrypoint.d # buildkit
+COPY 10-listen-on-ipv6-by-default.sh /docker-entrypoint.d # buildkit
+COPY docker-entrypoint.sh / # buildkit
+--- old images (pre-rebuild, historical evidence): app=47a453d46fda webconsole=dbc5d7ff9765 (now dangling) ---

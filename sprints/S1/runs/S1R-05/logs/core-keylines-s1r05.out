@@ -1,0 +1,12 @@
+=== S1R-05 core key lines 2026-12-28 19:36:34 ===
+--- pid files ---
+script/deploy/pids/core.pid: 12507 alive
+script/deploy/pids/integration-executor.pid: 12621 alive
+script/deploy/pids/transport-http.pid: 12540 alive
+script/deploy/pids/transport-mqtt-1.pid: 12582 alive
+--- core.log runtime lines ---
+2026-12-28 19:34:29,407 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-28 19:35:04,057 [simulation-kernel-warmup] INFO  c.s.s.s.simulation.SimulationService - Simulation kernel started: D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/.venv-sim/Scripts/python.exe D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/s1r05-build/script/simulation/simulate_worker.py
+2026-12-28 19:35:14,628 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 28180 (http) with context path '/'
+2026-12-28 19:35:14,685 [main] INFO  c.s.server.SconnectServerApplication - Started SconnectServerApplication in 58.298 seconds (process running for 60.014)
+2026-12-28 19:35:26,158 [simulation-kernel-warmup] INFO  c.s.s.s.simulation.SimulationService - Simulation kernel warmed up (D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/.venv-sim/Scripts/python.exe D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/s1r05-build/script/simulation/simulate_worker.py)

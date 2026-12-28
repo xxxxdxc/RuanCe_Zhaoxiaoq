@@ -1,0 +1,11 @@
+[33m[PLUGIN_TIMINGS] [0mYour build spent 100% of 19.9s inside plugin hooks (19.9s).
+Measured inside the callback, so queue time is excluded and time the callback itself awaited is not:
+  - externalize-deps resolveId (100%, 19.9s, 5 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[Vben Form] BREAKING CHANGE: Named field slot control bindings moved to `slotProps.componentProps`. Replace `v-bind="slotProps"` with `v-bind="slotProps.componentProps"`. See https://doc.vben.pro/components/common-ui/vben-form.html
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m3001[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.159.1:[1m3001[22m/[39m   [2mVMware Network Adap…[22m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.23.1:[1m3001[22m/[39m    [2mVMware Network Adap…[22m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://10.162.137.135:[1m3001[22m/[39m  [2mWLAN 2[22m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://172.29.192.1:[1m3001[22m/[39m    [2mvEthernet (WSL (Hyp…[22m

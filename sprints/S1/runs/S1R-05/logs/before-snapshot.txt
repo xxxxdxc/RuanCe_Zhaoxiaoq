@@ -1,0 +1,57 @@
+2026-12-28T15:00:14+08:00
+--- docker ps ---
+sconnect_dev-cassandra-init-1	Exited (0) 2 hours ago
+sconnect_dev-postgres-1	Up 2 hours (healthy)
+sconnect_dev-kafka-1-1	Up 2 hours
+sconnect_dev-redis-1	Up 2 hours (healthy)
+sconnect_dev-cassandra-1	Up 2 hours (healthy)
+sconnect_dev-zookeeper-1	Up 2 hours (healthy)
+sconnect_dev-kafka-2-1	Up 2 hours
+sconnect_dev-kafka-3-1	Up 2 hours
+sconnect_dev-mailpit-1	Up 2 hours (healthy)
+sconnect-postgres-1	Exited (255) 2 hours ago
+sconnect-cassandra-init-1	Exited (0) 2 days ago
+sconnect-kafka-1-1	Exited (255) 2 hours ago
+sconnect-kafka-2-1	Exited (255) 2 hours ago
+sconnect-zookeeper-1	Exited (255) 2 hours ago
+sconnect-mailpit-1	Exited (255) 2 hours ago
+sconnect-redis-1	Exited (255) 2 hours ago
+sconnect-cassandra-1	Exited (255) 2 hours ago
+sconnect-kafka-3-1	Exited (255) 2 hours ago
+reverent_jackson	Exited (255) 4 days ago
+frosty_kowalevski	Exited (130) 2 months ago
+--- listening acceptance+foreign ports ---
+  TCP    0.0.0.0:3001           0.0.0.0:0              LISTENING       9016
+  TCP    0.0.0.0:3011           0.0.0.0:0              LISTENING       35264
+  TCP    0.0.0.0:28180          0.0.0.0:0              LISTENING       26180
+  TCP    0.0.0.0:28181          0.0.0.0:0              LISTENING       25004
+  TCP    0.0.0.0:28195          0.0.0.0:0              LISTENING       19736
+  TCP    [::]:28180             [::]:0                 LISTENING       26180
+  TCP    [::]:28181             [::]:0                 LISTENING       25004
+  TCP    [::]:28195             [::]:0                 LISTENING       19736
+--- jps ---
+12720 org.codehaus.plexus.classworlds.launcher.Launcher
+13792 org.codehaus.plexus.classworlds.launcher.Launcher
+34336 org.codehaus.plexus.classworlds.launcher.Launcher
+26180 com.sconnect.server.SconnectServerApplication
+3380 com.sconnect.integration.SconnectIntegrationExecutorApplication
+19736 com.sconnect.server.SconnectServerApplication
+2088 org.codehaus.plexus.classworlds.launcher.Launcher
+30952 org.codehaus.plexus.classworlds.launcher.Launcher
+37560 org.gradle.launcher.daemon.bootstrap.GradleDaemon
+25004 com.sconnect.server.http.SconnectHttpTransportApplication
+30940 com.sconnect.server.mqtt.SconnectMqttTransportApplication
+--- msys procs (monitor/vite/mvn) ---
+bash /d/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/sprints/S1/runs/S1R-01/health-monitor.sh 
+     lch    7053    7011 ?        14:01:22 C:\WINDOWS\system32\cmd.exe /c D:\Programming\apache-maven-3.9.14\bin\mvn.cmd -f D:/lch/desktop/study/compu
+     lch    1499    1490 ?        13:07:51 bash /d/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/sprints/S1/runs/S1R-01/health-monito
+     lch     779       1 ?        13:01:03 D:\Circumstance\java\bin\java.exe --enable-native-access=ALL-UNNAMED -classpath D:/Programming/apache-maven
+     lch     711       1 ?        13:01:02 D:\Circumstance\java\bin\java.exe --enable-native-access=ALL-UNNAMED -classpath D:/Programming/apache-maven
+     lch     740       1 ?        13:01:02 D:\Circumstance\java\bin\java.exe --enable-native-access=ALL-UNNAMED -classpath D:/Programming/apache-maven
+     lch     818       1 ?        13:01:04 D:\Circumstance\java\bin\java.exe --enable-native-access=ALL-UNNAMED -classpath D:/Programming/apache-maven
+cd "$HERMES_KANBAN_WORKSPACE" && set -a && . script/_deploy-common.sh && load_config && use_profile dev && set +a && export CORE_HTTP_PORT=28195 && se
+Binary file (standard input) matches
+--- images ---
+sconnect/webconsole:local dbc5d7ff9765 2026-12-26 13:16:33 +0800 CST
+sconnect/app:local 47a453d46fda 2026-12-26 13:15:40 +0800 CST
+--- host commit ---

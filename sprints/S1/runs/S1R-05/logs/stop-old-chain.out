@@ -1,0 +1,26 @@
+=== S1R-05 stop old chain 2026-12-28 15:02:30 ===
+--- kill old health monitor ---
+kill monitor pid /d/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/sprints/S1/runs/S1R-01/health-monitor.sh: D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/sprints/S1/runs/S1R-05/logs/stop-old-chain.sh: line 19: kill: `/d/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/sprints/S1/runs/S1R-01/health-monitor.sh': not a pid or valid job spec
+fail
+kill monitor pid 1499: ok
+kill stray sleep pid 9613: ok
+--- kill old 3001 vite preview ---
+kill vite pid file: D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/sprints/S1/runs/S1R-05/logs/stop-old-chain.sh: line 28: kill: `file': not a pid or valid job spec
+fail
+port 3001 after kill:   TCP    0.0.0.0:3001           0.0.0.0:0              LISTENING       9016
+--- xdev.sh down (s1015-candidate-src) ---
+[integration-executor] stopped
+[transport-mqtt-1] stopped
+[transport-http] stopped
+[core] stopped
+--- verification ---
+jps after stop:
+12720 org.codehaus.plexus.classworlds.launcher.Launcher
+19736 com.sconnect.server.SconnectServerApplication
+37560 org.gradle.launcher.daemon.bootstrap.GradleDaemon
+port check (expect 28180/28181 gone; 28195/3011 foreign remain):
+  TCP    0.0.0.0:3001           0.0.0.0:0              LISTENING       9016
+  TCP    0.0.0.0:3011           0.0.0.0:0              LISTENING       35264
+  TCP    0.0.0.0:28195          0.0.0.0:0              LISTENING       19736
+  TCP    [::]:28195             [::]:0                 LISTENING       19736
+=== end stop old chain 2026-12-28 15:02:45 ===

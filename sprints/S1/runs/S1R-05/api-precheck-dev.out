@@ -1,0 +1,19 @@
+=== S1R-05 API precheck 2026-12-28 19:36:36 base=http://localhost:28180 instance=dev-host-core(28180) src=07b92baa build_id=S1-B3-07b92baa ===
+T1 unauth run: 401 (expect 401)
+T2 unauth GET /api/auth/user: 401 (expect 401)
+T7 tenant login: token received (len 564)
+T7 run ieee9_wscc: HTTP 200 (expect 200)
+RESPONSE: converged=True run_id=59dd9b7b-b417-4ba8-9c61-7e5d1711708c buses=9
+PASS converged==true
+PASS run_id present
+PASS run_id is UUIDv4
+PASS buses count == 9
+PASS check_node bus 5
+T7 verdict: PASS (exit=0)
+T8 401-repro attempt: subsequent authenticated requests after normal login
+T8 seq=1 t=19:36:38 POST /api/simulation/run (auth): 200
+T8 seq=2 t=19:36:47 POST /api/simulation/run (auth): 200
+T8 seq=3 t=19:36:55 POST /api/simulation/run (auth): 200
+T8 seq=4 t=19:37:04 POST /api/simulation/run (auth): 200
+T8 verdict: codes above are desensitized status codes; 401 NOT reproduced if all are 200
+=== end 2026-12-28 19:37:13 ===

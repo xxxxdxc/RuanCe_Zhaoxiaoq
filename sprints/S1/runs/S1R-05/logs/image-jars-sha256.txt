@@ -1,0 +1,9 @@
+b973a34049991a9f58bb120ff2c76bca2efc066949cfb7bcde748b221684ce2a *deliverable/core/src/application/target/sconnect-4.4.1-SNAPSHOT-boot.jar
+83cd662a5c881c6a2bccddc0f1798fc9e17e4553ad34d572c41950abd5041003 *deliverable/core/src/integration/executor/target/sc-integration-executor-4.4.1-SNAPSHOT-boot.jar
+7fb990fd20a1e49fa3e23b72f5b52755ffbaaac8af4eaf9e2725757b3edf6f3c *deliverable/core/src/report/target/sc-report-4.4.1-SNAPSHOT-boot.jar
+b032bce46ca505b81a56c4e694aa0d01b7a41d76b993104badff0ec75b43ac85 *deliverable/edgeruntime/src/application/target/sc-edge-4.4.1-SNAPSHOT-boot.jar
+127b3b38e1d65459854ae2c76b07a5947dd0df2720acb97f8d28eb7281b47897 *deliverable/connectivity/src/transport/http/target/sc-http-transport-4.4.1-SNAPSHOT-boot.jar
+95d5c276e041b08be9fd055ab38117866451f3418772d405abd624823cdccf22 *deliverable/connectivity/src/transport/mqtt/target/sc-mqtt-transport-4.4.1-SNAPSHOT-boot.jar
+407e18a6128748a938c60b939541cb746fd504fbc916e2f43c187f79c4cbde20 *deliverable/connectivity/src/transport/coap/target/sc-coap-transport-4.4.1-SNAPSHOT-boot.jar
+c22b0cfa5512db157b1abe5cf325ddc4d6effb146aec0a8d6d83017da5b87206 *deliverable/connectivity/src/transport/lwm2m/target/sc-lwm2m-transport-4.4.1-SNAPSHOT-boot.jar
+461f201f602bfbcb29ddc450d5bccf7c1e3c8866c1ffaaa2ed31dfd3e58c2fa0 *deliverable/connectivity/src/transport/snmp/target/sc-snmp-transport-4.4.1-SNAPSHOT-boot.jar

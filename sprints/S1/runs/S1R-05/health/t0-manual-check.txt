@@ -1,0 +1,24 @@
+S1R-05 t0 manual health check — candidate S1-B3-07b92baa, chain 3001→28180→host kernel
+Measured 2026-12-28 19:35–19:39 (host: 廖晨皓实验机, single-host acceptance chain)
+
+[core 28180]     GET /actuator/health -> {"status":"UP"}
+                 Started SconnectServerApplication in 58.298s; Tomcat 28180; kernel warmed 19:35:26
+                 kernel = devops/.venv-sim python + s1r05-build/script/simulation/simulate_worker.py (candidate tree)
+[console 3001]   GET / -> 200; served index.html sha256 defa6285e5b562572bb0c0845f95d5d765b96b620b8d407f447852860237682e
+                 == candidate dist manifest entry (751-file dist-sha256-manifest.txt) => byte-identical candidate dist
+                 GET /api/noauth/setup/state via 3001 == direct 28180 == {"status":"READY"} (proxy verified)
+[infra]          sconnect_dev kafka-1/2/3 Up (7h), postgres/redis/cassandra/zookeeper/mailpit healthy (S1R-01 stack, untouched)
+[precheck 28180] T1 unauth run 401 / T2 unauth GET 401 (guards intact)
+                 T7 tenant login -> run ieee9_wscc: HTTP 200 converged=true run_id=59dd9b7b-b417-4ba8-9c61-7e5d1711708c
+                 (UUIDv4) buses=9 check_node bus_id=5 -> PASS; T8 4x subsequent authenticated runs all 200 (401 not reproduced)
+[via-3001]       login via 3001 -> run via 3001: HTTP 200 converged=true run_id=d1a13969-3ea3-4f24-af50-773654118ed7
+                 (UUIDv4) buses=9 bus 5 -> PASS (full chain through console preview)
+[upgrade path]   existing sconnect DB: 95 tables / sc_user 6 / admin_settings 5 / tenant 1 / device 9 unchanged
+                 across deploy+precheck (installer not invoked: xdev.sh up without --seed; data kept)
+[probes transient]
+                 28185 = clean-install probe core (candidate jar vs sconnect_s1r05ci) — live only during probe window,
+                 stopped after verification; 3011 = foreign dev server (pid 35264, untouched);
+                 28195/29090/27070 = S1-008 L4 instance (winpid 19736, kept running per its handoff, untouched)
+[guard]          health-monitor.sh armed after t0: 30-min CSV rounds (health/health-log.csv),
+                 recovery ladder L1 docker start -> L2 xdev.sh up (same candidate recipe) -> L3 console relaunch;
+                 version/instance never auto-changed; 2 consecutive failed rounds -> ALERT-WITHDRAW

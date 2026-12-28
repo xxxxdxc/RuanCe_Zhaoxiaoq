@@ -1,0 +1,10 @@
+=== S1R-05 via-3001 full chain 2026-12-28 19:38:40 base=http://localhost:3001 src=07b92baa ===
+login via 3001: token received (len 564)
+run via 3001: HTTP 200 (expect 200)
+RESPONSE: converged=True run_id=d1a13969-3ea3-4f24-af50-773654118ed7 buses=9
+PASS converged==true
+PASS run_id UUIDv4
+PASS buses count == 9
+PASS check_node bus 5
+verdict: PASS
+=== end 2026-12-28 19:38:41 ===

@@ -1,0 +1,54 @@
+=== S1R-05 clean-install probe 2026-12-28 19:38:21 ===
+[core installer] SX_PROFILE=dev SC_ENV_FILE=s1r05ci-core.env bash script/deploy/install.sh
+[install] staging data directory
+[install] resolving runtime classpath
+script/deploy/install.sh: line 65: SPRING_DATASOURCE_URL: unbound variable
+[retry 2026-12-28 19:38:54] fix: SC_ENV_FILE = copy of env/core.env + overrides (full body), same for edge
+[core installer retry] SX_PROFILE=dev SC_ENV_FILE=s1r05ci-core-full.env bash script/deploy/install.sh
+[install] staging data directory
+[install] resolving runtime classpath
+[install] running installer against jdbc:postgresql://localhost:28150/sconnect
+  _____ _     _                 ____                      _
+ |_   _| |__ (_)_ __   __ _ ___| __ )  ___   __ _ _ __ __| |
+   | | | '_ \| | '_ \ / _` / __|  _ \ / _ \ / _` | '__/ _` |
+   | | | | | | | | | | (_| \__ \ |_) | (_) | (_| | | | (_| |
+   |_| |_| |_|_|_| |_|\__, |___/____/ \___/ \__,_|_|  \__,_|
+                      |___/
+
+ ===========================================================
+ ::  ::      
+ ===========================================================
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by io.netty.util.internal.PlatformDependent0$2 (file:/C:/Users/lch/.m2/repository/io/netty/netty-common/4.1.138.Final/netty-common-4.1.138.Final.jar)
+WARNING: Please consider reporting this to the maintainers of class io.netty.util.internal.PlatformDependent0$2
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.kenai.jffi.internal.StubLoader in an unnamed module (file:/C:/Users/lch/.m2/repository/com/github/jnr/jffi/1.2.16/jffi-1.2.16.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+2026-12-28 19:39:51,275 [main] WARN  org.owasp.validator.html.Policy - The directive "noopenerAndNoreferrerAnchors" is enabled by default, but disabled in this policy. It is recommended to leave it enabled to prevent reverse tabnabbing attacks.
+2026-12-28 19:39:51,442 [main] WARN  o.h.e.jdbc.spi.SqlExceptionHelper - SQL Error: 0, SQLState: 23505
+2026-12-28 19:39:51,445 [main] ERROR o.h.e.jdbc.spi.SqlExceptionHelper - ERROR: duplicate key value violates unique constraint "tenant_profile_name_unq_key"
+  详细：Key (name)=(Isolated SConnect Rule Engine) already exists.
+2026-12-28 19:39:51,455 [main] WARN  c.s.s.s.i.DefaultSystemDataLoaderService - Tenant profile with such name already exists!
+2026-12-28 19:39:51,493 [main] ERROR c.s.server.dao.service.DataValidator - AdminSettings object is invalid: [Admin settings with such name already exists!]
+2026-12-28 19:39:51,493 [main] ERROR c.s.s.install.SconnectInstallService - Unexpected error during SConnect installation!
+com.sconnect.server.exception.DataValidationException: Admin settings with such name already exists!
+	at com.sconnect.server.dao.service.validator.AdminSettingsDataValidator.validateCreate(AdminSettingsDataValidator.java:24)
+	at com.sconnect.server.dao.service.validator.AdminSettingsDataValidator.validateCreate(AdminSettingsDataValidator.java:14)
+	at com.sconnect.server.dao.service.DataValidator.validate(DataValidator.java:68)
+	at com.sconnect.server.dao.settings.AdminSettingsServiceImpl.saveAdminSettings(AdminSettingsServiceImpl.java:69)
+	at com.sconnect.server.service.install.DefaultSystemDataLoaderService.createAdminSettings(DefaultSystemDataLoaderService.java:145)
+	at com.sconnect.server.install.SconnectInstallService.performInstall(SconnectInstallService.java:199)
+	at com.sconnect.server.SconnectInstallApplication.main(SconnectInstallApplication.java:38)
+2026-12-28 19:39:53,639 [main] ERROR c.s.s.SconnectInstallApplication - Unexpected error during SConnect installation!
+[retry2 2026-12-28 19:40:46] fix2: overrides = recomposed literal SPRING_DATASOURCE_URL/SPRING_EVENTS_DATASOURCE_URL (last-assignment-wins)
+=== live DB integrity after attempt2 misfire: verified 95 tables / sc_user 6 / admin_settings 5 / tenant 1 / device 9 / dashboard 4 / widget_type 691, core UP (installer aborted on duplicate system data, no writes) ===
+[core installer retry2] SX_PROFILE=dev SC_ENV_FILE=s1r05ci-core-full.env
+[edge installer] SX_PROFILE=dev SC_ENV_FILE=s1r05ci-edge-full.env bash script/deploy/install-edge.sh
+
+[probe core 2026-12-28 19:49:52] java -jar candidate boot jar vs sconnect_s1r05ci: boot UP on 28185 (pid 26228), /actuator/health={"status":"UP"}, /api/noauth/setup/state={"status":"ACCOUNT_REQUIRED"} (fresh-install first-run state vs live READY)
+[probe teardown] jps identity verified (26228 = sconnect-4.4.1-SNAPSHOT-boot.jar) -> TerminateProcess ok -> 28185 freed; main chain 28180 UP / 3001 200 throughout
+[probe DBs kept] sconnect_s1r05ci (90 tables, sc_user 0, admin_settings 4) / sconnect_s1r05ci_events (0) / sconnect_edge_s1r05ci (95) — safe to drop
