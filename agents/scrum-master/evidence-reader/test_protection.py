@@ -69,7 +69,7 @@ class Guard(Sandbox):
         return facts
 
     def test_public_shape_and_visibility(self):
-        facts = self.refused("service_16_rejects_active_rulesets")
+        facts = self.refused("unapproved_ruleset_revision")
         self.assertEqual(facts["classic_http"], 404)
         self.assertTrue(all(facts[k] for k in ("source_verified", "constraints_verified",
                                               "checks_verified", "review_verified")))

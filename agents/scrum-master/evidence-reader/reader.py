@@ -318,6 +318,10 @@ class Reader:
     def merge(self, signed):
         cfg, ctx, f = self.cfg["github"], self.ctx, self.files
         c = ctx["candidate"]
+        if cfg.get("guard") and not self.archived:
+            # Recheck the immutable test tip, RED replay, freeze, GREEN and
+            # architecture lint at the write boundary, not just at handoff.
+            f.test_source(self.trees, ctx, self.gh, self.pr)
         snap = f.read("pre-merge.json")
         approval, (checks, ci) = self.gh.protection(c, self.pr, f.read("ci.json"),
                                                      snap["review"]["github_review_id"])
@@ -401,7 +405,10 @@ class Reader:
             return signed
         snapshot = self.merge(signed)
         if stage == "merge":
-            return dict(snapshot=snapshot)
+            out = dict(snapshot=snapshot)
+            if self.cfg["github"].get("guard"):
+                out["github_sha256"] = delivery.digest(delivery.encode(self.cfg["github"]))
+            return out
         require(self.archived)
         receipt = f.read("merge-receipt.json")
         if stage == "merged":

@@ -202,9 +202,10 @@ def request(token, path, body=None):
 
 
 class GitHub:
-    def __init__(self, cfg, control):
-        self.cfg = cfg
-        self.token = raw(control / "reader.github").decode("ascii").strip()
+    def __init__(self, cfg, control, *, installation_token=None):
+        self.cfg, self.control = cfg, control
+        self.token = (raw(control / "reader.github").decode("ascii").strip()
+                      if installation_token is None else installation_token)
         require(re.fullmatch("[a-zA-Z0-9_]+", self.token))
         self.repo = self.get("")
         require(self.repo["id"] == cfg["repo_id"] and self.repo["full_name"] == REPO)
@@ -214,7 +215,7 @@ class GitHub:
         return request(self.token, "/repos/" + REPO + suffix)
 
     def branch(self, ref):
-        require(ref == "main" or re.fullmatch("test/[a-zA-Z0-9._-]+", ref))
+        require(ref == "main" or re.fullmatch("(?:test|feat)/[a-zA-Z0-9._-]+", ref))
         result = self.get("/git/ref/heads/" + ref)
         require(result["ref"] == "refs/heads/" + ref and result["object"]["type"] == "commit"
                 and delivery.sha(result["object"]["sha"]))
@@ -224,10 +225,10 @@ class GitHub:
         n = identity["pr"]
         require(type(n) is int and n > 0)
         pr = self.get(f"/pulls/{n}")
-        require(pr["number"] == n and pr["base"]["ref"] == "main" and pr["head"]["ref"].startswith("feat/")
+        require(type(pr["number"]) is int and type(pr["user"]["id"]) is int and pr["number"] == n and pr["base"]["ref"] == "main" and pr["head"]["ref"].startswith("feat/")
                 and pr["user"]["id"] == self.cfg["developer_id"] and pr["draft"] is False)
         for key in ("head", "base"):
-            require(pr[key]["repo"]["id"] == self.cfg["repo_id"] and pr[key]["repo"]["full_name"] == REPO
+            require(type(pr[key]["repo"]["id"]) is int and pr[key]["repo"]["id"] == self.cfg["repo_id"] and pr[key]["repo"]["full_name"] == REPO
                     and delivery.sha(pr[key]["sha"]) and pr[key]["sha"] == identity[key + "_sha"])
         if pr["merged"] is False:
             require(pr["state"] == "open" and self.main == identity["base_sha"])
@@ -245,6 +246,7 @@ class GitHub:
         for r in sorted(rows, key=lambda row: row["id"]):
             require(type(r["id"]) is int and r["id"] > 0 and
                     r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED", "PENDING", "COMMENTED"))
+            require(type(r["user"]["id"]) is int and r["user"]["id"] > 0)
             if r["state"] != "COMMENTED":
                 owners[r["user"]["id"]] = r
         review = owners[self.cfg["architect_id"]]
@@ -270,10 +272,10 @@ class GitHub:
         grants = p["restrictions"]
         require(self.repo["allow_merge_commit"] is True and self.repo["allow_auto_merge"] is False
                 and grants["users"] == grants["teams"] == [] and len(grants["apps"]) == 1
-                and grants["apps"][0]["id"] == self.cfg["writer_app_id"]
+                and type(grants["apps"][0]["id"]) is int and grants["apps"][0]["id"] == self.cfg["writer_app_id"]
                 and all(r["bypass_pull_request_allowances"][k] == [] for k in ("users", "teams", "apps"))
                 and r["dismiss_stale_reviews"] is True and r["require_last_push_approval"] is True
-                and r["required_approving_review_count"] >= 1 and checks["strict"] is True
+                and type(r["required_approving_review_count"]) is int and r["required_approving_review_count"] >= 1 and checks["strict"] is True
                 and p["required_conversation_resolution"]["enabled"] is True
                 and p["enforce_admins"]["enabled"] is True and p["allow_force_pushes"]["enabled"] is False
                 and p["allow_deletions"]["enabled"] is False)
@@ -284,13 +286,18 @@ class GitHub:
              {n: rule["app_id"] for n, rule in registered.items()})
 
     def protection(self, candidate, pr, originals, review_id):
-        """Read the complete policy and candidate twice, including when #16 must reject it."""
+        """Read the complete policy and candidate twice, including the independent writer ACL."""
         import protection
         registered = {n: rule["app_id"] for n, rule in self.cfg["checks"].items()}
 
         def snapshot():
-            facts, classic = protection.inspect(self.get, registered)
+            facts, classic = protection.inspect(self.get, registered, self.cfg)
             reasons = facts["reasons"]
+            if self.cfg.get("guard") is not None:
+                # The packaged pin is an upper bound. Removing or revoking the live
+                # approval takes effect without waiting for a binary rebuild.
+                same(decode(raw(self.control / "main-guard.json")), self.cfg["guard"])
+                require(self.get("")["delete_branch_on_merge"] is False)
             if classic is not None:
                 try:
                     self.classic(classic)
@@ -329,7 +336,8 @@ class GitHub:
         # GitHub association SHA and the runner's actual checkout may differ.
         expected, runs = [], []
         queried = {}
-        for name, rule in self.cfg["checks"].items():
+        for name in sorted(self.cfg["checks"]):
+            rule = self.cfg["checks"][name]
             key, binding = rule["checkout"], rule["association"]
             require({key, binding} <= {"head_sha", "tested_sha"})
             sha = identity[binding]

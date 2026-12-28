@@ -40,6 +40,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Exercise Windows pipe and synthetic merge decisions
+      - name: Exercise Windows pipe, disabled writes and child process
         shell: pwsh
         run: ./agents/scrum-master/merge-service/merge.tests.ps1
