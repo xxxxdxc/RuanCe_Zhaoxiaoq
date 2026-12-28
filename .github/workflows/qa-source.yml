@@ -1,0 +1,43 @@
+name: QA test source
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  qa-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify PR source with base rules (no execution of RED commands)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          TARGET: ${{ github.base_ref }}
+          SOURCE: ${{ github.head_ref }}
+        shell: bash
+        run: |
+          rules="$RUNNER_TEMP/qa-rules"
+          mkdir -p "$rules"
+          git archive "$BASE" script/check standards/schemas | tar -x -C "$rules"
+          if [[ ! -f "$rules/script/check/tdd_source.py" ]]; then
+            # Bootstrap only while introducing this check in a governance PR.
+            git diff --quiet "$BASE...$HEAD_SHA" -- deliverable script ':!script/check' ':!script/governance'
+            echo "Base has no source check yet. No product check claimed."
+          else
+            python3 -B "$rules/script/check/tdd_source.py" source --base "$BASE" \
+              --head "$HEAD_SHA" --base-ref "$TARGET" --head-ref "$SOURCE"
+          fi
+      - name: Exercise isolated Git fixtures
+        run: |
+          if [[ -f script/check/tdd_source.py ]]; then
+            python3 -B script/check/tdd_source_test.py -v
+          elif [[ -f "$RUNNER_TEMP/qa-rules/script/check/tdd_source.py" ]]; then
+            python3 -B "$RUNNER_TEMP/qa-rules/script/check/tdd_source_test.py" -v
+          else
+            echo "Governance bootstrap only. Neither revision has the QA source suite."
+          fi

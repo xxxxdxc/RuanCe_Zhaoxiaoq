@@ -1,6 +1,6 @@
 # 离线快照检查
 
-在与 Profile 同版本的仓库根目录执行。只读取 JSON 和仓库内已有检查脚本及 schema。用 PowerShell 7.4 以上运行，从已批准来源核验后整理快照，运行命令及 stdout 记入轮次运行证据。
+在与 Profile 同版本的仓库根目录执行。候选版本核验另读本地 Git 和构建证据。用 PowerShell 7.4 以上运行，从已批准来源核验后整理快照，运行命令及 stdout 记入轮次运行证据。
 
 ```powershell
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate baseline-start -Snapshot <快照路径>
@@ -32,3 +32,29 @@ pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate retrospective -
 | retrospective | `sprint`、`retrospective_ref`、`report_ref`、`improvement`。改进含 id、owner、issue_ref、baseline_version、changed_version、baseline_input、changed_input、baseline_environment、changed_environment、before_ref、after_ref、decision（adopted/reverted/redesign）。S1–S3 另需顶层 `next_sprint`，改进需 followup_sprint、followup_ref。S4 提供顶层 `final_review_ref`。 |
 
 开始前确认选择的是当次实际来源。快照检查只比较输入时间顺序及版本，现场每次判定都重新读取实时来源。旧 run、旧签署、已取消审批或无法验证的必选检查均应在录入前阻塞。公开产物使用脱敏示例，快照原件按授权存放。
+
+## 候选版本核验
+
+SDP 3.4、6.5 与 7.2–7.4。使用获批版本的检查脚本，在实际 `tested_sha` 的干净独立检出根目录运行，证据和产物放在检出外。DevOps 送达或接收前可用空 receipt 做版本预检，输出 `VERSION_ONLY`。SM 取得真实回执后将下面的 `candidate` 换为 `handoff` 复查。任一失败先保留原记录，退给对应交付人纠正，重新评审受影响的输入。
+
+```powershell
+pwsh -NoProfile -File <获批检查目录>/check.ps1 -Gate candidate -Snapshot <build快照> -BuildPlan <输入清单>
+pwsh -NoProfile -File <获批检查目录>/check.ps1 -Gate candidate -Snapshot <retest快照> -BuildPlan <同一清单> -BuildDir <构建目录> -Artifact <实际交付包>
+pwsh -NoProfile -File agents/scrum-master/checks/candidate.tests.ps1
+```
+
+两阶段都沿用 handoff 快照、交接方向和证据核对。各自从以下来源取得输入，不能用构建方列出的已完成卡反推范围。
+
+* SM 从当前 PR 回读 `current_head`、`current_base`。快照中的 `build_task` 含构建卡 `task_id` 和 `dependencies`，按计划与看板列全本次成果依赖，含间接依赖和追加修复。每项含 `task_id`，开发卡用 `kind=development`、`commit_sha`，测试卡用 `kind=red`、`revision` 和 `test_sha`，排除卡附独立核实的 `approval_ref`。
+* Architect 在评审交接中指定 JSON 附件 `-BuildPlan`，包含 `task_id`、`sprint`、`head_sha`、`base_sha`、`tested_sha`、`required_inputs`、`excluded_inputs`。两个信封的 `artifacts` 都附原文件的 `sha256:<64位小写十六进制>`。每张依赖卡恰好出现一次。排除项写 `task_id`、`reason` 和同一 `approval_ref`，无排除时用空数组。
+* 必需项至少含开发和测试各一张。开发项写 `task_id`、`commit_sha`、`files`，逐件用仓库相对路径 `path` 和原始 Git blob 字节的 SHA-256 `digest`。测试项写 `task_id`、`revision` 和原版 [freeze](../../../templates/handoff/freeze.template.json) 对象。提交须进入已评审 head。所有列明文件须在集成提交保持内容和模式；若有意替换，先协调新版本、更新交接并重审。检查仅覆盖清单路径，无法识别未声明的文件或其他文件对功能的影响。
+
+build 的 `input_ref` 为 `tested_sha`，不要求预填产物。retest 的 `input_ref` 为 `S<轮次>-B<正序号>-<tested_sha前7位>`，另从 PR 回读整数 `current_pr`。交付目录 `builds/<build_id>/` 含原 [candidate.json](../../../templates/evidence/candidate.template.json) 与 [manifest.md](../../../templates/sprint/manifest.md)。清单中单独保留以下三行，按实际归档字节生成，分别绑定完整候选标识、同版输入和代码树。
+
+```text
+candidate_sha256: sha256:<candidate.json 摘要>
+plan_sha256: sha256:<输入清单摘要>
+tested_tree: <git rev-parse HEAD^{tree} 输出>
+```
+
+核算实际交付包的 `artifact_hash`。多件产物随包附逐件校验清单，现场另核镜像及逐件摘要。离线检查无法证明看板和审批来源、任务清单完整性、修订最新性、构建号未复用或构建过程真实。须现场回读并核实，缺证保持阻塞。独立 QA、李佳雨人工验收和 SM 受保护合并仍按 SDP 执行。
