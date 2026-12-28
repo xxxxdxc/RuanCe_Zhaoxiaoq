@@ -11,7 +11,7 @@ from pip._vendor import distlib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-MODULES = (HERE / "reader.py", HERE / "providers.py", HERE / "originals.py",
+MODULES = (HERE / "reader.py", HERE / "reader_sources.py", HERE / "originals.py", HERE / "protection.py",
            ROOT / "script/governance/profile_gate.py", ROOT / "script/check/freeze.py",
            ROOT / "script/check/tdd_source.py", HERE.parent / "s1/delivery.py",
            HERE.parent / "s1/resume.py", ROOT / "agents/qa/checks/acceptance.py")

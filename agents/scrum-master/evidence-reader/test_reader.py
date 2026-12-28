@@ -25,7 +25,7 @@ import test_acceptance
 import tdd_source_test
 import delivery
 import resume
-from providers import board, file_digest, REPO
+from reader_sources import board, file_digest, REPO
 
 encode, digest = delivery.encode, delivery.digest
 
@@ -46,7 +46,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         result = self.server.pages.get(self.path)
-        self.send_response(404 if result is None else 200)
+        self.send_response(result if type(result) is int else 404 if result is None else 200)
         self.end_headers()
         self.wfile.write(encode(result))
 
@@ -155,7 +155,7 @@ class Sandbox(unittest.TestCase):
         original = package.launcher
 
         def isolated(modules):
-            modules["providers.py"] = modules["providers.py"].replace(
+            modules["reader_sources.py"] = modules["reader_sources.py"].replace(
                 b'HTTPSConnection("api.github.com", timeout=6)',
                 b'__import__("http.client").client.HTTPConnection("127.0.0.1", ' + self.port.encode() + b')')
             return original(modules)

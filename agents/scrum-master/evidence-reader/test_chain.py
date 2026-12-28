@@ -322,6 +322,20 @@ class Chain(Sandbox):
         self.assertEqual(prior["merge_sha"], self.commit)
         self.pages[self.prefix + "/rules/branches/main?per_page=100"] = [{"type": "pull_request"}]
         self.blocked(merge)
+        # Exercise the installed reader's denial channel with the real project rule shape.
+        from test_protection import guard
+        import protection
+        rules, detail = guard()
+        self.pages[self.prefix + protection.RULES] = rules
+        self.pages[self.prefix + protection.DETAIL] = detail
+        self.pages.pop(self.prefix + protection.CLASSIC)
+        result = subprocess.run([self.exe], input=encode(dict(merge, nonce="e"*32)),
+                                capture_output=True, timeout=60)
+        self.assertEqual((result.returncode, result.stdout), (1, b""))
+        facts = json.loads(result.stderr.removeprefix(b"READER_BLOCKED "))
+        self.assertEqual(facts["classic_http"], 404)
+        self.assertIn("runner_registry_mismatch", facts["reasons"])
+        self.assertIn("service_16_rejects_active_rulesets", facts["reasons"])
         self.pages[self.prefix + "/rules/branches/main?per_page=100"] = []
         self.rows[-2]["created_by"]["id"] = "ou_a"
         self.blocked(acceptance)

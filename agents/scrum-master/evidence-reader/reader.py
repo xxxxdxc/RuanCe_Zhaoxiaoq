@@ -10,8 +10,9 @@ import time
 
 import delivery
 import profile_gate
+import protection
 import tdd_source
-from providers import (Feishu, GitHub, board, checked, checkout, decode, file_digest, git, instant,
+from reader_sources import (Feishu, GitHub, board, checked, checkout, decode, file_digest, git, instant,
                        raw, require, same, tool_digest)
 
 # The two packaged upstream modules insert their source-layout directories.
@@ -317,9 +318,9 @@ class Reader:
     def merge(self, signed):
         cfg, ctx, f = self.cfg["github"], self.ctx, self.files
         c = ctx["candidate"]
-        self.gh.protection()
-        approval = self.gh.review(self.pr)
-        checks, ci = self.gh.ci(c, f.read("ci.json"))
+        snap = f.read("pre-merge.json")
+        approval, (checks, ci) = self.gh.protection(c, self.pr, f.read("ci.json"),
+                                                     snap["review"]["github_review_id"])
         lock = f.read("writer.json")
         auth = self.lark.read(self.sprint + "/merge", self.pins, "leader")
         same(auth, dict(candidate=c, actor=cfg["actor"], decision="approved", ref=auth["ref"],
@@ -333,7 +334,6 @@ class Reader:
         require(lock["installation_id"] == cfg["installation_id"] and lock["exclusive"] is True
                 and lock["expected_head"] == c["head_sha"] and lock["base"] == c["base_sha"]
                 and lock["start"] <= when < lock["expires"] and lock["authorization_ref"] == auth["ref"])
-        snap = f.read("pre-merge.json")
         require(self.pins[self.sprint + "/acceptance"]["modified"] <= self.pins[self.sprint + "/merge"]["modified"]
                 <= instant(snap["observed_at"]) * 1000)
         if self.archived:
@@ -476,6 +476,9 @@ def main(path, pin):
         require(len(data) <= 1048576)
         reply = Reader(parse(data), *configure(path, pin)).respond(data)
         sys.stdout.buffer.write(delivery.encode(reply))
+    except protection.Denied as error:
+        print("READER_BLOCKED", json.dumps(error.facts, sort_keys=True), file=sys.stderr)
+        raise SystemExit(1) from None
     except Exception:
         print("READER_BLOCKED", file=sys.stderr)
         raise SystemExit(1) from None

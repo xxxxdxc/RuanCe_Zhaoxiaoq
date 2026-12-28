@@ -12,7 +12,7 @@ import delivery
 import freeze
 import tdd_source
 import acceptance
-from providers import checkout, decode, file_digest, git, raw, require, same, checked
+from reader_sources import checkout, decode, file_digest, git, raw, require, same, checked
 
 
 class Originals:

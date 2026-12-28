@@ -1,4 +1,4 @@
-"""Read-only adapters. No endpoints, shell fragments, credentials or paths from a request."""
+"""Read-only SConnect adapters. No endpoints, commands, credentials or paths from a request."""
 from contextlib import closing
 from datetime import datetime
 import hashlib
@@ -179,14 +179,23 @@ class Feishu:
         return decode(content)
 
 
+class ResponseError(ValueError):
+    def __init__(self, status):
+        self.status = status
+        super().__init__("GitHub read failed")
+
+
 def request(token, path, body=None):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "SConnect-Evidence-Reader",
-               "Authorization": "Bearer " + token, "Cache-Control": "no-cache",
-               "Content-Type": "application/json"}
+               "Cache-Control": "no-cache", "Content-Type": "application/json"}
+    if token is not None:
+        headers["Authorization"] = "Bearer " + token
     with closing(HTTPSConnection("api.github.com", timeout=6)) as conn:
         conn.request("GET" if body is None else "POST", path, body, headers)
         res = conn.getresponse()
-        require(res.status == 200 and "next" not in res.getheader("Link", ""))
+        if res.status != 200:
+            raise ResponseError(res.status)
+        require("next" not in res.getheader("Link", ""))
         data = res.read(LIMIT + 1)
         require(len(data) <= LIMIT)
         return decode(data)
@@ -232,11 +241,16 @@ class GitHub:
     def review(self, pr):
         rows = self.get(f"/pulls/{pr['number']}/reviews?per_page=100")
         owners = {}
-        for r in rows:
+        require(len({r["id"] for r in rows}) == len(rows) < 100)
+        for r in sorted(rows, key=lambda row: row["id"]):
+            require(type(r["id"]) is int and r["id"] > 0 and
+                    r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED", "PENDING", "COMMENTED"))
             if r["state"] != "COMMENTED":
                 owners[r["user"]["id"]] = r
         review = owners[self.cfg["architect_id"]]
         require(review["state"] == "APPROVED" and review["commit_id"] == pr["head"]["sha"]
+                and review["user"]["id"] != pr["user"]["id"]
+                and review["user"]["login"] not in (self.cfg["actor"], pr["user"]["login"])
                 and not any(r["state"] in ("CHANGES_REQUESTED", "PENDING") for r in owners.values()))
         query = """query($n:Int!){repository(owner:"xxxxdxc",name:"RuanCe_Zhaoxiaoq"){
           pullRequest(number:$n){headRefOid reviewDecision reviewThreads(first:100){
@@ -251,10 +265,7 @@ class GitHub:
                 and all(t["isResolved"] is True for t in threads["nodes"]))
         return review
 
-    def protection(self):
-        # Preserve the classic-only #16 boundary. Never infer a writer lock from a Ruleset.
-        same(self.get("/rules/branches/main?per_page=100"), [])
-        p = self.get("/branches/main/protection")
+    def classic(self, p):
         r, checks = p["required_pull_request_reviews"], p["required_status_checks"]
         grants = p["restrictions"]
         require(self.repo["allow_merge_commit"] is True and self.repo["allow_auto_merge"] is False
@@ -272,6 +283,48 @@ class GitHub:
         same({c["context"]: c["app_id"] for c in checks["checks"]},
              {n: rule["app_id"] for n, rule in registered.items()})
 
+    def protection(self, candidate, pr, originals, review_id):
+        """Read the complete policy and candidate twice, including when #16 must reject it."""
+        import protection
+        registered = {n: rule["app_id"] for n, rule in self.cfg["checks"].items()}
+
+        def snapshot():
+            facts, classic = protection.inspect(self.get, registered)
+            reasons = facts["reasons"]
+            if classic is not None:
+                try:
+                    self.classic(classic)
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    reasons.append("classic_requirements_failed")
+            if self.repo["allow_merge_commit"] is not True or self.repo["allow_auto_merge"] is not False:
+                reasons.append("repository_merge_policy")
+            approval, ci = None, None
+            try:
+                same(self.branch("main"), self.main)
+                same(self.pull(candidate), pr)
+            except (KeyError, TypeError, ValueError):
+                reasons.append("main_or_pr_changed")
+            try:
+                approval = self.review(pr)
+                same(approval["id"], review_id)
+                facts["review_verified"] = True
+            except (KeyError, TypeError, ValueError):
+                reasons.append("architect_approval_unverified")
+            try:
+                ci = self.ci(candidate, originals)
+                facts["checks_verified"] = True
+            except (KeyError, TypeError, ValueError):
+                reasons.append("latest_checks_unverified")
+            return facts, approval, ci
+
+        first = snapshot()
+        facts, approval, ci = second = snapshot()
+        if first != second:
+            facts["reasons"].append("protection_or_candidate_changed")
+        if facts["reasons"]:
+            raise protection.Denied(facts)
+        return approval, ci
+
     def ci(self, identity, originals):
         # GitHub association SHA and the runner's actual checkout may differ.
         expected, runs = [], []
@@ -283,10 +336,11 @@ class GitHub:
             require(delivery.sha(sha))
             if sha not in queried:
                 page = self.get(f"/commits/{sha}/check-runs?filter=latest&per_page=100")
-                require(0 < len(page["check_runs"]) == page["total_count"] <= 100)
+                require(0 < len(page["check_runs"]) == page["total_count"] < 100)
                 queried[sha] = page["check_runs"]
             check, = [r for r in queried[sha] if r["name"] == name]
-            require(check["head_sha"] == sha and check["app"]["id"] == rule["app_id"]
+            require(type(check["id"]) is int and check["id"] > 0 and check["head_sha"] == sha
+                    and type(check["app"]["id"]) is int and check["app"]["id"] == rule["app_id"]
                     and check["status"] == "completed" and check["conclusion"] == "success")
             row = originals[name]
             same(row, dict(github_check_id=check["id"], github_check_sha=sha, checkout_sha=identity[key],
