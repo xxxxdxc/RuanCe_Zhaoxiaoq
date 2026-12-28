@@ -70,8 +70,29 @@ if ($Action -eq "start") {
     }
 
     Write-Host "[$Name] starting (module $($spec.Module))"
+    # git-commit-id cannot resolve HEAD in a linked worktree checkout (S1-004
+    # run 8, defect D4b) and aborts the start. Skip the plugin there;
+    # $env:MAVEN_GITCOMMITID_SKIP (true|false) overrides the detection.
+    $gitcommitidArgs = @()
+    if ($env:MAVEN_GITCOMMITID_SKIP -eq 'true') {
+        $gitcommitidArgs = @('-Dmaven.gitcommitid.skip=true')
+    } elseif ($null -eq $env:MAVEN_GITCOMMITID_SKIP -or $env:MAVEN_GITCOMMITID_SKIP -eq '') {
+        $gitDir = & git -C $root rev-parse --absolute-git-dir 2>$null
+        $commonDir = & git -C $root rev-parse --git-common-dir 2>$null
+        if ($LASTEXITCODE -eq 0 -and $gitDir -and $commonDir) {
+            if ([System.IO.Path]::IsPathRooted($commonDir)) {
+                $commonPath = $commonDir
+            } else {
+                $commonPath = (Resolve-Path (Join-Path $root $commonDir)).Path
+            }
+            if (($gitDir -replace '/', '\') -ne ($commonPath -replace '/', '\')) {
+                $gitcommitidArgs = @('-Dmaven.gitcommitid.skip=true')
+            }
+        }
+    }
     $arguments = @(
-        "-f", $spec.Pom, "-pl", $spec.Module, "spring-boot:run",
+        "-f", $spec.Pom, "-pl", $spec.Module, "spring-boot:run"
+    ) + $gitcommitidArgs + @(
         "-Dspring-boot.run.jvmArguments=-XX:+UseZGC -XX:+ExitOnOutOfMemoryError $($spec.Heap)"
     )
     $proc = Start-Process -FilePath "mvn" -ArgumentList $arguments -NoNewWindow -PassThru `

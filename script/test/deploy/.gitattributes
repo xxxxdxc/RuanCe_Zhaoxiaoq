@@ -1,0 +1,5 @@
+# QA freeze assets (S1-012): keep byte-stable so freeze digests survive
+# checkouts under core.autocrlf=true (Windows). Scope: this directory only.
+*.sh text eol=lf
+*.out text eol=lf
+*.md text eol=lf

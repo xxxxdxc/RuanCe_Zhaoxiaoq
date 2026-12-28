@@ -1,0 +1,31 @@
+=== A/B/H: containers profile, fresh databases ===
+PASS  A1 seed exits 0
+PASS  H1 core installer invoked exactly once
+FAIL  A2 edge installer invoked exactly once (expected [1], got [0])
+FAIL  B1 edge classpath is the edge module (cp: )
+FAIL  C1 edge installer given an existing --install.data_dir (got: )
+FAIL  C2 (skipped: no stage)
+FAIL  C3 (skipped: no stage)
+FAIL  C4 (skipped: no stage)
+FAIL  C5 (skipped: no stage)
+FAIL  C6 (skipped: no stage)
+FAIL  C7 (skipped: no stage)
+FAIL  D1 edge installer targets sconnect_edge on the containers port (expected [jdbc:postgresql://localhost:28250/sconnect_edge], got [])
+FAIL  E1 sconnect_edge reports installed (queue table marker) (missing: /tmp/s1017-edge-schema.YdXhfX/state/db/sconnect_edge/queue)
+PASS  F1 second seed exits 0
+PASS  F2 second seed runs no installer (idempotent)
+=== G: core database initialised, edge database empty ===
+PASS  G1 seed exits 0
+PASS  G2 core installer not invoked again
+FAIL  G3 edge installer invoked (expected [1], got [0])
+=== D-dev: dev profile, fresh databases ===
+PASS  D2 dev seed exits 0
+FAIL  D3 edge installer targets sconnect_edge on the dev port (expected [jdbc:postgresql://localhost:28150/sconnect_edge], got [])
+FAIL  D4 dev seed installs the edge schema (expected [1], got [0])
+
+=== summary: 7 passed, 14 failed ===
+seed stdout: /tmp/s1017-edge-schema.YdXhfX/state/seed.out
+seed stderr: /tmp/s1017-edge-schema.YdXhfX/state/seed.err
+java log:    /tmp/s1017-edge-schema.YdXhfX/state/java.log
+sandbox kept for inspection: /tmp/s1017-edge-schema.YdXhfX
+EXIT=1

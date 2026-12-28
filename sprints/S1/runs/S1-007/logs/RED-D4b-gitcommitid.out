@@ -1,0 +1,9 @@
+warning: in the working copy of 'script/xaccount', LF will be replaced by CRLF the next time Git touches it
+== D4b: linked worktree checkout (this repo) must skip git-commit-id
+  FAIL worktree start passes -Dmaven.gitcommitid.skip=true
+== D4b: normal checkout must not skip
+  ok   normal checkout starts without the gitcommitid skip flag
+== D4b: MAVEN_GITCOMMITID_SKIP overrides the detection
+  FAIL MAVEN_GITCOMMITID_SKIP=true forces the skip flag in a normal repo
+  ok   MAVEN_GITCOMMITID_SKIP=false disables the skip flag in a worktree
+script/test/deploy/run-gitcommitid.test.sh: 2 assertion(s) failed

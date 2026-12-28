@@ -1,0 +1,25 @@
+{
+  "test_sha": "7bfd45e647ee350b6307f23fe132cf939beea005",
+  "files": [
+    {
+      "path": "script/test/deploy/build-gitcommitid.test.sh",
+      "digest": "sha256:2c7d6382cc5185e443edc7ac932fca5f36dd3bb6ec31e492dd106c7f8362c66b"
+    },
+    {
+      "path": "script/test/deploy/.gitattributes",
+      "digest": "sha256:5342d541ca10b21923c99be951f6c89ae0e12ad83a8ae6a9de0a015d26546d3d"
+    }
+  ],
+  "test_ids": [
+    "core build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree",
+    "edgeruntime build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree",
+    "connectivity build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree",
+    "webconsole build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree",
+    "core build.sh passes no gitcommitid skip flag in a normal checkout",
+    "MAVEN_GITCOMMITID_SKIP=false in a linked worktree removes the skip flag (core)",
+    "MAVEN_GITCOMMITID_SKIP=true in a normal checkout forces the skip flag (core)"
+  ],
+  "discovery_command": "bash script/test/deploy/build-gitcommitid.test.sh --list",
+  "run_command": "bash script/test/deploy/build-gitcommitid.test.sh",
+  "reference_version": "语义冻结自 S1-011 架构决定（t_f008ffce comment_id 17，2026-12-25）：四份 deliverable/{core,connectivity,webconsole,edgeruntime}/script/build.sh 在 linked worktree（git rev-parse --path-format=absolute --git-dir ≠ --git-common-dir）内为 mvn 追加 -Dmaven.gitcommitid.skip=true，MAVEN_GITCOMMITID_SKIP=true|false 显式覆盖优先，普通检出无该参数；与 feat/s1-007-deploy-chain-fixes @2c9b40a script/deploy/run.sh:62 gitcommitid_skip_args() 语义一致（只读参照）。基线 185efeda5fbf2e2630b4aac1e62ce420a00a772a；测试环境 git 2.56.1.windows.1 + MSYS bash（mvn 为 stub，不触 Java/JDK/Maven 版本）；RED 判据：7 断言中 5 失败（worktree 场景 4 + override true 场景 1），exit 1，失败断言点名缺失行为（见 sprints/S1/runs/S1-012/run-1.md 与 logs/RED1-frozen-test.out、logs/RED2-real-mvn-application-worktree.out）"
+}

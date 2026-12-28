@@ -40,13 +40,21 @@ set -a
 # shellcheck disable=SC1091
 . "$deploy_dir/deploy.env"
 set +a
-# deploy.env declares every host-side port as D_INFRA_*; core.env refers to them
-# without the prefix and falls back to the container-internal default (5432, 9042)
-# when they are absent. Copy them all across rather than listing them one by one -
-# the installer talks to Postgres and Cassandra, and missing either one hangs.
-for _v in $(compgen -v 2>/dev/null | grep '^D_INFRA_' || true); do
-  export "${_v#D_}=${!_v}"
+# deploy.env declares every host-side port twice, one block per instance:
+# C_INFRA_* (demo stack, 282xx) and D_INFRA_* (development stack, 281xx).
+# core.env refers to the unprefixed names and falls back to the
+# container-internal defaults (5432, 9042) when they are absent, so the mapping
+# must pick the block that matches the instance being installed. xinfra.sh
+# exports SX_PROFILE (containers|dev) before calling this script; a standalone
+# run keeps the historical dev mapping.
+case "${SX_PROFILE:-dev}" in
+  containers) _infra_prefix=C_ ;;
+  *)          _infra_prefix=D_ ;;
+esac
+for _v in $(compgen -v 2>/dev/null | grep "^${_infra_prefix}INFRA_" || true); do
+  export "${_v#"$_infra_prefix"}=${!_v}"
 done
+unset _infra_prefix _v
 export INFRA_PG_HOST="${INFRA_PG_HOST:-localhost}"
 export INFRA_CASSANDRA_HOST="${INFRA_CASSANDRA_HOST:-127.0.0.1}"
 set -a

@@ -1,0 +1,1 @@
+failed to read D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\developer\script\deploy\.generated\env\transport-lwm2m.env: line 8: unexpected character "(" in variable name "COMMONPROGRAMFILES(X86)=C:\\Program Files (x86)\\Common Files"

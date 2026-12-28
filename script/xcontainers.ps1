@@ -91,7 +91,9 @@ function Invoke-Build {
     if (-not (Test-JarsReady)) { Stop-WithError "boot jars missing - run 'bash script/build.sh' first" }
 
     Write-Log "building $($env:APP_IMAGE)"
-    & docker build -f (Join-Path $SxDeploy 'image/app.Dockerfile') -t $env:APP_IMAGE $SxRoot
+    # JRE_IMAGE must be handed to the build explicitly: the Dockerfile default
+    # is 21-jre, the configuration pins 25-jre (S1-004 run 8, defect D1).
+    & docker build --build-arg "JRE_IMAGE=$($env:JRE_IMAGE)" -f (Join-Path $SxDeploy 'image/app.Dockerfile') -t $env:APP_IMAGE $SxRoot
     if ($LASTEXITCODE -ne 0) { Stop-WithError 'app image build failed' }
 
     $dist = Join-Path $SxRoot 'deliverable/webconsole/src/apps/console/dist'

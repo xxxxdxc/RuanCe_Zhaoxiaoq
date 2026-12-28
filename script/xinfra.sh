@@ -170,22 +170,54 @@ database_initialised() {
   esac
 }
 
+# Same guard, same non-idempotence, for the edge runtime's own database: its
+# schema is installed by script/deploy/install-edge.sh (ScEdgeInstallApplication),
+# and the edge queries the `queue` table at startup, so a fresh environment must
+# not start the edge container before this reports installed (S1-015: the edge
+# database stayed at 0 tables because nothing in the chain ever ran the edge
+# installer). Guarded on the `queue` table, which only the edge schema defines
+# in that database.
+edge_database_initialised() {
+  local container out
+  container="$(infra_container postgres)"
+  out="$(docker exec "$container" psql -U "$INFRA_PG_USER" -d sconnect_edge -tAc \
+    "select case when to_regclass('public.queue') is null then 'empty' else 'ready' end" 2>/dev/null || true)"
+  [ "$out" = "ready" ]
+}
+
 do_seed() {
   require_infra
   local app_dir="$SX_ROOT/deliverable/core/src/application"
 
+  # Core and edge databases are guarded independently: a core database that is
+  # already installed must not block the edge schema from being installed (the
+  # live S1-015 situation — core seeded, edge schema never installed).
   if database_initialised; then
     log "database of $SX_PROFILE already contains an installation — nothing to do"
-    log "to rebuild from scratch: bash script/xinfra.sh --profile=$SX_PROFILE reset --up --seed"
-    return 0
+  else
+    if [ ! -d "$app_dir/target/classes" ]; then
+      log "core is not compiled yet — building it first (this takes a few minutes)"
+      bash "$SX_ROOT/deliverable/core/script/build.sh"
+    fi
+    log "running installer (schema + system data) against localhost:$INFRA_PG_PORT"
+    SC_ENV_FILE="$SX_ENV_DIR/core.env" bash "$SX_DEPLOY/install.sh"
   fi
 
-  if [ ! -d "$app_dir/target/classes" ]; then
-    log "core is not compiled yet — building it first (this takes a few minutes)"
-    bash "$SX_ROOT/deliverable/core/script/build.sh"
+  # The edge schema rides the same seed: the edge queries its `queue` table at
+  # startup, so seeding only the core database still crash-loops the edge
+  # container on a fresh environment (S1-015).
+  local edge_app_dir="$SX_ROOT/deliverable/edgeruntime/src/application"
+  if edge_database_initialised; then
+    log "edge database sconnect_edge already contains its schema — nothing to do"
+  else
+    if [ ! -d "$edge_app_dir/target/classes" ]; then
+      log "edgeruntime is not compiled yet — building it first (this takes a few minutes)"
+      bash "$SX_ROOT/deliverable/edgeruntime/src/build.sh"
+    fi
+    log "running edge installer (schema + system data) against localhost:$INFRA_PG_PORT/sconnect_edge"
+    SC_ENV_FILE="$SX_ENV_DIR/edge.env" bash "$SX_DEPLOY/install-edge.sh"
   fi
-  log "running installer (schema + system data) against localhost:$INFRA_PG_PORT"
-  SC_ENV_FILE="$SX_ENV_DIR/core.env" bash "$SX_DEPLOY/install.sh"
+
   log "next: the administrator account and the demo content are created by the"
   log "      application layer once core is up (xcontainers.sh up --seed)"
 }

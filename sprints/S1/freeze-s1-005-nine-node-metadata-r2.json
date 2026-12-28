@@ -1,0 +1,99 @@
+{
+  "test_sha": "17b237db17d5ab94bb3de197951b87858930f655",
+  "revision_of": {
+    "original_test_sha": "0e4e5810531e46862556c0e57d53bf5ec24a6d7c",
+    "original_manifest": "sprints/S1/freeze-s1-005-nine-node-metadata.json",
+    "reason": "S1-016 复测（t_b99a1fac）发现 r1 E2E SC29 最后一条断言（旧 Bus 5 原始精度 336.5379 应保留供核对）把查找范围限定在 #simulation-preview .result-grid，而该文本由基线即有的 helper 行（.result-grid 兄弟节点）承载，断言对基线与候选 DOM 均不可满足——测试缺陷（定位器范围错误），非实现缺陷（探针实证候选页面在 helper 行保留原始精度，与基线一致）。按修订流程出新 test_sha；仅放宽该条断言查找范围至预览区级别，其余断言、全部用例与其余 6 个冻结文件零修改。",
+    "defect_evidence": "sprints/S1/runs/S1-016/（run-1.md §5、logs/SC29-defect-probe.out、logs/L5-e2e-tap.out、logs/L5-e2e-tap-r2.out）"
+  },
+  "files": [
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/service/simulation/SimulationServiceContractTest.java",
+      "digest": "sha256:8f58bfaee9386bedd5ede1b8f8b8be46fc3a7ec0406a3e283c52188045b90d1e"
+    },
+    {
+      "path": "script/simulation/test_nine_node_reference.py",
+      "digest": "sha256:5dd57b2f159d1f5fb99de3ed492ea7781d9a6186ff1e8f66be51522e0d8c891b"
+    },
+    {
+      "path": "script/test/simulation-nine-node.test.mjs",
+      "digest": "sha256:2d614286e1be202099419812577b636407de09f45286cc80e7aeea2bedc17dd5"
+    },
+    {
+      "path": "script/test/simulation-nine-node-api.test.mjs",
+      "digest": "sha256:aa1e7f5d85ddff1a018ec23d11e0671de64dc467f87ff7df8deb1761a16fea15"
+    },
+    {
+      "path": "script/test/ui/simulation-nine-node.e2e.mjs",
+      "digest": "sha256:9981734ff551099b7a220b48d120543379b9fe3c8c1ed443af5719275bf566b5"
+    },
+    {
+      "path": "script/test/run.sh",
+      "digest": "sha256:ca594c354a0d10e46a068bc1309d204afb2eb3964bda90efdc6f98a7b827f3a0",
+      "note": "blob 摘要为 test_sha 0e4e581 冻结值；候选树 f903e4a 上该文件含 S1-007 合法 hunks（e549954c…），冻结断言命令零影响（S1-016 run-1.md §0）"
+    },
+    {
+      "path": "deliverable/core/src/application/src/main/resources/simulation/ieee9_wscc.json",
+      "digest": "sha256:a95ab080fff82eeca71ec67005f9497cad9b78f2756b5d4d57bd01fdd6450cb6"
+    }
+  ],
+  "test_ids": [
+    "成功运行把全部九个节点结果交给页面（AC01/AC02）",
+    "成功响应必须包含 UUID v4 格式的 run_id（PBI-004/AC01）",
+    "run_id 缺失或非 UUID v4 格式必须拒绝（PBI-004/AC01）",
+    "未收敛响应也必须包含 run_id（PBI-004/AC02）",
+    "接口数组乱序时仍按 id 识别，不依赖数组下标（SC04）",
+    "buses 行没有 unit 字段是合法既有结构，不因此拒绝（SC13-01）",
+    "缺项：缺 Bus 1/5/9 或整个 buses 缺失都拒绝（SC09）",
+    "九行但编号重复/越界/类型错误必须拒绝（SC10）",
+    "非法电压不得被当作成功结果（SC11）",
+    "check_node 必须与 buses 中 Bus 5 一致（SC13）",
+    "成功标记、算例标识和固定 60 Hz 必须严格匹配（SC12）",
+    "未收敛响应即使附带 buses 也不是成功结果（SC08）",
+    "页面状态持有九节点结果，坏响应进入错误态而不是成功态（AC05）",
+    "新一次运行替换旧九节点结果而不是追加（AC04）",
+    "失败重跑清除上一次的九节点结果（AC05）",
+    "真实 API 成功响应包含完整九节点、60 Hz 与一致的 Bus 5（SC31-01/TC-SC31-01）",
+    "真实 API 成功响应包含 UUID v4 run_id 与收敛证据元数据（PBI-004/AC01）",
+    "九节点逐项与独立参考值相对误差均 ≤ 0.5%（SC31-02 / SC02）",
+    "连续五次真实运行均成功、无追加且每节点电压稳定、run_id 互不相同（SC05 / AC04 / PBI-004/AC03）",
+    "Bus 5 旧查询语义保持兼容（SC31-03 / SC03）",
+    "请求校验与鉴权保持原语义：400/404/401（SC33 / SC36）",
+    "无 SIMULATION:WRITE 的已登录账号运行返回 403 且无计算结果（AC05 / SC09）",
+    "SC29/SC01/AC01/AC02/AC03：真实运行在页面展示完整九节点表并与 Bus 5 一致",
+    "PBI-004/AC01：页面展示本次 run_id（UUID v4）与收敛证据元数据",
+    "SC04：接口 buses 乱序返回时页面仍按编号 1→9 显示",
+    "SC09-SC13：坏响应被拒绝，旧九节点表与旧 Bus 5 清空（参数化）",
+    "SC03/SC10：未收敛与服务异常文案可区分，均不展示旧结果（PBI-004/AC02）",
+    "SC26：两位小数舍入边界逐项正确（336.5350→336.54，不截断、不丢尾零）",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#validKernelOutputIsReturnedAsCompleteSuccess",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#missingBusIsRejected",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#duplicateBusIdIsRejected",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#nullVoltageIsRejected",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#nonPositiveVoltageIsRejected",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#stringVoltageIsRejected",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#wrongCaseIdOrFrequencyIsRejected",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#checkNodeMismatchIsRejected",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#malformedKernelOutputIsRejected",
+    "com.sconnect.server.service.simulation.SimulationServiceContractTest#nonConvergedKernelResultIsNotSuccess",
+    "script/simulation/test_nine_node_reference.py::test_default_case_is_fixed_60hz_bus5",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[1]",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[2]",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[3]",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[4]",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[5]",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[6]",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[7]",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[8]",
+    "script/simulation/test_nine_node_reference.py::test_each_bus_voltage_within_tolerance_of_reference[9]",
+    "script/simulation/test_nine_node_reference.py::test_buses_have_unique_ids_and_positive_voltage",
+    "script/simulation/test_nine_node_reference.py::test_check_node_is_bus5_of_same_run",
+    "script/simulation/test_nine_node_reference.py::test_output_is_strict_json_without_nan_or_infinity",
+    "script/simulation/test_nine_node_reference.py::test_tolerance_boundary_rejects_just_over_half_percent",
+    "script/simulation/test_nine_node_reference.py::test_one_node_over_limit_cannot_be_averaged_away",
+    "script/simulation/test_nine_node_reference.py::test_swapped_node_values_fail_by_id_not_by_position"
+  ],
+  "discovery_command": "node --experimental-vm-modules --test --test-reporter=tap script/test/simulation-nine-node.test.mjs ; node --test --test-reporter=tap script/test/simulation-nine-node-api.test.mjs ; node --test --test-reporter=tap script/test/ui/simulation-nine-node.e2e.mjs ; python -m pytest script/simulation/test_nine_node_reference.py --collect-only -q ; mvn -o -q -Dmaven.gitcommitid.skip=true -f deliverable/core/src/pom.xml -pl application -Dtest=SimulationServiceContractTest -DfailIfNoSpecifiedTests=false test",
+  "run_command": "node --experimental-vm-modules --test script/test/simulation-nine-node.test.mjs ; node --test script/test/simulation-nine-node-api.test.mjs ; PLAYWRIGHT_CORE_PATH=<playwright-core 目录> S1_UI_BASE=http://localhost:3001 node --test script/test/ui/simulation-nine-node.e2e.mjs ; mvn -o -q -Dmaven.gitcommitid.skip=true -f deliverable/core/src/pom.xml -pl application -Dtest=SimulationServiceContractTest -DfailIfNoSpecifiedTests=false test ; python -m pytest script/simulation -q",
+  "reference_version": "PYPOWER 5.1.21 60 Hz reference (reference_pypower.json sha256:e81c9c78a0b1863b5bb0e694426e82a69fa2f1ac7cfd0ba172341f2e3ce0a443); pandapower 3.5.6 / Python 3.13.7 (devops/.venv-sim 只读引用，与 dev 实例内核同版本); ieee9_wscc.json sha256:a95ab080fff82eeca71ec67005f9497cad9b78f2756b5d4d57bd01fdd6450cb6; unit kV; per-node relative error <= 0.5% (T=0.5%, S1 r2); run_id UUID v4 lowercase; elapsed_ms integer ms; page 2-decimal half-up; 5-run range <= 0.000001 kV; HTTP 400/401/403/404; bad output -> 5xx or converged=false"
+}

@@ -1,0 +1,10 @@
+== D3: containers profile (demo stack) must target 28250
+  FAIL INFRA_PG_PORT mapped to the containers block (28250)
+  FAIL SPRING_DATASOURCE_URL points at localhost:28250
+  FAIL INFRA_CASSANDRA_PORT mapped to the containers block (28253)
+== D3: dev profile must keep the dev block (28150)
+  ok   INFRA_PG_PORT mapped to the dev block (28150)
+  ok   SPRING_DATASOURCE_URL points at localhost:28150
+== D3: standalone run (no SX_PROFILE) keeps the historical dev mapping
+  ok   INFRA_PG_PORT defaults to the dev block (28150)
+script/test/deploy/install-ports.test.sh: 3 assertion(s) failed

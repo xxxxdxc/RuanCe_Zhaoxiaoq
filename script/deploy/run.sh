@@ -55,6 +55,27 @@ process_spec() {
   esac
 }
 
+# git-commit-id resolves HEAD through .git; in a linked worktree checkout (.git
+# is a file pointing into <main>/.git/worktrees/) the plugin cannot find the
+# HEAD ref and aborts every process start (S1-004 run 8, defect D4b). Skip the
+# plugin there. MAVEN_GITCOMMITID_SKIP=true|false overrides the detection.
+gitcommitid_skip_args() {
+  case "${MAVEN_GITCOMMITID_SKIP:-}" in
+    true|TRUE|1|yes)  printf '%s' '-Dmaven.gitcommitid.skip=true';  return ;;
+    false|FALSE|0|no) return ;;
+  esac
+  # native git.exe cannot take MSYS-style paths in -C, so cd (a bash builtin)
+  # first; --path-format=absolute makes git print both paths in its own form so
+  # the comparison is style-independent (git 2.31+)
+  local git_dir common_dir
+  git_dir="$(cd "$root" && git rev-parse --path-format=absolute --git-dir 2>/dev/null)" || return 0
+  common_dir="$(cd "$root" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0
+  if [ "$git_dir" != "$common_dir" ]; then
+    printf '%s' '-Dmaven.gitcommitid.skip=true'
+  fi
+  return 0
+}
+
 start() {
   local name="$1"
   local spec pom module heap
@@ -75,7 +96,9 @@ start() {
   set +a
 
   echo "[$name] starting (module $module)"
+  skip_args="$(gitcommitid_skip_args)"
   nohup mvn -f "$pom" -pl "$module" spring-boot:run \
+    ${skip_args:+"$skip_args"} \
     -Dspring-boot.run.jvmArguments="-XX:+UseZGC -XX:+ExitOnOutOfMemoryError $heap" \
     >"$log_dir/$name.log" 2>&1 &
   echo $! >"$pid_dir/$name.pid"
