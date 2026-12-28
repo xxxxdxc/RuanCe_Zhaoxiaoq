@@ -3,6 +3,7 @@
 package com.sconnect.server.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sconnect.server.common.data.exception.SconnectErrorCode;
 import com.sconnect.server.common.data.exception.SconnectException;
 import com.sconnect.server.common.data.permission.Operation;
@@ -20,6 +21,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 /**
  * Runs a grid simulation case and returns the result the page renders.
@@ -65,9 +68,21 @@ public class SimulationController extends BaseController {
         JsonNode result = simulationService.run(caseId);
         long elapsed = System.currentTimeMillis() - startedAt;
 
+        // run_id is minted here, per request (S1 r2 Q4): one unique identifier per run,
+        // carried top-level by both converged and non-converged answers so the page can
+        // show it and cross-reference the log line below (PBI-004/AC01/AC03). Additive
+        // only - the kernel contract is untouched.
+        String runId = UUID.randomUUID().toString();
+        if (result instanceof ObjectNode objectResult) {
+            objectResult.put("run_id", runId);
+            objectResult.put("elapsed_ms", elapsed);
+        }
+
         // One line per run: this is the record the acceptance run looks up to prove the
         // number on the page came from a real calculation by that user at that moment.
-        log.info("Simulation run: user={}, case={}, converged={}, node={}, voltage_kv={}, elapsed_ms={}",
+        // The page's run_id equals this line's run_id verbatim (PBI-004/AC01).
+        log.info("Simulation run: run_id={}, user={}, case={}, converged={}, node={}, voltage_kv={}, elapsed_ms={}",
+                runId,
                 currentUser.getEmail(), caseId,
                 result.path("converged").asBoolean(false),
                 result.path("check_node").path("bus_id").asInt(),

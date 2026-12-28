@@ -161,7 +161,104 @@ public class SimulationService {
                 throw new SconnectException("Simulation kernel terminated unexpectedly",
                         SconnectErrorCode.GENERAL);
             }
+            validateKernelOutput(caseId, result);
             return result;
+        }
+    }
+
+    /**
+     * Validates the kernel's answer before it leaves the service (S1 r2 PBI-001/AC04,
+     * SAD §3.2 结果完整性校验).
+     *
+     * <p>A kernel that answers incomplete or inconsistent output is worse than a dead
+     * one: silently forwarding a bad payload would grade the page on numbers that were
+     * never computed. Any violation surfaces as {@link SconnectErrorCode#GENERAL}
+     * (→ HTTP 5xx) rather than a {@code converged=true} success. A non-converged
+     * answer is a legitimate business result and passes through unchanged.
+     *
+     * <p>Checks mirror the frozen frontend contract: nine rows with ids exactly 1–9
+     * (each once), finite positive voltages, {@code case_id}/{@code f_hz} matching the
+     * requested case, and {@code check_node} equal to the same run's Bus 5 row in kV.
+     */
+    void validateKernelOutput(String caseId, JsonNode result) throws SconnectException {
+        if (result == null || !result.isObject()) {
+            throw new SconnectException("Simulation kernel returned a non-object result",
+                    SconnectErrorCode.GENERAL);
+        }
+        JsonNode converged = result.get("converged");
+        if (converged == null || !converged.isBoolean()) {
+            throw new SconnectException(
+                    "Simulation kernel result is missing the boolean 'converged' marker",
+                    SconnectErrorCode.GENERAL);
+        }
+        if (!converged.asBoolean()) {
+            // 业务失败（未收敛）：结果按契约透传给页面，不是错误。
+            return;
+        }
+
+        JsonNode caseField = result.get("case_id");
+        if (caseField == null || !caseField.isTextual() || !caseId.equals(caseField.asText())) {
+            throw new SconnectException("Simulation kernel case_id does not match the requested case",
+                    SconnectErrorCode.GENERAL);
+        }
+        JsonNode fHz = result.get("f_hz");
+        if (fHz == null || !fHz.isNumber() || fHz.doubleValue() != 60.0d) {
+            throw new SconnectException("Simulation kernel frequency is not the fixed 60 Hz",
+                    SconnectErrorCode.GENERAL);
+        }
+
+        JsonNode buses = result.get("buses");
+        if (buses == null || !buses.isArray() || buses.size() != 9) {
+            throw new SconnectException("Simulation kernel did not return nine bus rows",
+                    SconnectErrorCode.GENERAL);
+        }
+        boolean[] seen = new boolean[10];
+        double bus5Voltage = Double.NaN;
+        for (JsonNode bus : buses) {
+            if (!bus.isObject()) {
+                throw new SconnectException("Simulation kernel bus row is not an object",
+                        SconnectErrorCode.GENERAL);
+            }
+            JsonNode id = bus.get("id");
+            if (id == null || !id.isIntegralNumber() || id.asInt() < 1 || id.asInt() > 9) {
+                throw new SconnectException(
+                        "Simulation kernel bus id is out of range or not an integer",
+                        SconnectErrorCode.GENERAL);
+            }
+            if (seen[id.asInt()]) {
+                throw new SconnectException("Simulation kernel returned duplicate bus id " + id.asInt(),
+                        SconnectErrorCode.GENERAL);
+            }
+            seen[id.asInt()] = true;
+            JsonNode voltage = bus.get("voltage_kv");
+            if (voltage == null || !voltage.isNumber()
+                    || !Double.isFinite(voltage.doubleValue()) || voltage.doubleValue() <= 0d) {
+                throw new SconnectException(
+                        "Simulation kernel voltage is not a finite positive number for bus " + id.asInt(),
+                        SconnectErrorCode.GENERAL);
+            }
+            if (id.asInt() == 5) {
+                bus5Voltage = voltage.doubleValue();
+            }
+        }
+        for (int id = 1; id <= 9; id++) {
+            if (!seen[id]) {
+                throw new SconnectException("Simulation kernel result is missing bus " + id,
+                        SconnectErrorCode.GENERAL);
+            }
+        }
+
+        JsonNode checkNode = result.get("check_node");
+        JsonNode checkVoltage = checkNode == null ? null : checkNode.get("voltage_kv");
+        if (checkNode == null || !checkNode.isObject()
+                || checkNode.path("bus_id").asInt(-1) != 5
+                || !"kV".equals(checkNode.path("unit").asText(null))
+                || checkVoltage == null || !checkVoltage.isNumber()
+                || !Double.isFinite(checkVoltage.doubleValue())
+                || Double.compare(checkVoltage.doubleValue(), bus5Voltage) != 0) {
+            throw new SconnectException(
+                    "Simulation kernel check_node does not match the same run's Bus 5 row",
+                    SconnectErrorCode.GENERAL);
         }
     }
 

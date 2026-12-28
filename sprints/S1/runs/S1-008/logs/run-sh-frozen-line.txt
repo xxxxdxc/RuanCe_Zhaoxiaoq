@@ -1,0 +1,55 @@
+run.sh: manifest blob (test_sha 0e4e581) vs this branch — diff is S1-007-only; the frozen QA line is intact:
+
+43a44,61
+> deploy_tests() {
+>   local status=0 test
+>   for test in "$root"/script/test/deploy/*.test.sh; do
+>     [[ -e "$test" ]] || return 0
+>     echo "--- $(basename "$test")"
+>     if ! bash "$test"; then
+>       status=1
+>     fi
+>   done
+>   return $status
+> }
+> 
+> lockfile_tests() {
+>   # Needs network access to the npm registry. Evidence for S1-007/D2 lives in
+>   # sprints/S1/runs/S1-007/logs/ (pass --report on manual invocations).
+>   python3 script/test/deploy/lockfile_integrity_check.py
+> }
+> 
+50a69,73
+>   # git-commit-id cannot resolve HEAD in a linked worktree checkout and aborts
+>   # the application module (S1-004 run 8 / S1-007 D4b); skip it there.
+>   # MAVEN_GITCOMMITID_SKIP=true|false overrides the detection.
+>   local skip_args
+>   skip_args="$(mvn_gitcommitid_args)"
+56c79
+<         -Dtest="$tests" -DfailIfNoSpecifiedTests=false test >/tmp/sc-test.log 2>&1; then
+---
+>         $skip_args -Dtest="$tests" -DfailIfNoSpecifiedTests=false test >/tmp/sc-test.log 2>&1; then
+66a90,104
+> # See java_tests: worktree-aware skip of the git-commit-id plugin.
+> mvn_gitcommitid_args() {
+>   case "${MAVEN_GITCOMMITID_SKIP:-}" in
+>     true|TRUE|1|yes)  printf '%s' '-Dmaven.gitcommitid.skip=true';  return ;;
+>     false|FALSE|0|no) return ;;
+>   esac
+>   local git_dir common_dir
+>   git_dir="$(cd "$root" && git rev-parse --path-format=absolute --git-dir 2>/dev/null)" || return 0
+>   common_dir="$(cd "$root" && git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0
+>   if [ "$git_dir" != "$common_dir" ]; then
+>     printf '%s' '-Dmaven.gitcommitid.skip=true'
+>   fi
+>   return 0
+> }
+> 
+132a171,172
+>   deploy) run_suite "deploy script unit tests" deploy_tests ;;
+>   lockfile) run_suite "webconsole lockfile integrity (network)" lockfile_tests ;;
+144a185
+>     run_suite "deploy script unit tests" deploy_tests
+
+frozen line (HEAD:script/test/run.sh:25):
+  "application:ReportStoreContractTest,CustomerAssignmentRoutesTest,SimulationControllerTest,SimulationServiceReapTest,SimulationServiceContractTest"

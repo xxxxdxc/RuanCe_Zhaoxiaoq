@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: 真实 API 成功响应包含完整九节点、60 Hz 与一致的 Bus 5（SC31-01/TC-SC31-01）
+ok 1 - 真实 API 成功响应包含完整九节点、60 Hz 与一致的 Bus 5（SC31-01/TC-SC31-01）
+  ---
+  duration_ms: 1385.8519
+  type: 'test'
+  ...
+# Subtest: 真实 API 成功响应包含 UUID v4 run_id 与收敛证据元数据（PBI-004/AC01）
+ok 2 - 真实 API 成功响应包含 UUID v4 run_id 与收敛证据元数据（PBI-004/AC01）
+  ---
+  duration_ms: 231.0472
+  type: 'test'
+  ...
+# Subtest: 九节点逐项与独立参考值相对误差均 ≤ 0.5%（SC31-02 / SC02）
+ok 3 - 九节点逐项与独立参考值相对误差均 ≤ 0.5%（SC31-02 / SC02）
+  ---
+  duration_ms: 253.4886
+  type: 'test'
+  ...
+# Bus 1: api=345 ref=345 err=0.0000%\\nBus 2: api=345 ref=345 err=0.0000%\\nBus 3: api=345 ref=345 err=0.0000%\\nBus 4: api=340.5174 ref=340.5174 err=0.0000%\\nBus 5: api=336.5379 ref=336.5379 err=0.0000%\\nBus 6: api=346.1645 ref=346.1645 err=0.0000%\\nBus 7: api=340.0475 ref=340.0475 err=0.0000%\\nBus 8: api=343.6839 ref=343.6839 err=0.0000%\\nBus 9: api=330.3793 ref=330.3793 err=0.0000%
+# Subtest: 连续五次真实运行均成功、无追加且每节点电压稳定、run_id 互不相同（SC05 / AC04 / PBI-004/AC03）
+ok 4 - 连续五次真实运行均成功、无追加且每节点电压稳定、run_id 互不相同（SC05 / AC04 / PBI-004/AC03）
+  ---
+  duration_ms: 1211.6696
+  type: 'test'
+  ...
+# 五次耗时(ms): 243, 223, 253, 248, 243\\nBus 1: 345, 345, 345, 345, 345 range=0\\nBus 2: 345, 345, 345, 345, 345 range=0\\nBus 3: 345, 345, 345, 345, 345 range=0\\nBus 4: 340.5174, 340.5174, 340.5174, 340.5174, 340.5174 range=0\\nBus 5: 336.5379, 336.5379, 336.5379, 336.5379, 336.5379 range=0\\nBus 6: 346.1645, 346.1645, 346.1645, 346.1645, 346.1645 range=0\\nBus 7: 340.0475, 340.0475, 340.0475, 340.0475, 340.0475 range=0\\nBus 8: 343.6839, 343.6839, 343.6839, 343.6839, 343.6839 range=0\\nBus 9: 330.3793, 330.3793, 330.3793, 330.3793, 330.3793 range=0
+# Subtest: Bus 5 旧查询语义保持兼容（SC31-03 / SC03）
+ok 5 - Bus 5 旧查询语义保持兼容（SC31-03 / SC03）
+  ---
+  duration_ms: 250.7182
+  type: 'test'
+  ...
+# Subtest: 请求校验与鉴权保持原语义：400/404/401（SC33 / SC36）
+ok 6 - 请求校验与鉴权保持原语义：400/404/401（SC33 / SC36）
+  ---
+  duration_ms: 191.5918
+  type: 'test'
+  ...
+# Subtest: 无 SIMULATION:WRITE 的已登录账号运行返回 403 且无计算结果（AC05 / SC09）
+ok 7 - 无 SIMULATION:WRITE 的已登录账号运行返回 403 且无计算结果（AC05 / SC09）
+  ---
+  duration_ms: 32.7996
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3813.4571

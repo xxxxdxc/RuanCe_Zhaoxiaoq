@@ -1,0 +1,11 @@
+
+=== java module tests
+--- common/data: PermissionModelTest,SchedulerScheduleTest
+--- common/transport/mqtt: MqttTopicMatchingTest
+--- common/transport/lwm2m: LwM2MTopicParsingTest
+--- application: ReportStoreContractTest,CustomerAssignmentRoutesTest,SimulationControllerTest,SimulationServiceReapTest,SimulationServiceContractTest
+--- common/queue: PropertyUtilsTest,QueueKeyTest,PartitionChangeEventTest
+
+== summary
+  ok      java module tests
+all suites passed

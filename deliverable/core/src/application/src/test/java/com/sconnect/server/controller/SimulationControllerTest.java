@@ -145,4 +145,30 @@ class SimulationControllerTest {
         assertThat(actual).isSameAs(kernelResult);
     }
 
+    /**
+     * S1 r2 Q4（PBI-004/AC01/AC03）：控制器为每次运行生成唯一 run_id 并随响应返回
+     * （含未收敛响应），elapsed_ms 一并透出；两者均为加性字段，失败语义不变。
+     */
+    @Test
+    void injectsUniqueRunIdAndElapsedMsIntoEveryResponse() throws Exception {
+        loginWith(true);
+        // 每次调用返回新节点：真实内核每次解析出独立输出，控制器按节点就地注入。
+        when(simulationService.run("ieee9_wscc")).thenAnswer(inv -> objectMapper.readTree(
+                "{\"converged\":false,\"error\":\"power flow did not converge\"}"));
+
+        JsonNode first = controller.runSimulation(
+                objectMapper.createObjectNode().put("case_id", "ieee9_wscc"));
+
+        assertThat(first.path("converged").asBoolean()).isFalse();
+        assertThat(first.path("error").asText()).isEqualTo("power flow did not converge");
+        assertThat(first.path("run_id").asText()).matches(
+                "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}");
+        assertThat(first.path("elapsed_ms").isIntegralNumber()).isTrue();
+
+        JsonNode second = controller.runSimulation(
+                objectMapper.createObjectNode().put("case_id", "ieee9_wscc"));
+        assertThat(second.path("run_id").asText())
+                .isNotEqualTo(first.path("run_id").asText());
+    }
+
 }

@@ -2,68 +2,36 @@
 
 维护角色　Developer
 
-轮次、任务及输入版本　S1 / S1-007（看板 t_ae17a93c，部署链缺陷修复 D1–D4）；输入为 S1-004 run 8 缺陷证据（devops 工作区 `sprints/S1/runs/S1-004/`）、S1-006 QA RED 验证 passed 回传（t_53e47645）与组长修复授权；无 SRS/API 契约变更，无测试卡新增（本卡为部署链缺陷修复，按「测试先行：先写可复现失败的验证，再修复转 GREEN」执行）。
+轮次、任务及输入版本　S1 / S1-008（看板 t_f5f7d12a，实现 PBI-001 r1 九节点全量电压展示 + PBI-004 r1 运行标识与收敛证据展示）；输入为 S1-006 有效 RED（t_53e47645 run 10 passed，21 条失败断言）、test_sha `0e4e5810531e46862556c0e57d53bf5ec24a6d7c`、Architect SRS r2（T=0.5% 逐节点独立判定、run_id UUIDv4 控制器生成、加性字段）与冻结清单。
 
 ## 关联任务、PR、基线与测试 SHA
 
-- 关联任务: 看板 t_ae17a93c（父卡 t_53e47645 已 passed）；缺陷来源 t_2784fb79 run 8；D5（demo 栈 JRE 无 python）已转 Architect，不在本卡。
-- 基线 `baseline_sha`: `185efeda5fbf2e2630b4aac1e62ce420a00a772a`（S1-006 QA 验证提交，`git merge-base` 已核为本分支祖先）。
-- `test_sha`: 不适用远端冻结测试提交——本卡验证对象为部署脚本与锁文件，测试先行产物为本卡自建的 `script/test/deploy/`（实现提交 `839bd0b559ab2983ef635650229ca536c61123c2` 内），RED 均在该实现提交的父基线代码上复现后转 GREEN。QA 冻结资产（tests/**、QA 树）零修改。
-- 实现提交: `839bd0b559ab2983ef635650229ca536c61123c2`（branch `feat/s1-007-deploy-chain-fixes`；本地未推送 origin，凭据限制沿 S1-005 记录，交付以本地分支+本记录为准）。
+- 关联任务: 看板 t_f5f7d12a（父卡 t_ae17a93c S1-007 已完成，串行开工）；RED 来源 t_53e47645（S1-006）。
+- 分支: `feat/s1-008-pbi001-pbi004-nine-node`（permissions.yaml `feat/<sprint>-<pbi>-<slug>`；本地，未推送 origin，凭据/网络限制沿 S1-005/S1-007 记录）。PR 随合并授权由 Scrum Master 走流程。
+- 分支基点: `2c9b40a0025f9662583e9ac4f67739b3d2dc6261`（feat/s1-007 head——本卡依赖 S1-007 修 D2 后 webconsole 可安装/构建）。
+- `test_sha`: `0e4e5810531e46862556c0e57d53bf5ec24a6d7c`（分支 test/s1-005-nine-node-metadata）；冻结测试以 cherry-pick 原样检出（`3106232` 测试代码 + `9f07427` 冻结清单），7 文件 blob sha256 与清单逐一核对，6/7 全同，`script/test/run.sh` 差异仅为 S1-007 非测试 hunks（QA 冻结行原样在位，说明 `runs/S1-008/logs/run-sh-frozen-line.txt`）。
+- 本卡实现提交: `6238a9d`（前端数据层/状态/视图）→ `a0977fa`（服务端校验 + run_id/elapsed_ms 注入 + 开发单测）→ `9bedef4`（重构：抽取 parseBusRows）。HEAD `9bedef4`。
 
 ## 失败复现、最小实现与 GREEN 记录
 
-四项缺陷的 RED→GREEN 全记录见 [runs/S1-007/run-1.md](runs/S1-007/run-1.md)（含命令、退出码、原始日志索引）。要点：
+RED→GREEN 全记录见 [runs/S1-008/run-1.md](runs/S1-008/run-1.md)（含逐层命令、退出码、原始日志索引）。要点：
 
-- D1: `xcontainers-build.test.sh`（mock docker）基线 4 断言失败 → 修复后 5/5 过；端到端 `bash script/xcontainers.sh build` exit 0——app 镜像 5.23GB（基座层前缀比对证实 25-jre）、webconsole 镜像 105MB 同轮建成，构建输出全程可见。
-- D2: `lockfile_integrity_check.py` 全量 1925 项对照 npmjs 元数据，基线 19 项不符（exit 1）→ `--fix` 只重写 19 项（未用 `--update-checksums`）→ 复核 1925/1925（exit 0）；`pnpm install --frozen-lockfile` exit 0；`pnpm run build:sconnect` 产出 dist；webconsole 镜像 `sconnect/webconsole:local`（105MB）完整构建成功。
-- D3: `install-ports.test.sh`（stub java 转储安装器环境）基线 containers 场景 3 断言失败 → 修复后 8/8 过（28250/28150/默认三分支）。
-- D4a: `generate-env.test.sh` 基线非法键泄漏 + compose config 拒绝 → 修复后 7/7 过（真实 `docker compose config` 接受全部生成 env 文件）。
-- D4b: `run-gitcommitid.test.sh` 基线缺 skip 标志 → 修复后 4/4 过；`script/test/run.sh java` 同款检测，worktree 内 exit 0（插件阻断在验证中现场复现，excerpt 证据 `runs/S1-007/logs/D4b-mvn-test-plugin-failure.excerpt.txt`）。
-
-新增开发单测: `script/test/deploy/{xcontainers-build,install-ports,generate-env,run-gitcommitid}.test.sh` + `lib.sh` + `lockfile_integrity_check.py`；套件入口 `script/test/run.sh deploy|lockfile`（deploy 已入 `all`）。未改动 QA 冻结资产。
+- RED 复现（实现前）：L2 15 执行 **12 失败**、L3 10 执行 **7 失败**、L4 7 执行 **2 失败**——与 S1-006 QA 判定逐条一致（L4 两条失败消息同文；L4 打在 QA 同源的 run 8 dev 实例 28180 上，Java 运行时等价）；L1 内核参考 16/16 GREEN（回归保护）。
+- 服务端（L3 7 条→GREEN）：`SimulationService.validateKernelOutput`——坏内核输出（缺项/重复/越界/非法电压/check_node 错配/case_id 或频率错配/非布尔 converged）抛 `SconnectException(GENERAL)`→5xx，不得以 converged=true 成功返回；未收敛按契约透传。冻结契约测试 10/10。
+- API（L4 2 条→GREEN）：控制器每次请求生成 UUIDv4 `run_id` 与整数 `elapsed_ms` 加性注入响应顶层（成功与未收敛均注入），日志行带同一 run_id（页面↔日志互查实证：`919da84e-…` 两侧一致）。冻结 API 测试 7/7。
+- 前端（L2 12 条→GREEN）：数据层完整校验 + buses/run_id/tool/algorithm/elapsed_ms 原值透传，坏响应抛错拒绝；状态层新增 errorKind（未收敛 vs 服务异常文案区分，error 保留原文）；视图新增九节点表（编号 1→9、两位十进制 half-up、kV）、运行元数据区与失败告警。冻结数据层测试 15/15。
+- 新增开发单测：`SimulationServiceOutputValidationTest`（校验器 12 用例，纯逻辑）+ `SimulationControllerTest` 新增注入用例（run_id 唯一/格式、elapsed_ms、失败语义不变）。前者**未登记** `script/test/run.sh` module_tests（run.sh 属冻结清单文件本卡不可改）——登记提议移交维护方，当前显式 `-Dtest=` 运行（已入日志）。
 
 ## 重构差异、复跑、单测、Lint 与架构结论
 
-- 重构: 无独立重构轮（缺陷修复为主，实现保持最小；测试装置在 RED 记录后修正过两处装置缺陷——`mktemp -d`、head 提取路径、`set --` 清位置参数、fixture 补 deploy.env——修正后 RED 均以缺陷本体原因重录，见 run-1.md「D1 RED 重录」说明）。
-- 架构 Lint（ARCH 规则 v1，提交号 839bd0b559ab2983ef635650229ca536c61123c2，命令 `bash script/check/architecture.sh --base 185efeda`）:
-
-```Plaintext
-规则编号: ARCH-01
-提交号: 839bd0b559ab2983ef635650229ca536c61123c2
-检查命令与规则版本: script/check/architecture.sh --base 185efeda（ARCH 规则 v1）
-结果: 通过
-违规位置: —
-修复提交: —
-复检结果: 通过
-证据链接: —
-
-规则编号: ARCH-02
-提交号: 839bd0b559ab2983ef635650229ca536c61123c2
-检查命令与规则版本: script/check/architecture.sh --base 185efeda（ARCH 规则 v1）
-结果: 通过
-违规位置: —
-修复提交: —
-复检结果: 通过
-证据链接: —
-
-规则编号: ARCH-03
-提交号: 839bd0b559ab2983ef635650229ca536c61123c2
-检查命令与规则版本: script/check/architecture.sh --base 185efeda（ARCH 规则 v1）
-结果: 通过
-违规位置: —
-修复提交: —
-复检结果: 通过
-证据链接: —
-```
-
-- scope: `bash script/check/scope.sh --base 185efeda --allow <见 run-1.md>` → exit 0，13 改动文件全部命中允许范围，受保护路径（standards/**、.github/**、tests/**、SDP.md、doc/baselines.md）未触碰（`runs/S1-007/logs/check-scope.out`）。
-- freeze: 不适用——本卡无 QA 冻结清单交付物（QA 冻结资产零修改由 scope 检查佐证）。
-- 脚本配对: `script/check/scripts.sh` exit 0。
-- 跳过项: PowerShell 侧语法解析检查（无人值守审批门禁 PowerShell 执行；已人工复核，逻辑与 .sh 镜像）；`run.sh lockfile` 依赖外网 npmjs（本机可达，已跑）。
+- 重构: `9bedef4` 前端数据层抽取 `parseBusRows`（无行为变化）；复跑 L2 15/15 + typecheck 过（`runs/S1-008/logs/L2-datalayer-tap-refactor.out`）。服务端保持最小实现无独立重构轮。
+- 架构 Lint（ARCH 规则 v1，提交号 9bedef4，命令 `bash script/check/architecture.sh --base 2c9b40a`）: ARCH-01/02/03 全部 通过（输出存 `runs/S1-008/logs/check-architecture.out`，逐规则复检文本见 run-1.md §4）。
+- scope: `bash script/check/scope.sh --base 2c9b40a --allow <16 文件 glob>` → exit 0（16 改动文件全命中，受保护路径零触碰；`runs/S1-008/logs/check-scope.out`）。
+- 配对: `script/check/scripts.sh` exit 0。全量模块套件 `bash script/test/run.sh java` exit 0（5 模块含冻结契约测试；`runs/S1-008/logs/run-sh-java.out`）。
+- 跳过项: E2E 6 用例未执行（D2 已解但按 S1-006 交接属 QA 补跑范围；页面已按 E2E 约定实现）；PowerShell 侧检查未跑（无人值守审批门，同 S1-007）。
 
 ## 影响范围、回滚与未验证项
 
-- 改动文件（13）: `script/xcontainers.sh`、`script/xcontainers.ps1`、`script/deploy/install.sh`、`script/deploy/run.sh`、`script/deploy/run.ps1`、`script/test/run.sh`、`script/test/deploy/*`（6 新增）、`deliverable/webconsole/src/pnpm-lock.yaml`；影响模块: 部署链（demo/开发实例启动、schema 安装、镜像构建、webconsole 依赖锁定）。
-- 回滚: `git revert 839bd0b`（单提交）或在分支上回退；pnpm-lock 19 处 integrity 可由 `lockfile_integrity_check.py --fix` 单向重建，无其他生成物。
-- 未验证项与移交: 见 run-1.md「未验证项、风险与移交」——镜像 `up --wait` 冒烟未跑（栈面验证属 devops 演练面）、run.ps1 语法检查被审批门拦截、deliverable 模块 build.sh 的 worktree 阻断与 pnpm prepare lefthook 副作用已建移交卡 **t_3c3e78cb**（Scrum Master 派发）、nginx 基础镜像经 daocloud 镜像源（同 digest）。
+- 改动文件（实现 7 + 冻结检出 7 + 记录 3）: `deliverable/webconsole/src/apps/console/src/api/console/simulation.ts`、`views/preview/{use-simulation.ts,simulation.vue}`；`deliverable/core/src/application/src/main/java/com/sconnect/server/service/simulation/SimulationService.java`、`controller/SimulationController.java`；测试 `controller/SimulationControllerTest.java`、`service/simulation/SimulationServiceOutputValidationTest.java`（新）；冻结检出 `script/test/run.sh`、`script/test/simulation-nine-node*.test.mjs`、`script/test/ui/simulation-nine-node.e2e.mjs`、`script/simulation/test_nine_node_reference.py`、`sprints/S1/{test-plan,test-cases,freeze-*.json}.md/json`；记录 `sprints/S1/implementation.md`、`runs/S1-008/*`。全部加性或本卡范围，受保护路径未触碰。
+- 回滚: revert `9bedef4`/`a0977fa`/`6238a9d` 三提交即可回到分支点语义；无数据/配置迁移。
+- 未验证项与移交: E2E 补跑（QA，按原冻结清单）；`run.sh` 冻结 blob 与清单差异（S1-007 hunks 所致，QA 复跑冻结校验需沿 run-1.md §5.6 豁免）；`SimulationServiceOutputValidationTest` 登记 run.sh（维护方）；验证期实例 28195/29090/27070 用后可停（pid `script/deploy/pids/core-28195.pid`），run 8 老实例（28180）保留原状供 QA。
