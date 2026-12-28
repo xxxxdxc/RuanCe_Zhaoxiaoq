@@ -1,0 +1,28 @@
+有效基线: f903e4a1e33f2bad13575c39d369a48ff892f210
+
+规则编号: ARCH-01
+提交号: ea5568550a0aca1f361dc2049247d91edf14c8ff
+检查命令与规则版本: script/check/architecture.sh --base f903e4a（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —
+
+规则编号: ARCH-02
+提交号: ea5568550a0aca1f361dc2049247d91edf14c8ff
+检查命令与规则版本: script/check/architecture.sh --base f903e4a（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —
+
+规则编号: ARCH-03
+提交号: ea5568550a0aca1f361dc2049247d91edf14c8ff
+检查命令与规则版本: script/check/architecture.sh --base f903e4a（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —

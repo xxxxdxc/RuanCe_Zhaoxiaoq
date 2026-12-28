@@ -7,6 +7,7 @@ import { useAccessStore, useUserStore } from '@vben/stores';
 import { runSimulation } from '#/api/console/simulation';
 import { useAuthStore } from '#/store';
 
+import { maskAccountName } from './mask-account';
 import { useSimulation } from './use-simulation';
 import SimulationPermission from './simulation-permission.vue';
 
@@ -32,7 +33,9 @@ const permissionSessionKey = computed(
     `${authStore.sessionVersion}:${userStore.userInfo?.userId ?? ''}:${loggedIn.value}`,
 );
 const accountName = computed(
-  () => userStore.userInfo?.username || '已登录账号',
+  // AC04 通用脱敏（AUD-09 页面面）：预览区登录状态不渲染邮箱原文——
+  // 演示账号走白名单展示名，其余账号渲染掩码形态。
+  () => maskAccountName(userStore.userInfo?.username || '') || '已登录账号',
 );
 const { error, errorKind, reset, result, run, running } = useSimulation({
   getSessionKey: () =>

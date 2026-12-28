@@ -1,0 +1,12 @@
+scope: base=f903e4a merge-base=f903e4a1e33f2bad13575c39d369a48ff892f210 changed=30
+  allow: deliverable/core/src/application/src/main/java/com/sconnect/server/controller/**
+  allow: deliverable/core/src/application/src/main/java/com/sconnect/server/service/simulation/SimulationService.java
+  allow: deliverable/core/src/application/src/test/java/com/sconnect/server/controller/**
+  allow: deliverable/webconsole/src/apps/console/src/views/preview/**
+  allow: script/test/run.sh
+  allow: script/test/simulation-runid-pii-r3.test.mjs
+  allow: script/test/ui/simulation-pii-r3.e2e.mjs
+  allow: script/test/simulation-mask-account.test.mjs
+  allow: sprints/S1/**
+  protected: standards/** .github/** tests/** SDP.md doc/baselines.md
+scope: OK（30 个改动文件均在允许范围内）
