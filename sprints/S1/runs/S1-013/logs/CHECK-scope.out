@@ -1,0 +1,8 @@
+HEAD=93dcb5366e8f13c4345069db83340020154f5485
+scope: base=185efeda merge-base=185efeda5fbf2e2630b4aac1e62ce420a00a772a changed=23
+  allow: deliverable/*/script/build.sh
+  allow: script/test/deploy/**
+  allow: sprints/S1/**
+  protected: standards/** .github/** tests/** SDP.md doc/baselines.md
+scope: OK（23 个改动文件均在允许范围内）
+scope exit=0
