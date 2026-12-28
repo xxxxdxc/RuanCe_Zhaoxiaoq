@@ -19,7 +19,7 @@ log "T1 unauth run: $c (expect 401)"
 
 # T7 — tenant login + run ieee9_wscc -> expect 200 + converged + run_id UUIDv4 + 9 buses
 TENANT_TOKEN=$(curl -s --max-time 20 -X POST "$BASE/api/auth/login" -H 'Content-Type: application/json' \
-  -d '{"username":"tenant@sconnect.org","password":"tenant"}' | tok)
+  -d '{"username":"tenant@sconnect.org","password":"<demo-placeholder-masked>"}' | tok)
 if [ -z "$TENANT_TOKEN" ]; then log "T7 tenant login: FAILED"; exit 1; fi
 log "T7 tenant login: token received (len ${#TENANT_TOKEN})"
 

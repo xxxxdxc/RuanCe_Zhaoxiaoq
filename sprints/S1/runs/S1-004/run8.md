@@ -32,7 +32,7 @@
 ### G. demo 栈启动与 HTTP 层核对（containers profile，282xx）
 - 启动（绕行路径，见上文缺陷 2/3）: `xcontainers.sh render` → 生成文件消毒 → `xinfra.sh --profile=containers seed`（幂等跳过）→ 手工补装 schema（`install_containers.sh`，C_INFRA_* 映射，目标 `jdbc:postgresql://localhost:28250/sconnect`，`[install] done`）→ compose `up -d --wait` 11 服务（webconsole 因缺陷 1 缺席）→ core health OK → `ensure_setup_complete`（`admin@sconnect.local`，loadDemo=true）成功。18 容器 Up。
 - 冒烟: core 28280 /actuator/health 200；transport-http 28281 200；swagger-ui 28288 200。
-- demo 账号核对（DB 直查 `sc_user`）: admin@sconnect.local(SYS_ADMIN)、tenant@sconnect.org(TENANT_ADMIN)、customer@sconnect.org 与 customerA/B/C@sconnect.org(CUSTOMER_USER)、demo 租户「Tenant」齐备。demo 用户密码为 SetupDataService 内硬编码演示值（L98 `CUSTOMER_CRED="customer"`、L153 `"tenant"`），非 xaccount 值。
+- demo 账号核对（DB 直查 `sc_user`）: admin@sconnect.local(SYS_ADMIN)、tenant@sconnect.org(TENANT_ADMIN)、customer@sconnect.org 与 customerA/B/C@sconnect.org(CUSTOMER_USER)、demo 租户「Tenant」齐备。demo 用户密码为 SetupDataService 内硬编码演示值（L98 `CUSTOMER_CRED="<demo-placeholder-masked>"`、L153 `"<demo-placeholder-masked>"`），非 xaccount 值。
 - HTTP 层核对结果（`http_checks_containers.log`，curl 实测 2026-12-25 18:13–18:15）:
 
 | # | 场景 | 期望 | 实测 | 判定 |
