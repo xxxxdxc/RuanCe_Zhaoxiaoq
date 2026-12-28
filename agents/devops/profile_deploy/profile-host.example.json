@@ -1,0 +1,28 @@
+{
+  "control": "D:/SC/control",
+  "rules": "D:/SC/rules",
+  "profiles": "D:/SC/.hermes/profiles",
+  "backups": "D:/SC/installer-only",
+  "outbox": "D:/SC/observations",
+  "hermes": "D:/SC/hermes-agent",
+  "python": "D:/SC/venv/Scripts/python.exe",
+  "python_sha256": "<64 lower-case hex>",
+  "workspaces": {
+    "scrum-master": "D:/SC/work/scrum-master",
+    "architect": "D:/SC/work/architect",
+    "developer": "D:/SC/work/developer",
+    "qa": "D:/SC/work/qa",
+    "devops": "D:/SC/work/devops"
+  },
+  "identities": {
+    "leader": "<leader local user SID>",
+    "installer": "<installer local user SID>",
+    "observer": "<observer local user SID>",
+    "publisher": "<publisher local user SID>",
+    "scrum-master": "<scrum-master local user SID>",
+    "architect": "<architect local user SID>",
+    "developer": "<developer local user SID>",
+    "qa": "<qa local user SID>",
+    "devops": "<devops local user SID>"
+  }
+}
