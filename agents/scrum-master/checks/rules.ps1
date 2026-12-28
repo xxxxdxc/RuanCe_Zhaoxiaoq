@@ -133,6 +133,21 @@ function Assert-SmHandoff($Data) {
         (ConvertTo-SmInstant $receipt.first_action_at) -lt (ConvertTo-SmInstant $envelope.delivered_at)) {
         throw 'handoff receipt missing or invalid'
     }
+    if ($envelope.stage -ceq 'report') {
+        try {
+            Assert-D1Schema candidate $Data.candidate
+            if ((ConvertTo-SmInstant $receipt.first_action_at) -gt [datetimeoffset]::UtcNow) {
+                throw 'reread QA report receipt from source'
+            }
+            $gate = "$PSScriptRoot/../../qa/skills/independent-retest/acceptance.py"
+            $inputData = @{candidate=$Data.candidate; test_sha=$Data.test_sha; envelope=$envelope}
+            $result = $inputData | ConvertTo-Json -Depth 20 -Compress | & python -I -B $gate
+            if ($LASTEXITCODE -ne 0 -or !$result) { throw "QA probe failed. $result" }
+            Write-Output "REPORT_RECHECK: $result"
+        } catch {
+            throw "WITHDRAW: restore approved QA evidence and recheck on lab host. $($_.Exception.Message)"
+        }
+    }
 }
 
 function Assert-SmFrozenRed($Data) {
