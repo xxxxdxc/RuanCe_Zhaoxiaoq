@@ -52,3 +52,4 @@ com.sconnect.server.exception.DataValidationException: Admin settings with such 
 [probe core 2026-12-28 19:49:52] java -jar candidate boot jar vs sconnect_s1r05ci: boot UP on 28185 (pid 26228), /actuator/health={"status":"UP"}, /api/noauth/setup/state={"status":"ACCOUNT_REQUIRED"} (fresh-install first-run state vs live READY)
 [probe teardown] jps identity verified (26228 = sconnect-4.4.1-SNAPSHOT-boot.jar) -> TerminateProcess ok -> 28185 freed; main chain 28180 UP / 3001 200 throughout
 [probe DBs kept] sconnect_s1r05ci (90 tables, sc_user 0, admin_settings 4) / sconnect_s1r05ci_events (0) / sconnect_edge_s1r05ci (95) — safe to drop
+[post-run note] probe wrapper session proc_03cac8914a98 exited code 1 after the deliberate TerminateProcess teardown above (killed child => non-zero wrapper exit); expected, no action. Main chain re-verified 28180 UP / 3001 200 / 28185 free.
