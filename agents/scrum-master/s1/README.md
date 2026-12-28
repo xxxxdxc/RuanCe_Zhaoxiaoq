@@ -14,6 +14,8 @@ python -B agents/scrum-master/s1/resume.py --control-dir <SM受控目录>
 
 ## 输入协议
 
+每次接续访问看板前都要从同一控制目录核验[五个 Profile](../../../script/governance/README.md#五个-profile-的运行前核验)。缺少批准版或独立回读件时停派，保留原记录，请维护人复核后重扫。
+
 `policy.json` 由 SM 维护人按批准范围配置。顶层有 `board`、`baseline_sha`、`goal`（id 为 GOAL-001、revision 为数字 2）、`rules`（leader、approval_source、d1_evidence_source、rules_version、rules_sha）、`roles`（devops、qa、architect 各填写 assignee 和独立 workspace 路径）、`wake`（platform、chat_id、profile，可选 thread_id）。规则 SHA 必须是当前检出，基线 SHA 是获批的产品复跑版本。使用已验证的 SM 会话路由。本入口核对只读快照及已知来源标识，来源真实性依赖受控回读。
 
 `approval-readback.json` 由 SM 从授权原单核对批准人、撤销状态、适用制度和授权范围后原子更新。授权失效或不可回读即撤去该快照并暂停调度。

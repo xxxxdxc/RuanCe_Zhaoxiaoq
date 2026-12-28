@@ -122,16 +122,40 @@ function Get-SmDispatchAction($Data) {
     return 'CREATE_ELIGIBLE'
 }
 
-function Assert-SmHandoff($Data) {
+function Assert-SmHandoffInputs($Data, $BuildPlan, $BuildDir, $Artifact) {
     $envelope = $Data.envelope
     if (!(Test-SmText $Data.expected_input_ref) -or $envelope.input_ref -cne $Data.expected_input_ref -or
         $Data.evidence_verified -isnot [bool] -or !$Data.evidence_verified) { throw 'handoff input or evidence mismatch' }
     if ($envelope.stage -ceq 'red') { Assert-SmFrozenRed $Data }
     else { Assert-D1Handoff $envelope $null }
+    if ($envelope.stage -cin 'build','retest') {
+        . "$PSScriptRoot/../../devops/checks/candidate.ps1"
+        Assert-CandidateInputs $Data $BuildPlan $BuildDir $Artifact
+    }
+}
+
+function Assert-SmHandoff($Data, $BuildPlan, $BuildDir, $Artifact) {
+    Assert-SmHandoffInputs $Data $BuildPlan $BuildDir $Artifact
+    $envelope = $Data.envelope
     $receipt = $envelope.receipt
     if (!$receipt -or $receipt.conclusion -cne 'accepted' -or $receipt.by -cne $envelope.receiver -or
         (ConvertTo-SmInstant $receipt.first_action_at) -lt (ConvertTo-SmInstant $envelope.delivered_at)) {
         throw 'handoff receipt missing or invalid'
+    }
+    if ($envelope.stage -ceq 'report') {
+        try {
+            Assert-D1Schema candidate $Data.candidate
+            if ((ConvertTo-SmInstant $receipt.first_action_at) -gt [datetimeoffset]::UtcNow) {
+                throw 'reread QA report receipt from source'
+            }
+            $gate = "$PSScriptRoot/../../qa/checks/acceptance.py"
+            $inputData = @{candidate=$Data.candidate; test_sha=$Data.test_sha; envelope=$envelope}
+            $result = $inputData | ConvertTo-Json -Depth 20 -Compress | & python -I -B $gate
+            if ($LASTEXITCODE -ne 0 -or !$result) { throw "QA probe failed. $result" }
+            Write-Output "REPORT_RECHECK: $result"
+        } catch {
+            throw "WITHDRAW: restore approved QA evidence and recheck on lab host. $($_.Exception.Message)"
+        }
     }
 }
 

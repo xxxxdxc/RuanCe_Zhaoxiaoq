@@ -11,10 +11,34 @@
     "reference_version"
   ],
   "additionalProperties": false,
+  "if": { "required": ["revision_of"] },
+  "else": {
+    "properties": {
+      "files": { "items": { "not": { "required": ["note"] } } }
+    }
+  },
   "properties": {
     "test_sha": {
       "type": "string",
       "pattern": "^[0-9a-f]{40}$"
+    },
+    "revision_of": {
+      "type": "object",
+      "required": ["original_test_sha", "original_manifest", "reason", "defect_evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "original_test_sha": {
+          "type": "string",
+          "pattern": "^(?!0{40})[0-9a-f]{40}$",
+          "maxLength": 40
+        },
+        "original_manifest": {
+          "type": "string",
+          "pattern": "^sprints/S([1-4])/freeze-s\\1-[0-9]{3}(?:-(?!r[0-9]+\\.json)[a-z0-9]+)*\\.json(?![\\s\\S])"
+        },
+        "reason": { "type": "string", "pattern": "\\S" },
+        "defect_evidence": { "type": "string", "pattern": "\\S" }
+      }
     },
     "files": {
       "type": "array",
@@ -33,7 +57,8 @@
           "digest": {
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
-          }
+          },
+          "note": { "type": "string", "pattern": "\\S" }
         }
       },
       "minItems": 1,

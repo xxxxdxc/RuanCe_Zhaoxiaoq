@@ -8,12 +8,16 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
+import sys
 import tempfile
 
 from delivery import Blocked, advance
 
 
 CHECK = Path(__file__).resolve().parents[1] / "checks" / "check.ps1"
+sys.path.insert(0, str(CHECK.parents[3] / "script/governance"))
+import profile_gate
+
 STAGES = ("devops", "qa", "architect")
 EVIDENCE_FIELDS = ("role", "sha", "decision", "evidence_ref", "reviewed_run_ref")
 DUTIES = {
@@ -216,29 +220,28 @@ def prepare(board, policy, readback, evidence_dir, check, *, continue_delivery=F
     raise AssertionError("unreachable")
 
 
-def verify_checkout(policy):
-    repo = CHECK.parents[3]
-    result = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, timeout=15, check=True,
-    )
-    if result.stdout.strip() != policy["rules"]["rules_sha"]:
-        raise Blocked("当前规则检出与获批制度 SHA 不一致")
-    changes = subprocess.run(
-        ["git", "status", "--porcelain", "--untracked-files=all", "--",
-         "SDP.md", "agents/scrum-master", "script/governance", "standards", "product-backlog.yaml"],
-        cwd=repo, capture_output=True, text=True, timeout=15, check=True,
-    )
-    if changes.stdout:
-        raise Blocked("制度、目标或检查入口有未纳入获批提交的变更")
+def verify_checkout(directory, policy, readback):
+    try:
+        if profile_gate.preflight(CHECK.parents[3], directory) != (policy, readback):
+            raise Blocked("Profile 核验期间控制记录变化，请重新回读后再复扫")
+    except profile_gate.Blocked as error:
+        raise Blocked(f"Profile 核验失败，暂停派卡，复核批准版与现场回读件。{error}") from None
 
 
 def run(directory, hermes):
+    try:
+        profile_gate.check_control(CHECK.parents[3], directory)
+    except profile_gate.Blocked as error:
+        raise Blocked(f"Profile 核验失败，请核对仓库外 SM 受控目录。{error}") from None
     # A machine-local mutex shared by event and restart invocations. The board is the ledger.
     with closing(sqlite3.connect(directory / "reconcile-lock.sqlite", timeout=60)) as lock:
         lock.execute("BEGIN IMMEDIATE")
-        policy = read_json(directory / "policy.json")
-        readback = read_json(directory / "approval-readback.json")
-        verify_checkout(policy)
+        try:
+            policy = profile_gate.record(directory / "policy.json")
+            readback = profile_gate.record(directory / "approval-readback.json")
+        except (profile_gate.Blocked, OSError, ValueError, RecursionError):
+            raise Blocked("Profile 控制记录缺失或无效，请重新回读审批和运行原件") from None
+        verify_checkout(directory, policy, readback)
         return reconcile(
             Hermes(hermes, policy["board"], policy["wake"]["profile"]),
             policy, readback, directory / "evidence",
@@ -251,7 +254,7 @@ def main():
     parser.add_argument("--hermes", default="hermes")
     args = parser.parse_args()
     try:
-        print(run(args.control_dir.resolve(strict=True), args.hermes))
+        print(run(args.control_dir, args.hermes))
     except (Blocked, OSError, ValueError, KeyError, TypeError, sqlite3.Error, subprocess.SubprocessError) as error:
         print(f"S1_BLOCKED {error}")
         return 1

@@ -112,4 +112,6 @@ foreach ($name in 'plan','srs','sad','api-contract','adr','test-plan','test-case
 Write-Host 'D1 layout and backlog checks passed. No runtime or release approval.'
 if ($SelfTest) {
     . (Join-Path $Root 'tests/governance/check.tests.ps1')
+    & python -I -B -m unittest discover -s (Join-Path $Root 'tests/governance') -p 'test_profiles.py'
+    if ($LASTEXITCODE -ne 0) { throw 'Profile regression failed' }
 }
