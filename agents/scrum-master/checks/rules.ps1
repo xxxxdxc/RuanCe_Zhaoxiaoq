@@ -139,7 +139,7 @@ function Assert-SmHandoff($Data) {
             if ((ConvertTo-SmInstant $receipt.first_action_at) -gt [datetimeoffset]::UtcNow) {
                 throw 'reread QA report receipt from source'
             }
-            $gate = "$PSScriptRoot/../../qa/skills/independent-retest/acceptance.py"
+            $gate = "$PSScriptRoot/../../qa/checks/acceptance.py"
             $inputData = @{candidate=$Data.candidate; test_sha=$Data.test_sha; envelope=$envelope}
             $result = $inputData | ConvertTo-Json -Depth 20 -Compress | & python -I -B $gate
             if ($LASTEXITCODE -ne 0 -or !$result) { throw "QA probe failed. $result" }

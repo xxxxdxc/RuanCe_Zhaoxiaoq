@@ -18,7 +18,7 @@ import psutil
 
 
 HERE = Path(__file__).resolve().parent
-CHECK = HERE.parents[2] / "scrum-master/checks/check.ps1"
+CHECK = HERE.parents[1] / "scrum-master/checks/check.ps1"
 
 
 def handoff(root, snapshot, pin=None):
@@ -53,7 +53,7 @@ class ReportTest(unittest.TestCase):
     def test_local_handoff_then_withdraw(self):
         # API stand-in runs here. UI proxy and kernel stand-in are separate child processes.
         with tempfile.TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 0), Handler) as api:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             api_port = api.server_port
             Thread(target=api.serve_forever, daemon=True).start()
             try:
@@ -70,7 +70,7 @@ class ReportTest(unittest.TestCase):
                             if role != "api":
                                 file.write_bytes(role.encode())
                             processes[role] = dict(pid=pid, started_ms=round(process.create_time()*1000),
-                                                   file=file.relative_to(process.cwd()).as_posix(),
+                                                   file=file.relative_to(Path(process.cwd()).resolve()).as_posix(),
                                                    digest=digest(file.read_bytes()))
                         time.sleep(1.05)
                         data = fixture(root, web_port, api_port, processes)

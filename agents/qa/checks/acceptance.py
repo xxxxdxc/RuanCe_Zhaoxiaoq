@@ -15,7 +15,7 @@ try:
 except ImportError:
     sys.exit("WITHDRAW: use the approved Python 3.11+ environment with psutil 6+")
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "script/check"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "script/check"))
 import freeze
 
 
