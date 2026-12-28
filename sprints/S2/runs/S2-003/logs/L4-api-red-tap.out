@@ -1,0 +1,386 @@
+TAP version 13
+# Subtest: AC03 兼容性：缺省 load_overrides 行为等同 S1 且响应无 effective_loads
+ok 1 - AC03 兼容性：缺省 load_overrides 行为等同 S1 且响应无 effective_loads
+  ---
+  duration_ms: 694.2763
+  type: 'test'
+  ...
+# Subtest: AC03 兼容性：load_overrides=null 行为等同 S1 且响应无 effective_loads
+ok 2 - AC03 兼容性：load_overrides=null 行为等同 S1 且响应无 effective_loads
+  ---
+  duration_ms: 341.3312
+  type: 'test'
+  ...
+# Subtest: AC03 兼容性：load_overrides=[] 行为等同 S1 且响应无 effective_loads
+ok 3 - AC03 兼容性：load_overrides=[] 行为等同 S1 且响应无 effective_loads
+  ---
+  duration_ms: 319.5857
+  type: 'test'
+  ...
+# Subtest: AC03/AC06 兼容面：响应元数据语义沿用 S1（tool/algorithm/elapsed_ms）
+ok 4 - AC03/AC06 兼容面：响应元数据语义沿用 S1（tool/algorithm/elapsed_ms）
+  ---
+  duration_ms: 698.6038
+  type: 'test'
+  ...
+# Subtest: AC04 V1 load_overrides 非数组 → HTTP 400（校验先于内核）
+not ok 5 - AC04 V1 load_overrides 非数组 → HTTP 400（校验先于内核）
+  ---
+  duration_ms: 325.6965
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:256:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200：{"case_id":"ieee9_wscc","tool":"pandapower 3.5.6","python":"3.13.7","algorithm":"nr","base_mva":100,"f_hz":60,"converged
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:259:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V2 元素缺 bus_id → HTTP 400（校验先于内核）
+not ok 6 - AC04 V2 元素缺 bus_id → HTTP 400（校验先于内核）
+  ---
+  duration_ms: 348.098
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:256:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200：{"case_id":"ieee9_wscc","tool":"pandapower 3.5.6","python":"3.13.7","algorithm":"nr","base_mva":100,"f_hz":60,"converged
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:259:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V2 bus_id 非整数（5.0 字面量） → HTTP 400（校验先于内核，raw body）
+not ok 7 - AC04 V2 bus_id 非整数（5.0 字面量） → HTTP 400（校验先于内核，raw body）
+  ---
+  duration_ms: 333.417
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:270:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:278:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V3 未知 bus_id=4 → HTTP 400（校验先于内核）
+not ok 8 - AC04 V3 未知 bus_id=4 → HTTP 400（校验先于内核）
+  ---
+  duration_ms: 307.6848
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:256:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200：{"case_id":"ieee9_wscc","tool":"pandapower 3.5.6","python":"3.13.7","algorithm":"nr","base_mva":100,"f_hz":60,"converged
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:259:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V3 未知 bus_id=10 → HTTP 400（校验先于内核）
+not ok 9 - AC04 V3 未知 bus_id=10 → HTTP 400（校验先于内核）
+  ---
+  duration_ms: 344.0697
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:256:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200：{"case_id":"ieee9_wscc","tool":"pandapower 3.5.6","python":"3.13.7","algorithm":"nr","base_mva":100,"f_hz":60,"converged
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:259:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V4 重复 bus_id → HTTP 400（校验先于内核）
+not ok 10 - AC04 V4 重复 bus_id → HTTP 400（校验先于内核）
+  ---
+  duration_ms: 318.7199
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:256:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200：{"case_id":"ieee9_wscc","tool":"pandapower 3.5.6","python":"3.13.7","algorithm":"nr","base_mva":100,"f_hz":60,"converged
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:259:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V5 空条目（p/q 均缺省） → HTTP 400（校验先于内核）
+not ok 11 - AC04 V5 空条目（p/q 均缺省） → HTTP 400（校验先于内核）
+  ---
+  duration_ms: 310.4832
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:256:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200：{"case_id":"ieee9_wscc","tool":"pandapower 3.5.6","python":"3.13.7","algorithm":"nr","base_mva":100,"f_hz":60,"converged
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:259:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V5 空条目（p/q 均 null） → HTTP 400（校验先于内核）
+not ok 12 - AC04 V5 空条目（p/q 均 null） → HTTP 400（校验先于内核）
+  ---
+  duration_ms: 328.3623
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:256:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200：{"case_id":"ieee9_wscc","tool":"pandapower 3.5.6","python":"3.13.7","algorithm":"nr","base_mva":100,"f_hz":60,"converged
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:259:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V6 负值 p_mw → HTTP 400（校验先于内核）
+not ok 13 - AC04 V6 负值 p_mw → HTTP 400（校验先于内核）
+  ---
+  duration_ms: 344.2377
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:256:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200：{"case_id":"ieee9_wscc","tool":"pandapower 3.5.6","python":"3.13.7","algorithm":"nr","base_mva":100,"f_hz":60,"converged
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:259:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V6 非有限值（1e999 → Infinity） → HTTP 400（校验先于内核，raw body）
+not ok 14 - AC04 V6 非有限值（1e999 → Infinity） → HTTP 400（校验先于内核，raw body）
+  ---
+  duration_ms: 365.9571
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:270:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:278:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V7 小数位 > 4（0.00001） → HTTP 400（校验先于内核，raw body）
+not ok 15 - AC04 V7 小数位 > 4（0.00001） → HTTP 400（校验先于内核，raw body）
+  ---
+  duration_ms: 340.3036
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:270:5'
+  failureType: 'testCodeFailure'
+  error: |-
+    应拒绝（400），实际 HTTP 200
+    
+    200 !== 400
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 400
+  actual: 200
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:278:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 V8 覆盖对象未知字段忽略（不拒绝）
+ok 16 - AC04 V8 覆盖对象未知字段忽略（不拒绝）
+  ---
+  duration_ms: 330.2468
+  type: 'test'
+  ...
+# Subtest: AC04/SC-06 未知算例（含合法覆盖）→ 404 且 stdin 0 次（S1 口径 Q-S2-1）
+ok 17 - AC04/SC-06 未知算例（含合法覆盖）→ 404 且 stdin 0 次（S1 口径 Q-S2-1）
+  ---
+  duration_ms: 42.1465
+  type: 'test'
+  ...
+# Subtest: AC04/V10 幅值超范围（1e5 MW）为业务结果：200 converged=false 非 400/5xx
+not ok 18 - AC04/V10 幅值超范围（1e5 MW）为业务结果：200 converged=false 非 400/5xx
+  ---
+  duration_ms: 318.9016
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:306:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    超范围覆盖应不收敛（converged=false），实际 converged=true（V10/SC-08）
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:312:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC02/SC-01 全覆盖：effective_loads 逐字段等于提交值/基线
+not ok 19 - AC02/SC-01 全覆盖：effective_loads 逐字段等于提交值/基线
+  ---
+  duration_ms: 325.4728
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:322:1'
+  failureType: 'testCodeFailure'
+  error: '含覆盖成功响应应携带 effective_loads（加性字段，实际 缺失）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    expectEffectiveLoads (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:167:10)
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:329:3)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC02/SC-03 部分覆盖：未覆盖字段回退基线（Bus9 P=110，Q 回退 50）
+not ok 20 - AC02/SC-03 部分覆盖：未覆盖字段回退基线（Bus9 P=110，Q 回退 50）
+  ---
+  duration_ms: 326.4494
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\simulation-load-overrides-s2.test.mjs:336:1'
+  failureType: 'testCodeFailure'
+  error: '含覆盖成功响应应携带 effective_loads（加性字段，实际 缺失）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    expectEffectiveLoads (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:167:10)
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/simulation-load-overrides-s2.test.mjs:343:3)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC02/SC-02 覆盖运行电压与 pandapower 3.5.6 独立复算逐节点 ≤0.5%
+ok 21 - AC02/SC-02 覆盖运行电压与 pandapower 3.5.6 独立复算逐节点 ≤0.5% # SKIP [RED 判定环境预期] 无 effective_loads——复算输入与 effective_loads 逐字段一致的前置不满足（AC02 判据本身在上面用例已 RED）
+  ---
+  duration_ms: 313.0596
+  type: 'test'
+  ...
+# Subtest: AC05 未登录直连（含合法覆盖）→ 401
+ok 22 - AC05 未登录直连（含合法覆盖）→ 401
+  ---
+  duration_ms: 2.6176
+  type: 'test'
+  ...
+# Subtest: AC05 无 SIMULATION:WRITE 账号直连（含合法覆盖）→ 403
+ok 23 - AC05 无 SIMULATION:WRITE 账号直连（含合法覆盖）→ 403
+  ---
+  duration_ms: 28.9792
+  type: 'test'
+  ...
+# Subtest: AC06 覆盖运行携带完整运行证据（run_id UUID v4/tool/algorithm/elapsed_ms）
+ok 24 - AC06 覆盖运行携带完整运行证据（run_id UUID v4/tool/algorithm/elapsed_ms）
+  ---
+  duration_ms: 327.7848
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 9
+# fail 14
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 7967.4445

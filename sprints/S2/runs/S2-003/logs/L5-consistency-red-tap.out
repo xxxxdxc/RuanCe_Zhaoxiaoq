@@ -1,0 +1,300 @@
+TAP version 13
+# Subtest: AC01 页面渲染于平台框架内且无自绘页头/壳/侧栏
+not ok 1 - AC01 页面渲染于平台框架内且无自绘页头/壳/侧栏
+  ---
+  duration_ms: 11498.6414
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:298:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    自绘容器 .workspace-header 仍存在（D4/D9 未消除，1 处）
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:308:14)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: AC02 dark 主题下背景/卡片/边框/文字计算样式等于主题令牌
+not ok 2 - AC02 dark 主题下背景/卡片/边框/文字计算样式等于主题令牌
+  ---
+  duration_ms: 5560.8676
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:385:3'
+  failureType: 'testCodeFailure'
+  error: '页面主容器背景 #f5f7fa 不等于 --background/--card 令牌（#1c1e23；D1 硬编码底色未消除）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:407:14)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC02 light 主题下背景/卡片/边框/文字计算样式等于主题令牌
+not ok 3 - AC02 light 主题下背景/卡片/边框/文字计算样式等于主题令牌
+  ---
+  duration_ms: 5790.8606
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:385:3'
+  failureType: 'testCodeFailure'
+  error: '页面主容器背景 #f5f7fa 不等于 --background/--card 令牌（#ffffff；D1 硬编码底色未消除）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:407:14)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC03 主操作按钮品牌色三态正确且无紫色系
+not ok 4 - AC03 主操作按钮品牌色三态正确且无紫色系
+  ---
+  duration_ms: 5196.2264
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:447:1'
+  failureType: 'testCodeFailure'
+  error: '页面仍存在紫色系（#6d28d9/#5b21b6/#a78bfa）计算样式（D2 品牌色偏离未消除）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:455:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC03b 焦点环取 --ring 令牌而非紫色/自定 outline
+not ok 5 - AC03b 焦点环取 --ring 令牌而非紫色/自定 outline
+  ---
+  duration_ms: 6428.3357
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:500:1'
+  failureType: 'testCodeFailure'
+  error: '未能读取任何控件焦点态'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:550:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC04 字体/字号/圆角/标题区间距符合平台规范
+not ok 6 - AC04 字体/字号/圆角/标题区间距符合平台规范
+  ---
+  duration_ms: 5286.2164
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:560:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    仍存在 28px 自定标题字号（1 处）
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:584:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC05 交互控件使用平台组件且无原生 select/button 裸标签
+not ok 7 - AC05 交互控件使用平台组件且无原生 select/button 裸标签
+  ---
+  duration_ms: 5136.3221
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:638:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    存在原生 <select> 标签 1 处（D3 未消除：算例选择应为 antdv-next Select）
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:667:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC06 待运行/空态提示可见且空态提示色取 --muted-foreground
+not ok 8 - AC06 待运行/空态提示可见且空态提示色取 --muted-foreground
+  ---
+  duration_ms: 5148.4461
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:681:1'
+  failureType: 'testCodeFailure'
+  error: '空态提示色 [[100,116,139],[100,116,139],[100,116,139]] 未取 --muted-foreground 令牌（[161,161,170]；CR-08 语义令牌偏离）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:713:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC06 加载态按钮 loading 且 disabled
+not ok 9 - AC06 加载态按钮 loading 且 disabled
+  ---
+  duration_ms: 8231.0775
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:722:1'
+  failureType: 'testCodeFailure'
+  error: '加载态按钮应取平台 Button loading 形态（ant-btn-loading）；实际 classes="run-button"（AC05 控件改造联动判据）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:751:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC06 成功态语义色取 --success 且无字面语义色
+not ok 10 - AC06 成功态语义色取 --success 且无字面语义色
+  ---
+  duration_ms: 5277.7483
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:764:1'
+  failureType: 'testCodeFailure'
+  error: '页面仍存在字面语义色（#ecfdf5/#047857/#b91c1c/#fffbeb/#92400e）（D7 语义色偏离未消除）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:787:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC06 失败态 alert 可见、取 --destructive 且旧结果清空
+not ok 11 - AC06 失败态 alert 可见、取 --destructive 且旧结果清空
+  ---
+  duration_ms: 7919.8949
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:804:1'
+  failureType: 'testCodeFailure'
+  error: '失败后旧 9 节点结果残留（PBI-004/AC02 失败清空口径）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:844:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+#   [AC07 证据] D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/sprints/S2/runs/S2-003/logs/ac07-shots/s2-ac07-1920-dark.png
+# Subtest: AC07 1920x1080 dark 无横向滚动且移动断点行为一致
+ok 12 - AC07 1920x1080 dark 无横向滚动且移动断点行为一致
+  ---
+  duration_ms: 6286.3038
+  type: 'test'
+  ...
+#   [AC07 证据] D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/sprints/S2/runs/S2-003/logs/ac07-shots/s2-ac07-1920-light.png
+# Subtest: AC07 1920x1080 light 无横向滚动且移动断点行为一致
+ok 13 - AC07 1920x1080 light 无横向滚动且移动断点行为一致
+  ---
+  duration_ms: 6600.171
+  type: 'test'
+  ...
+#   [AC07 证据] D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/sprints/S2/runs/S2-003/logs/ac07-shots/s2-ac07-1366-dark.png
+# Subtest: AC07 1366x768 dark 无横向滚动且移动断点行为一致
+ok 14 - AC07 1366x768 dark 无横向滚动且移动断点行为一致
+  ---
+  duration_ms: 6794.7333
+  type: 'test'
+  ...
+#   [AC07 证据] D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/sprints/S2/runs/S2-003/logs/ac07-shots/s2-ac07-1366-light.png
+# Subtest: AC07 1366x768 light 无横向滚动且移动断点行为一致
+ok 15 - AC07 1366x768 light 无横向滚动且移动断点行为一致
+  ---
+  duration_ms: 6249.8223
+  type: 'test'
+  ...
+#   [AC07 证据] D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/sprints/S2/runs/S2-003/logs/ac07-shots/s2-ac07-768-dark.png
+# Subtest: AC07 768x1024 dark 无横向滚动且移动断点行为一致
+ok 16 - AC07 768x1024 dark 无横向滚动且移动断点行为一致
+  ---
+  duration_ms: 6722.8746
+  type: 'test'
+  ...
+#   [AC07 证据] D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/sprints/S2/runs/S2-003/logs/ac07-shots/s2-ac07-768-light.png
+# Subtest: AC07 768x1024 light 无横向滚动且移动断点行为一致
+ok 17 - AC07 768x1024 light 无横向滚动且移动断点行为一致
+  ---
+  duration_ms: 7516.9158
+  type: 'test'
+  ...
+#   [AC07 证据] D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/sprints/S2/runs/S2-003/logs/ac07-shots/s2-ac07-375-dark.png
+# Subtest: AC07 375x812 dark 无横向滚动且移动断点行为一致
+ok 18 - AC07 375x812 dark 无横向滚动且移动断点行为一致
+  ---
+  duration_ms: 7823.242
+  type: 'test'
+  ...
+#   [AC07 证据] D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/sprints/S2/runs/S2-003/logs/ac07-shots/s2-ac07-375-light.png
+# Subtest: AC07 375x812 light 无横向滚动且移动断点行为一致
+ok 19 - AC07 375x812 light 无横向滚动且移动断点行为一致
+  ---
+  duration_ms: 7683.4866
+  type: 'test'
+  ...
+# Subtest: AC08 切换 en_US 后页面文案随语言变化且无硬编码中文
+not ok 20 - AC08 切换 en_US 后页面文案随语言变化且无硬编码中文
+  ---
+  duration_ms: 27852.2136
+  type: 'test'
+  location: 'D:\\lch\\desktop\\study\\computer\\ruance\\SConnect-D1-worktrees\\qa\\script\\test\\ui\\simulation-consistency-s2.e2e.mjs:954:1'
+  failureType: 'testCodeFailure'
+  error: 'en_US 下页面内容区仍有 174 个中文字符（D8 硬编码中文未消除）：「SConnect / 电网仿真用演示租户账号仿真工程师 · 可运行仿真电网仿真选择示例电网，查看指定节点的电压结果。仿真算例真实计算示例电网IEEE 9 节点（…」'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa/script/test/ui/simulation-consistency-s2.e2e.mjs:1046:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: AC08b S1 既有 aria 标注保留（role=status/alert、aria-busy、aria-live）
+ok 21 - AC08b S1 既有 aria 标注保留（role=status/alert、aria-busy、aria-live）
+  ---
+  duration_ms: 7269.3386
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 9
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163266.9078

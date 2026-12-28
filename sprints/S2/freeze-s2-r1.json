@@ -1,0 +1,78 @@
+{
+  "test_sha": "3faa5792f574c1358f4976fb105e962e94ed625c",
+  "files": [
+    {
+      "path": "script/test/ui/simulation-consistency-s2.e2e.mjs",
+      "digest": "sha256:d247f37d756d475dd2feef264369b9943a0daf39f1ed59367be73af76f6621ec"
+    },
+    {
+      "path": "script/test/ui/simulation-load-overrides-s2.e2e.mjs",
+      "digest": "sha256:595d2b85b4bc7393fdb5f542ccce45afa4e03cb84f09f47124e0fa9e85468d4b"
+    },
+    {
+      "path": "script/test/simulation-load-overrides-s2.test.mjs",
+      "digest": "sha256:cc5716c181263481cc41bfaf04392cab7af454ccfa84e0fcdb94896de0875efa"
+    },
+    {
+      "path": "script/test/s2-load-recompute.py",
+      "digest": "sha256:552e334155f938a094e925986b338cc18d9f5a5db81fce73b1ea3492919250e2"
+    }
+  ],
+  "test_ids": [
+    "AC03 兼容性：缺省 load_overrides 行为等同 S1 且响应无 effective_loads",
+    "AC03 兼容性：load_overrides=null 行为等同 S1 且响应无 effective_loads",
+    "AC03 兼容性：load_overrides=[] 行为等同 S1 且响应无 effective_loads",
+    "AC03/AC06 兼容面：响应元数据语义沿用 S1（tool/algorithm/elapsed_ms）",
+    "AC04 V1 load_overrides 非数组 → HTTP 400（校验先于内核）",
+    "AC04 V2 元素缺 bus_id → HTTP 400（校验先于内核）",
+    "AC04 V2 bus_id 非整数（5.0 字面量） → HTTP 400（校验先于内核，raw body）",
+    "AC04 V3 未知 bus_id=4 → HTTP 400（校验先于内核）",
+    "AC04 V3 未知 bus_id=10 → HTTP 400（校验先于内核）",
+    "AC04 V4 重复 bus_id → HTTP 400（校验先于内核）",
+    "AC04 V5 空条目（p/q 均缺省） → HTTP 400（校验先于内核）",
+    "AC04 V5 空条目（p/q 均 null） → HTTP 400（校验先于内核）",
+    "AC04 V6 负值 p_mw → HTTP 400（校验先于内核）",
+    "AC04 V6 非有限值（1e999 → Infinity） → HTTP 400（校验先于内核，raw body）",
+    "AC04 V7 小数位 > 4（0.00001） → HTTP 400（校验先于内核，raw body）",
+    "AC04 V8 覆盖对象未知字段忽略（不拒绝）",
+    "AC04/SC-06 未知算例（含合法覆盖）→ 404 且 stdin 0 次（S1 口径 Q-S2-1）",
+    "AC04/V10 幅值超范围（1e5 MW）为业务结果：200 converged=false 非 400/5xx",
+    "AC02/SC-01 全覆盖：effective_loads 逐字段等于提交值/基线",
+    "AC02/SC-03 部分覆盖：未覆盖字段回退基线（Bus9 P=110，Q 回退 50）",
+    "AC02/SC-02 覆盖运行电压与 pandapower 3.5.6 独立复算逐节点 ≤0.5%",
+    "AC05 未登录直连（含合法覆盖）→ 401",
+    "AC05 无 SIMULATION:WRITE 账号直连（含合法覆盖）→ 403",
+    "AC06 覆盖运行携带完整运行证据（run_id UUID v4/tool/algorithm/elapsed_ms）",
+    "AC01 页面渲染于平台框架内且无自绘页头/壳/侧栏",
+    "AC02 dark 主题下背景/卡片/边框/文字计算样式等于主题令牌",
+    "AC02 light 主题下背景/卡片/边框/文字计算样式等于主题令牌",
+    "AC03 主操作按钮品牌色三态正确且无紫色系",
+    "AC03b 焦点环取 --ring 令牌而非紫色/自定 outline",
+    "AC04 字体/字号/圆角/标题区间距符合平台规范",
+    "AC05 交互控件使用平台组件且无原生 select/button 裸标签",
+    "AC06 待运行/空态提示可见且空态提示色取 --muted-foreground",
+    "AC06 加载态按钮 loading 且 disabled",
+    "AC06 成功态语义色取 --success 且无字面语义色",
+    "AC06 失败态 alert 可见、取 --destructive 且旧结果清空",
+    "AC07 1920x1080 dark 无横向滚动且移动断点行为一致",
+    "AC07 1920x1080 light 无横向滚动且移动断点行为一致",
+    "AC07 1366x768 dark 无横向滚动且移动断点行为一致",
+    "AC07 1366x768 light 无横向滚动且移动断点行为一致",
+    "AC07 768x1024 dark 无横向滚动且移动断点行为一致",
+    "AC07 768x1024 light 无横向滚动且移动断点行为一致",
+    "AC07 375x812 dark 无横向滚动且移动断点行为一致",
+    "AC07 375x812 light 无横向滚动且移动断点行为一致",
+    "AC08 切换 en_US 后页面文案随语言变化且无硬编码中文",
+    "AC08b S1 既有 aria 标注保留（role=status/alert、aria-busy、aria-live）",
+    "AC01 三组 P/Q 输入存在且留空=不覆盖（placeholder 提示）",
+    "AC01 负值输入被前端拦截：提示可见且网络调用 0 次",
+    "AC01b 非数值输入被前端拦截：网络调用 0 次",
+    "AC02 覆盖运行：页面显示值 = 接口值 2 位 half-up，且展示本次覆盖输入",
+    "AC06 页面运行证据与本次响应严格一致（含覆盖值运行）",
+    "AC07 不收敛（200 converged=false）→「计算未收敛」且旧结果不残留",
+    "AC07 服务异常（5xx）→「后端服务异常」与未收敛可区分且旧结果不残留"
+  ],
+  "discovery_command": "node --test --test-reporter=tap script/test/simulation-load-overrides-s2.test.mjs ; node --test --test-reporter=tap script/test/ui/simulation-load-overrides-s2.e2e.mjs ; node --test --test-reporter=tap script/test/ui/simulation-consistency-s2.e2e.mjs",
+  "run_command": "L4：S2_API_BASE=http://localhost:28180 S2_API_USER=tenant@sconnect.org S2_API_PASSWORD=tenant S2_API_NOAUTH_USER=customer@sconnect.org S2_API_NOAUTH_PASSWORD=customer S2_CORE_LOG=<候选 core.log 只读路径> node --test --test-reporter=tap script/test/simulation-load-overrides-s2.test.mjs｜L5 功能：PLAYWRIGHT_CORE_PATH=<playwright-core 目录> S1_UI_BASE=http://localhost:<前端 dev server 端口，代理指向候选 28180> S1_E2E_USER=tenant@sconnect.org S1_E2E_PASSWORD=tenant node --test --test-reporter=tap script/test/ui/simulation-load-overrides-s2.e2e.mjs｜L5 视觉：PLAYWRIGHT_CORE_PATH=<playwright-core 目录> S1_UI_BASE=<同上> S1_E2E_USER/PASSWORD 同上 S2_SHOT_DIR=<截图存证目录> node --test --test-reporter=tap script/test/ui/simulation-consistency-s2.e2e.mjs｜账号：tenant@sconnect.org/tenant（公开演示账号，含 SIMULATION_ENGINEER）、customer@sconnect.org/customer（无 SIMULATION:WRITE）；浏览器 Chrome（S1_CHROME_PATH 可覆盖）；环境未就绪时用例整体 t.skip 单列不算 RED｜判据与范围：sprints/S2/srs.md §7.0/§7.1（PBI-005 AC01-08 + PBI-002 AC01-07，AC09 复跑入口=S1 冻结集 test/s1-remediation-r4 @e2e08e6c93d00e8107dfb1d4f2a18e64607c1887 于候选构建执行）｜RED 判定记录（07b92baa 环境实测 53=30 RED+22 GREEN+1 单列）：sprints/S2/runs/S2-003/run-1.md + logs/（results-red-run1.json 为执行 ID 清单）",
+  "reference_version": "S2 r1 判据口径（sprints/S2/srs.md §7/§10 + api-contract.md §2.2/§3.1/§4，integration/d1-architect @6f3afec + d1a498e）；逐节点误差 T=0.5%（S1 r2 裁决沿用，逐节点独立判定，编号或单位不符即使误差合格也判失败）；不覆盖运行参考=PYPOWER 5.1.21 参考表（内嵌值；reference_pypower.json SHA-256 e81c9c78a0b1863b5bb0e694426e82a69fa2f1ac7cfd0ba172341f2e3ce0a443 口径）；覆盖运行参考=pandapower 3.5.6（devops/.venv-sim，Python 3.13.7）经 s2-load-recompute.py 现场复算（独立于产品内核代码路径）；基线锚点 Bus5=90/30、Bus7=100/35、Bus9=125/50（ieee9_wscc.json，api-contract §2.3）；品牌色阶 #00C07F/#20CC91/#00B578（apps/console/src/adapter/design-tokens.ts）；主题令牌运行时读取（3451d113 design-tokens 冻结参考值见测试文件头注释，令牌表变更属契约变更须按 SDP 4.5 处理）"
+}

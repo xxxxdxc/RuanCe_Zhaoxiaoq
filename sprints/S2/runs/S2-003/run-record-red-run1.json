@@ -1,0 +1,10 @@
+{
+  "run_id": "S2-003-run-1",
+  "tested_sha": "3faa5792f574c1358f4976fb105e962e94ed625c",
+  "base_sha": "3451d113bdce7f0a8097564b5adf672348ed21a2",
+  "test_sha": "3faa5792f574c1358f4976fb105e962e94ed625c",
+  "reference_version": "S2 r1 判据口径（sprints/S2/srs.md §7/§10 + api-contract.md §2.2/§3.1/§4，integration/d1-architect @6f3afec + d1a498e）；逐节点误差 T=0.5%（S1 r2 裁决沿用，逐节点独立判定，编号或单位不符即使误差合格也判失败）；不覆盖运行参考=PYPOWER 5.1.21 参考表（内嵌值；reference_pypower.json SHA-256 e81c9c78a0b1863b5bb0e694426e82a69fa2f1ac7cfd0ba172341f2e3ce0a443 口径）；覆盖运行参考=pandapower 3.5.6（devops/.venv-sim，Python 3.13.7）经 s2-load-recompute.py 现场复算（独立于产品内核代码路径）；基线锚点 Bus5=90/30、Bus7=100/35、Bus9=125/50（ieee9_wscc.json，api-contract §2.3）；品牌色阶 #00C07F/#20CC91/#00B578（apps/console/src/adapter/design-tokens.ts）；主题令牌运行时读取（3451d113 design-tokens 冻结参考值见测试文件头注释，令牌表变更属契约变更须按 SDP 4.5 处理）",
+  "manifest_digest": "sha256:d5bedc6b68d3f4b38f9f37f8c1755e14c96d91f9f68a89e0327cf444c56b3636",
+  "results_digest": "sha256:4dc8a718e9a09e2c495cb5c590d2f69bc3973c72dd541a8af6fbdb6df8bef555",
+  "log_digest": "sha256:c0570901d9e64063b74628aa8cb23840e217b427ac9693155b4be755662484a6"
+}
