@@ -110,8 +110,10 @@ def verify_failure(raw, card):
                                             "org.opentest4j.AssertionFailedError")
             and not ENV_FAILURE.search(ET.tostring(failures[0], encoding="unicode") + card["observed"]),
             "缺少有效断言或出现环境异常，暂停并转 DevOps 核对环境后重跑")
-    require(failures[0].get("message") == card["observed"], "RED 断言不一致，请退 QA 核对")
-    return props["run_id"].strip()
+    message = failures[0].get("message", "")
+    require(message.strip() and (message == card["observed"] or f"「{message}」" in card["observed"]),
+            "RED 断言不一致，请退 QA 核对")
+    return props["run_id"].strip(), message
 
 
 def verify_red(raw, xml, manifest, baseline, replay):
@@ -126,12 +128,32 @@ def verify_red(raw, xml, manifest, baseline, replay):
     link = "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/" + manifest["test_sha"]
     require(card["baseline_sha"] == baseline and card["test_sha"] == manifest["test_sha"]
             and card["recheck"]["conclusion"] == "accepted" and card["return_to"] is None
-            and card["test_case"] in manifest["test_ids"] and card["reproduce"] == manifest["run_command"]
+            and card["test_case"] in manifest["test_ids"]
             and {"type": "test_commit", "url": link} in card["artifacts"],
             "RED 版本、用例、命令、链接或回执不匹配，退 QA 重新交接")
-    qa_run = verify_failure(xml, card)
+    # The targeted RED command is bound by both XML reports. run_command covers the full suite.
+    qa_run, assertion = verify_failure(xml, card)
     if replay:
-        require(verify_failure(replay.read_bytes(), card) != qa_run, "请独立复跑 RED，禁止复用 QA 运行记录")
+        dev_run, actual = verify_failure(replay.read_bytes(), card)
+        require(dev_run != qa_run and actual == assertion, "请独立复跑 RED，禁止复用 QA 运行记录或更换断言")
+
+
+def verify_revision(branch, path, manifest, temp):
+    revision = manifest.get("revision_of")
+    suffix = re.search(r"-r[0-9]+$", branch)
+    if not revision and not suffix:
+        return
+    require(revision and suffix and path == revision["original_manifest"].removesuffix(".json") + suffix[0] + ".json",
+            "修订分支、清单文件名与 revision_of 不一致，请 QA 核对原版和修订号")
+    ref = "refs/heads/" + branch[:suffix.start()]
+    rows = git("ls-remote", "--refs", "origin", ref).splitlines()
+    require(len(rows) == 1 and rows[0].endswith("\t" + ref), "请 QA 恢复原版远端 test 分支")
+    tip = commit(rows[0].split("\t")[0])
+    original = revision["original_test_sha"]
+    require(git("show", "-s", "--format=%P", tip) == original, "原版分支与 original_test_sha 不符，退 QA")
+    temp.write_bytes(freeze.frozen_blob(tip, revision["original_manifest"]))
+    _, prior = freeze.load_manifest(str(temp))
+    require(prior["test_sha"] == original and "revision_of" not in prior, "原版清单与 original_test_sha 不符，退 QA")
 
 
 def check(args, manifest_path):
@@ -146,17 +168,19 @@ def check(args, manifest_path):
     require(source, "开发前请提供 --source 分支 baseline_sha test_sha evidence_sha")
     require(not git("status", "--porcelain", "-z"), "请在干净工作树复核，证据放到工作树外")
     provenance(source, args.base, head, start)
-    _, baseline, test, tip = source
+    branch, baseline, test, tip = source
 
     paths = changed(test, tip)
-    folders = [p[:-len("freeze.json")] for p in paths
-               if re.fullmatch(r"sprints/[^/]+/runs/[^/]+/freeze\.json", p)]
-    require(len(folders) == 1 and paths == {folders[0] + f for f in ("freeze.json", "red.json", "red.xml")},
-            "请 QA 单独提交同一 runs 目录的 freeze.json、red.json 和 red.xml")
-    folder = folders[0]
-    manifest_path.write_bytes(freeze.frozen_blob(tip, folder + "freeze.json"))
+    folder = next((p.removesuffix("red.json") for p in paths
+                   if re.fullmatch(r"sprints/S[1-4]/runs/[^/]+/red\.json", p)), "")
+    sprint = folder.partition("/runs/")[0]
+    path = next((p for p in paths if re.fullmatch(r"sprints/S([1-4])/freeze-s\1-[^/]+\.json", p)), "")
+    require(folder and path.startswith(sprint + "/") and paths == {path, folder + "red.json", folder + "red.xml"},
+            "请 QA 单独提交同轮 sprints/Sn/freeze-*.json 与 runs/任务号 下的 red.json 和 red.xml")
+    manifest_path.write_bytes(freeze.frozen_blob(tip, path))
     _, manifest = freeze.load_manifest(str(manifest_path))
     require(manifest["test_sha"] == test, "冻结清单 test_sha 不符，请退 QA")
+    verify_revision(branch, path, manifest, manifest_path.with_name("original.json"))
     frozen = {entry["path"] for entry in manifest["files"]}
     tests = changed(baseline, test)
     require(tests and tests <= frozen and all(map(test_path, tests)),

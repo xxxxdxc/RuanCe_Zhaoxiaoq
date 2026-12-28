@@ -20,8 +20,8 @@ python script/check/tdd_source.py start --base <base> --source <test/分支> <ba
 python script/check/tdd_source.py pr --base <base> --base-ref main --head <head_sha> --head-ref <feat/分支> --replay <开发复跑.xml> --results <results.json> --run-record <run.json> --run-log <run.log>
 ```
 
-- QA 在同一不可改写的 test 分支上保留测试原提交。其直接子提交 `evidence_sha` 单独收录 `sprints/<Sprint>/runs/<任务号>/{freeze.json,red.json,red.xml}`，避免提交自引用。测试差异限清单内的测试与数据（`tests/`、`script/test/`、`script/simulation/test_*.py`、`deliverable/**/src/test/`）。开发始终从原测试提交起步，禁止复制或事后补合。
-- 按 [15 字段卡](../../../../templates/handoff/README.md) 人工核对命令和断言语义。卡中 test_case 对应冻结 ID，reproduce 等于 run_command，observed 为断言原文。可信执行端分别导出 QA 与 Developer 的 JUnit XML 脱敏片段，根 testsuite 的 properties 记录 test_sha、baseline_sha、reproduce 和各自的 run_id，目标 testcase 的 name 或 classname#name 对应 ID，failure 保留断言类型与 message。开发复跑与交付运行文件存工作树外。禁止执行未经审查的卡片命令或提交原始日志。
+- 按 [QA 交接步骤](../../../qa/skills/red-verification/SKILL.md)核对测试原提交和其直接子提交 `evidence_sha`。清单在 `sprints/<Sprint>/freeze-*.json`，同轮 `runs/<任务号>/` 存放 red.json 和 red.xml。修订还须取回原版 test 分支。测试差异限清单内的测试与数据（`tests/`、`script/test/`、`script/simulation/test_*.py`、`deliverable/**/src/test/`）。开发始终从原测试提交起步，禁止复制或事后补合。
+- 按 [15 字段卡](../../../../templates/handoff/README.md) 人工核对命令和断言语义。两份 XML 必须复现同一用例、命令和断言，清单 run_command 另用于全量复验。开发复跑与交付运行文件存工作树外。禁止执行未经审查的卡片命令或提交原始日志。
 - 拟提审 head 的提交正文末尾空一行写 `QA-Freeze: <test/分支> <baseline> <test_sha> <evidence_sha>`。PR 工作流对真实 head 运行 `source`，只验来源、冻结差异及远端 RED。交付 `pr` 另核独立复跑，并以 `test_sha` 作正式 freeze 的 `--base` 和运行记录 `base_sha`。保存输出，非零或产品任务显示 N/A 均停止。环境故障转 DevOps，其他证据问题退 QA。结果不代替 QA 独立核验、李佳雨人工验收或 SM 受保护合并。
 
 ## 其他检查命令与退出码

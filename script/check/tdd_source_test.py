@@ -49,11 +49,11 @@ class SourceTests(unittest.TestCase):
         self.test = self.commit("QA contract")
         self.manifest = dict(test_sha=self.test, reference_version="v1", test_ids=[CASE],
                              files=[dict(path=TEST, digest=digest(b"test\n"))],
-                             discovery_command="list", run_command="run test")
+                             discovery_command="list", run_command="run all")
         url = "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/" + self.test
         self.card = dict(requirement="PBI-1", criteria=["AC01"], test_case=CASE, producer="qa",
                          receiver="developer", baseline_sha=self.baseline, test_sha=self.test,
-                         environment="isolated", reproduce="run test", observed=ASSERTION, evidence=url,
+                         environment="isolated", reproduce="run test", observed=f"断言原文「{ASSERTION}」", evidence=url,
                          next_action="implement", return_to=None, artifacts=[dict(type="test_commit", url=url)],
                          recheck=dict(by="developer", conclusion="accepted", at="2026-01-01T00:00:00Z",
                                       note="replayed"))
@@ -68,8 +68,8 @@ class SourceTests(unittest.TestCase):
 
     def evidence(self, branch=BRANCH):
         self.git("switch", "-qC", branch, self.test)
-        folder = "sprints/S2/runs/S2-03/"
-        self.write(folder + "freeze.json", json.dumps(self.manifest))
+        folder = "sprints/S2/runs/S2-003/"
+        self.write("sprints/S2/freeze-s2-003-contract.json", json.dumps(self.manifest))
         self.write(folder + "red.json", json.dumps(self.card))
         self.write(folder + "red.xml", self.xml)
         self.tip = self.commit("QA evidence")
@@ -175,19 +175,19 @@ class SourceTests(unittest.TestCase):
         self.check("start", "RED")
         self.card["observed"] = "Connection refused"
         self.xml = self.xml.replace(ASSERTION, self.card["observed"])
-        self.evidence(BRANCH + "-r2")
+        self.evidence(BRANCH + "-env")
         self.implement()
         self.check("source", "DevOps")
 
     def test_returned_or_mismatched_card(self):
         self.card.update(return_to="qa")
         self.card["recheck"]["conclusion"] = "returned"
-        self.evidence(BRANCH + "-r2")
+        self.evidence(BRANCH + "-returned")
         self.implement()
         self.check("source", "RED")
         self.card.update(return_to=None, baseline_sha=self.base)
         self.card["recheck"]["conclusion"] = "accepted"
-        self.evidence(BRANCH + "-r3")
+        self.evidence(BRANCH + "-mismatch")
         self.implement()
         self.check("source", "RED")
 

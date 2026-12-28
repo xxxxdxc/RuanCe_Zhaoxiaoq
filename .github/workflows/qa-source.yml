@@ -33,4 +33,11 @@ jobs:
               --head "$HEAD_SHA" --base-ref "$TARGET" --head-ref "$SOURCE"
           fi
       - name: Exercise isolated Git fixtures
-        run: python3 -B script/check/tdd_source_test.py -v
+        run: |
+          if [[ -f script/check/tdd_source.py ]]; then
+            python3 -B script/check/tdd_source_test.py -v
+          elif [[ -f "$RUNNER_TEMP/qa-rules/script/check/tdd_source.py" ]]; then
+            python3 -B "$RUNNER_TEMP/qa-rules/script/check/tdd_source_test.py" -v
+          else
+            echo "Governance bootstrap only. Neither revision has the QA source suite."
+          fi
