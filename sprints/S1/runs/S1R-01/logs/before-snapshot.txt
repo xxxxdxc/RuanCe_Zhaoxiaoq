@@ -1,0 +1,45 @@
+== S1R-01 BEFORE snapshot ==
+2026-12-28 12:58:32 +0800
+
+-- docker version --
+Client 29.8.0 / Server 29.8.0
+
+-- docker info (memory) --
+ CPUs: 16
+ Total Memory: 7.369GiB
+ Name: docker-desktop
+
+-- docker ps -a --
+NAMES                           STATUS                       IMAGE
+sconnect_dev-cassandra-init-1   Exited (0) 47 hours ago      cassandra:4.1
+sconnect_dev-postgres-1         Exited (255) 3 minutes ago   postgres:16-alpine
+sconnect_dev-kafka-1-1          Exited (137) 45 hours ago    apache/kafka:3.9.0
+sconnect_dev-redis-1            Exited (255) 3 minutes ago   redis:7-alpine
+sconnect_dev-cassandra-1        Exited (255) 3 minutes ago   cassandra:4.1
+sconnect_dev-zookeeper-1        Exited (255) 3 minutes ago   zookeeper:3.9
+sconnect_dev-kafka-2-1          Exited (255) 3 minutes ago   apache/kafka:3.9.0
+sconnect_dev-kafka-3-1          Exited (255) 3 minutes ago   apache/kafka:3.9.0
+sconnect_dev-mailpit-1          Exited (255) 3 minutes ago   axllent/mailpit:v1.20
+sconnect-postgres-1             Exited (255) 3 minutes ago   postgres:16-alpine
+sconnect-cassandra-init-1       Exited (0) 47 hours ago      cassandra:4.1
+sconnect-kafka-1-1              Exited (255) 3 minutes ago   apache/kafka:3.9.0
+sconnect-kafka-2-1              Exited (255) 3 minutes ago   apache/kafka:3.9.0
+sconnect-zookeeper-1            Exited (255) 3 minutes ago   zookeeper:3.9
+sconnect-mailpit-1              Exited (255) 3 minutes ago   axllent/mailpit:v1.20
+sconnect-redis-1                Exited (255) 3 minutes ago   redis:7-alpine
+sconnect-cassandra-1            Exited (255) 3 minutes ago   cassandra:4.1
+sconnect-kafka-3-1              Exited (255) 3 minutes ago   apache/kafka:3.9.0
+reverent_jackson                Exited (255) 4 days ago      greenmail/standalone:2.1.8
+frosty_kowalevski               Exited (130) 2 months ago    greenmail/standalone:2.1.8
+
+-- listening ports 28180/28195/3001/28200/28100 --
+(none listening)
+
+-- java processes --
+(no java processes)
+
+-- host memory --
+
+-- host memory (english fallback) --
+                    [05]: VMware Virtual Ethernet Adapter for VMnet1
+                    [06]: VMware Virtual Ethernet Adapter for VMnet8

@@ -1,0 +1,6 @@
+RESPONSE: converged=True run_id=b8b361e2-41db-45d4-9cc9-7014ae65cf2b buses=9 check_bus=5
+PASS converged==true
+PASS run_id present
+PASS run_id is UUIDv4
+PASS buses count == 9
+PASS check_node bus 5

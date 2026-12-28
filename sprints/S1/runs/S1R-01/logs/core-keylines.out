@@ -1,0 +1,12 @@
+== core.log keylines excerpt (现场: s1015-candidate-src/script/deploy/logs/core.log, 全量不提交: 1.8M; run.sh 启动按设计重定向截断旧工作日志) ==
+2026-12-28 13:02:58,218 [simulation-kernel-warmup] INFO  c.s.s.s.simulation.SimulationService - Simulation kernel started: D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/.venv-sim/Scripts/python.exe D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/s1015-candidate-src/script/simulation/simulate_worker.py
+2026-12-28 13:03:07,467 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 28180 (http) with context path '/'
+2026-12-28 13:03:07,518 [main] INFO  c.s.server.SconnectServerApplication - Started SconnectServerApplication in 49.849 seconds (process running for 51.231)
+2026-12-28 13:03:16,147 [simulation-kernel-warmup] INFO  c.s.s.s.simulation.SimulationService - Simulation kernel warmed up (D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/devops/.venv-sim/Scripts/python.exe D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/s1015-candidate-src/script/simulation/simulate_worker.py)
+
+-- kafka bootstrap refs --
+Downloading from central: https://repo1.maven.org/maven2/com/sconnect/common/integration/kafka-integrations/4.4.1-SNAPSHOT/maven-metadata.xml
+Downloading from sconnect-public-repo: https://repo.thingsboard.io/artifactory/libs-release-public/com/sconnect/common/integration/kafka-integrations/4.4.1-SNAPSHOT/maven-metadata.xml
+2026-12-28 13:02:37,691 [main] INFO  o.a.k.c.t.i.KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-28 13:02:37,856 [main] INFO  o.a.k.c.t.i.KafkaMetricsCollector - initializing Kafka metrics collector
+2026-12-28 13:02:44,322 [main] INFO  o.a.k.c.t.i.KafkaMetricsCollector - initializing Kafka metrics collector
