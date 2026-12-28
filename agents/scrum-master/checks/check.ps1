@@ -1,8 +1,9 @@
 #Requires -Version 7.4
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('baseline-start','baseline-review','planning','dispatch','handoff','blocker','merge','retrospective')][string]$Gate,
-    [Parameter(Mandatory)][string]$Snapshot
+    [Parameter(Mandatory)][ValidateSet('baseline-start','baseline-review','planning','dispatch','handoff','candidate','blocker','merge','retrospective')][string]$Gate,
+    [Parameter(Mandatory)][string]$Snapshot,
+    [string]$BuildPlan, [string]$BuildDir, [string]$Artifact
 )
 $ErrorActionPreference = 'Stop'
 try {
@@ -21,7 +22,13 @@ try {
             }
             Assert-SmDispatch $data
         }
-        handoff { Assert-SmHandoff $data }
+        handoff { Assert-SmHandoff $data $BuildPlan $BuildDir $Artifact }
+        candidate {
+            if ($data.envelope.stage -cnotin 'build','retest') { throw 'select build or retest handoff' }
+            Assert-SmHandoffInputs $data $BuildPlan $BuildDir $Artifact
+            Write-Output "VERSION_ONLY: $($data.envelope.stage) offline, no receipt or release approval"
+            return
+        }
         blocker { Assert-SmBlocker $data }
         merge { Assert-SmMerge $data }
         retrospective { Assert-SmRetrospective $data }

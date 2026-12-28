@@ -12,4 +12,4 @@ description: 检查上下游交付条件、版本和接收动作，记录接受�
 3. 开发交接须附 QA [RED](../../../../templates/handoff/red.template.json)和[冻结清单](../../../../templates/handoff/freeze.template.json)。Developer 在独立目录核对测试提交、实际发现列表、冻结摘要、基线和运行命令，重放同一断言失败，写复现和 recheck。环境错误转 DevOps，断言错误交 QA，契约歧义交 Architect。审批或证据未知时保持等待。
 4. 实现交评审前核对同一断言 GREEN、重构复跑、邻近回归、单测与架构 Lint。Architect 对精确 head 做业务及架构评审，DevOps 对固定 head/base 形成候选，QA 核对候选、冻结范围并独立复测。SM 核对 QA 同包报告、必选 AC 与已关闭阻塞缺陷后，整理操作说明、证据和候选，置待人工验收。由李佳雨独立实操并签署，SM 从授权来源回读。
 
-**检查、产物与恢复**　运行 [handoff 离线检查](../../checks/README.md)，将原始交接与回执索引写入 `sprints/<Sprint>/runs/<任务号>/<运行号>.md`，在 `trace.md` 链接 AC、测试和候选。证据变化、退回或核验失败由 [blocker-resolution](../blocker-resolution/SKILL.md) 处理，修订后复查受影响门槛再解锁。
+**检查、产物与恢复**　运行 [handoff 离线检查](../../checks/README.md)。build 和 retest 按[候选版本核验](../../checks/README.md#候选版本核验)从构建卡回读完整依赖、批准排除项与所选 QA 修订，附评审指定的输入清单。看板 done 只说明卡状态。将原始交接与回执索引写入 `sprints/<Sprint>/runs/<任务号>/<运行号>.md`，在 `trace.md` 链接 AC、测试和候选。证据变化、退回或核验失败由 [blocker-resolution](../blocker-resolution/SKILL.md) 处理，修订后复查受影响门槛再解锁。
