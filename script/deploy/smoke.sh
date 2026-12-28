@@ -23,7 +23,7 @@ mqtt_transport_url="http://localhost:${TRANSPORT_MQTT1_HTTP_PORT}"
 edge_url="http://localhost:${EDGE_HTTP_PORT}"
 
 tenant_user="${SC_TENANT_USER:-tenant@sconnect.org}"
-tenant_password="${SC_TENANT_PASSWORD:-tenant}"
+tenant_password="${SC_TENANT_PASSWORD:-<demo-placeholder-masked>}"
 
 failures=0
 pass() { printf '  [ok]   %s\n' "$1"; }
