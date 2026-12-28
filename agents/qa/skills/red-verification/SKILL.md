@@ -11,6 +11,10 @@ description: 在健康基线上证明目标行为缺失
 2. 冻结用例、数据和发现规则，将命令、断言及日志附入 15 字段测试卡。
 3. 按 templates/sprint 对应模板归档本次产物与原始记录的受控索引，向下游发送版本及复核方法。
 
+## 不可变测试提交
+
+已批准并部署[Development 服务](../../../developer/publisher/README.md)时，完成下文交接准备后，通过受管工具执行已安装的 `agent.py pack <新文件> <evidence_sha> [原版证据SHA]`，交独立采集端复核。取得本次精确冻结授权后执行 `agent.py submit <冻结单号>`。只有 `frozen` 回执的 `output` 可用于 red 交付，保留完整 `source` 供 Developer 和 Reader 核对。拒绝或失联时停在原卡，用 `agent.py status <冻结单号>` 核对，禁止改写分支、反复推送或改用个人账号。
+
 ## 交给 Developer
 
 1. 从批准基线提交测试与数据，清单覆盖全部测试增量。把原始 `test_sha` 交 Developer 在独立工作树复跑。QA 与开发分别从受控运行结果导出脱敏 JUnit XML，`testsuite/properties` 写入各自的 `run_id` 和相同的 `baseline_sha`、`test_sha`、`reproduce`。目标 `testcase` 的 `name` 或 `classname#name` 等于冻结 ID，`failure` 保留断言类型和原始 `message`。TAP、pytest 按[用例 ID 约定](../../knowledge/freeze-red-contract.md)映射，不能把环境错误转写为断言。

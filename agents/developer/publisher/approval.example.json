@@ -1,0 +1,10 @@
+{
+  "id": "s2-dev-004-one",
+  "scope": "development-develop",
+  "decision": "pending",
+  "by": "<leader SID>",
+  "issued": 0,
+  "expires": 0,
+  "config_sha256": "sha256:<host.json raw bytes>",
+  "job_sha256": "sha256:<approved job raw bytes>"
+}
