@@ -1,0 +1,10 @@
+{
+  "scope": "gateway-wake",
+  "by": "",
+  "source": "",
+  "ref": "",
+  "decision": "paused",
+  "expires_at": 0,
+  "config_sha256": "",
+  "policy_sha256": ""
+}
