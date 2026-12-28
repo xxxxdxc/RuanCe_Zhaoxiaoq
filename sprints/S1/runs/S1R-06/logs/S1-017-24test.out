@@ -1,0 +1,35 @@
+=== A/B/H: containers profile, fresh databases ===
+FAIL  A1 seed exits 0 (expected [0], got [1])
+FAIL  H1 core installer invoked exactly once (expected [1], got [0])
+FAIL  A2 edge installer invoked exactly once (expected [1], got [0])
+FAIL  B1 edge classpath is the edge module (cp: )
+FAIL  C1 edge installer given an existing --install.data_dir (got: )
+FAIL  C2 (skipped: no stage)
+FAIL  C3 (skipped: no stage)
+FAIL  C4 (skipped: no stage)
+FAIL  C5 (skipped: no stage)
+FAIL  C6 (skipped: no stage)
+FAIL  C7 (skipped: no stage)
+FAIL  D1 edge installer targets sconnect_edge on the containers port (expected [jdbc:postgresql://localhost:28250/sconnect_edge], got [])
+FAIL  E1 sconnect_edge reports installed (queue table marker) (missing: /tmp/s1017-edge-schema.0ST86S/state/db/sconnect_edge/queue)
+cp: cannot stat '/tmp/s1017-edge-schema.0ST86S/state/java.log': No such file or directory
+FAIL  F1 second seed exits 0 (expected [0], got [1])
+FAIL  F2 second seed runs no installer (idempotent)
+=== G: core database initialised, edge database empty ===
+PASS  G1 seed exits 0
+PASS  G2 core installer not invoked again
+PASS  G3 edge installer invoked
+=== D-dev: dev profile, fresh databases ===
+PASS  D2 dev seed exits 0
+PASS  D3 edge installer targets sconnect_edge on the dev port
+PASS  D4 dev seed installs the edge schema
+=== D-containers: explicit --profile=containers, fresh databases ===
+PASS  D5 explicit containers seed exits 0
+PASS  D6 explicit containers profile installs the edge schema
+PASS  D7 explicit containers profile targets the containers port
+
+=== summary: 9 passed, 15 failed ===
+seed stdout: /tmp/s1017-edge-schema.0ST86S/state/seed.out
+seed stderr: /tmp/s1017-edge-schema.0ST86S/state/seed.err
+java log:    /tmp/s1017-edge-schema.0ST86S/state/java.log
+sandbox kept for inspection: /tmp/s1017-edge-schema.0ST86S

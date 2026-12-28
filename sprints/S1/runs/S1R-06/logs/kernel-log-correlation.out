@@ -1,0 +1,20 @@
+== A. 全量 core.log（19:35 部署起）PII 扫描（判据=零原文邮箱/token）
+0
+^ raw-email hit count
+0
+^ eyJ hit count
+
+== B. run_id 唯一性（controller 行）
+1 run_id=fce623ac-88ff-4045-a36b-c4537673c997
+1 run_id=fcdc0924-3cea-4a60-83b8-c844b9c90370
+1 run_id=f802b3fc-4cf0-4def-ae0b-fa2ad05eff6e
+1 run_id=d65b66c5-b6ea-4e2a-8a11-794060dcff42
+1 run_id=d1a13969-3ea3-4f24-af50-773654118ed7
+distinct run_ids:
+24
+
+== C. 关联样例（via-3001 run 5eed2c34 + 401-T3 104b2c44）
+2026-12-28 20:13:06,392 [http-nio-0.0.0.0-28180-exec-10] INFO  c.s.s.s.simulation.SimulationService - Simulation kernel dispatch: run_id=104b2c44-57a9-49ff-8dff-627ba70ab9e3, case=ieee9_wscc
+2026-12-28 20:13:06,667 [http-nio-0.0.0.0-28180-exec-10] INFO  c.s.s.c.SimulationController - Simulation run: run_id=104b2c44-57a9-49ff-8dff-627ba70ab9e3, userRef=u-35701aa8acca, case=ieee9_wscc, conv
+2026-12-28 20:13:35,806 [http-nio-0.0.0.0-28180-exec-8] INFO  c.s.s.s.simulation.SimulationService - Simulation kernel dispatch: run_id=5eed2c34-f19a-48dd-962f-ff22745f395e, case=ieee9_wscc
+2026-12-28 20:13:36,041 [http-nio-0.0.0.0-28180-exec-8] INFO  c.s.s.c.SimulationController - Simulation run: run_id=5eed2c34-f19a-48dd-962f-ff22745f395e, userRef=u-35701aa8acca, case=ieee9_wscc, conve

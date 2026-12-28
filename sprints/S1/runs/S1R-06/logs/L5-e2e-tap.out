@@ -1,0 +1,209 @@
+TAP version 13
+# Subtest: SC29/SC01/AC01/AC02/AC03：真实运行在页面展示完整九节点表并与 Bus 5 一致
+ok 1 - SC29/SC01/AC01/AC02/AC03：真实运行在页面展示完整九节点表并与 Bus 5 一致
+  ---
+  duration_ms: 9204.975
+  type: 'test'
+  ...
+# Subtest: PBI-004/AC01：页面展示本次 run_id（UUID v4）与收敛证据元数据
+ok 2 - PBI-004/AC01：页面展示本次 run_id（UUID v4）与收敛证据元数据
+  ---
+  duration_ms: 3362.1184
+  type: 'test'
+  ...
+# Subtest: SC04：接口 buses 乱序返回时页面仍按编号 1→9 显示
+ok 3 - SC04：接口 buses 乱序返回时页面仍按编号 1→9 显示
+  ---
+  duration_ms: 3361.1405
+  type: 'test'
+  ...
+# Subtest: SC09-SC13：坏响应被拒绝，旧九节点表与旧 Bus 5 清空（参数化）
+    # Subtest: SC09-01 缺 Bus 1
+    ok 1 - SC09-01 缺 Bus 1
+      ---
+      duration_ms: 3433.4566
+      type: 'test'
+      ...
+    # Subtest: SC09-02 缺 Bus 5
+    ok 2 - SC09-02 缺 Bus 5
+      ---
+      duration_ms: 3359.1319
+      type: 'test'
+      ...
+    # Subtest: SC09-03 缺 Bus 9
+    ok 3 - SC09-03 缺 Bus 9
+      ---
+      duration_ms: 3403.2949
+      type: 'test'
+      ...
+    # Subtest: SC09-04 buses 缺失
+    ok 4 - SC09-04 buses 缺失
+      ---
+      duration_ms: 3502.4571
+      type: 'test'
+      ...
+    # Subtest: SC09-05 buses 为 null
+    ok 5 - SC09-05 buses 为 null
+      ---
+      duration_ms: 3797.4255
+      type: 'test'
+      ...
+    # Subtest: SC10-01 重复 id 4 且缺 5
+    ok 6 - SC10-01 重复 id 4 且缺 5
+      ---
+      duration_ms: 3520.9488
+      type: 'test'
+      ...
+    # Subtest: SC10-02 id=0 越界
+    ok 7 - SC10-02 id=0 越界
+      ---
+      duration_ms: 3383.3263
+      type: 'test'
+      ...
+    # Subtest: SC10-03 id=10 越界
+    ok 8 - SC10-03 id=10 越界
+      ---
+      duration_ms: 3384.3248
+      type: 'test'
+      ...
+    # Subtest: SC11-01 电压 null
+    ok 9 - SC11-01 电压 null
+      ---
+      duration_ms: 3384.2118
+      type: 'test'
+      ...
+    # Subtest: SC11-02 电压缺失
+    ok 10 - SC11-02 电压缺失
+      ---
+      duration_ms: 3370.9512
+      type: 'test'
+      ...
+    # Subtest: SC11-03 电压为字符串
+    ok 11 - SC11-03 电压为字符串
+      ---
+      duration_ms: 3294.6868
+      type: 'test'
+      ...
+    # Subtest: SC11-04 电压为 0
+    ok 12 - SC11-04 电压为 0
+      ---
+      duration_ms: 3394.5188
+      type: 'test'
+      ...
+    # Subtest: SC11-05 电压为负数
+    ok 13 - SC11-05 电压为负数
+      ---
+      duration_ms: 3250.6529
+      type: 'test'
+      ...
+    # Subtest: SC11-06 破损 JSON 响应
+    ok 14 - SC11-06 破损 JSON 响应
+      ---
+      duration_ms: 3329.1946
+      type: 'test'
+      ...
+    # Subtest: SC12-01 case_id 为 other_case
+    ok 15 - SC12-01 case_id 为 other_case
+      ---
+      duration_ms: 3290.2359
+      type: 'test'
+      ...
+    # Subtest: SC12-02 缺 case_id
+    ok 16 - SC12-02 缺 case_id
+      ---
+      duration_ms: 3251.7479
+      type: 'test'
+      ...
+    # Subtest: SC12-03 converged 为字符串 "true"
+    ok 17 - SC12-03 converged 为字符串 "true"
+      ---
+      duration_ms: 3339.3197
+      type: 'test'
+      ...
+    # Subtest: SC12-04 f_hz 为 50
+    ok 18 - SC12-04 f_hz 为 50
+      ---
+      duration_ms: 3224.978
+      type: 'test'
+      ...
+    # Subtest: SC13-02 check_node.voltage_kv 与 Bus 5 不同
+    ok 19 - SC13-02 check_node.voltage_kv 与 Bus 5 不同
+      ---
+      duration_ms: 3382.1993
+      type: 'test'
+      ...
+    # Subtest: SC13-03 check_node.bus_id 为 4
+    ok 20 - SC13-03 check_node.bus_id 为 4
+      ---
+      duration_ms: 3303.8818
+      type: 'test'
+      ...
+    # Subtest: SC13-04 check_node.unit 为 V
+    ok 21 - SC13-04 check_node.unit 为 V
+      ---
+      duration_ms: 3219.1687
+      type: 'test'
+      ...
+    # Subtest: SC13-05 buses 行 unit 为 V
+    ok 22 - SC13-05 buses 行 unit 为 V
+      ---
+      duration_ms: 3404.352
+      type: 'test'
+      ...
+    # Subtest: SC06-01 电压错位（Bus 5↔9 互换）
+    ok 23 - SC06-01 电压错位（Bus 5↔9 互换）
+      ---
+      duration_ms: 3855.8675
+      type: 'test'
+      ...
+    1..23
+ok 4 - SC09-SC13：坏响应被拒绝，旧九节点表与旧 Bus 5 清空（参数化）
+  ---
+  duration_ms: 78088.1984
+  type: 'test'
+  ...
+# Subtest: SC03/SC10：未收敛与服务异常文案可区分，均不展示旧结果（PBI-004/AC02）
+    # Subtest: 未收敛（200 converged=false）
+    ok 1 - 未收敛（200 converged=false）
+      ---
+      duration_ms: 3299.1432
+      type: 'test'
+      ...
+    # Subtest: 服务异常（HTTP 500）
+    ok 2 - 服务异常（HTTP 500）
+      ---
+      duration_ms: 3316.9085
+      type: 'test'
+      ...
+    # Subtest: 网络中断
+    ok 3 - 网络中断
+      ---
+      duration_ms: 3265.9679
+      type: 'test'
+      ...
+    1..3
+ok 5 - SC03/SC10：未收敛与服务异常文案可区分，均不展示旧结果（PBI-004/AC02）
+  ---
+  duration_ms: 9883.3567
+  type: 'test'
+  ...
+# Subtest: SC26：两位小数舍入边界逐项正确（336.5350→336.54，不截断、不丢尾零）
+ok 6 - SC26：两位小数舍入边界逐项正确（336.5350→336.54，不截断、不丢尾零）
+  ---
+  duration_ms: 3624.2756
+  type: 'test'
+  ...
+# 电压 336.5379 → 显示 336.54 kV
+# 电压 336.5349 → 显示 336.53 kV
+# 电压 336.535 → 显示 336.54 kV
+# 电压 345 → 显示 345.00 kV
+# 电压 340.51 → 显示 340.51 kV
+1..6
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108457.4892

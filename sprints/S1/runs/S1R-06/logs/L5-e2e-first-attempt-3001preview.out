@@ -1,0 +1,51 @@
+# REPRODUCTION RUN (同条件复生产): 54 项 L5 首跑形态 = 部署链 3001 vite preview + 冻结 E2E
+# 原首跑（20:0x）日志被权威复跑（3005 dev server）同名覆盖，本文件为同条件真实复生产（非原文件）；
+# skip 签名与原首跑一致（waitForFunction 60s 超时→6 例环境未就绪跳过）；权威判定见 L5-e2e-tap.out（32/32 @3005）
+# 2026-12-28 20:15:39
+
+TAP version 13
+# Subtest: SC29/SC01/AC01/AC02/AC03：真实运行在页面展示完整九节点表并与 Bus 5 一致
+ok 1 - SC29/SC01/AC01/AC02/AC03：真实运行在页面展示完整九节点表并与 Bus 5 一致 # SKIP 环境未就绪（不计为用例失败）: page.waitForFunction: Timeout 60000ms exceeded.
+  ---
+  duration_ms: 62490.6646
+  type: 'test'
+  ...
+# Subtest: PBI-004/AC01：页面展示本次 run_id（UUID v4）与收敛证据元数据
+ok 2 - PBI-004/AC01：页面展示本次 run_id（UUID v4）与收敛证据元数据 # SKIP 环境未就绪（不计为用例失败）: page.waitForFunction: Timeout 60000ms exceeded.
+  ---
+  duration_ms: 0.3127
+  type: 'test'
+  ...
+# Subtest: SC04：接口 buses 乱序返回时页面仍按编号 1→9 显示
+ok 3 - SC04：接口 buses 乱序返回时页面仍按编号 1→9 显示 # SKIP 环境未就绪（不计为用例失败）: page.waitForFunction: Timeout 60000ms exceeded.
+  ---
+  duration_ms: 0.4957
+  type: 'test'
+  ...
+# Subtest: SC09-SC13：坏响应被拒绝，旧九节点表与旧 Bus 5 清空（参数化）
+ok 4 - SC09-SC13：坏响应被拒绝，旧九节点表与旧 Bus 5 清空（参数化） # SKIP 环境未就绪（不计为用例失败）: page.waitForFunction: Timeout 60000ms exceeded.
+  ---
+  duration_ms: 0.337
+  type: 'test'
+  ...
+# Subtest: SC03/SC10：未收敛与服务异常文案可区分，均不展示旧结果（PBI-004/AC02）
+ok 5 - SC03/SC10：未收敛与服务异常文案可区分，均不展示旧结果（PBI-004/AC02） # SKIP 环境未就绪（不计为用例失败）: page.waitForFunction: Timeout 60000ms exceeded.
+  ---
+  duration_ms: 0.3359
+  type: 'test'
+  ...
+# Subtest: SC26：两位小数舍入边界逐项正确（336.5350→336.54，不截断、不丢尾零）
+ok 6 - SC26：两位小数舍入边界逐项正确（336.5350→336.54，不截断、不丢尾零） # SKIP 环境未就绪（不计为用例失败）: page.waitForFunction: Timeout 60000ms exceeded.
+  ---
+  duration_ms: 0.2439
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 6
+# todo 0
+# duration_ms 63096.3477

@@ -174,3 +174,25 @@
 **退出条件**：r3 冻结清单（`freeze-s1-remediation-r3.json`）+ 新 test_sha + RED 原始日志（`runs/S1R-02/`）+ 401 复现报告齐备，交 Developer（S1R-03）在修复分支复现同断言失败后实现；GREEN 基线为 S1R-03 修复后候选，最终全套验证由 S1R-06 在统一集成候选上执行。
 
 **边界**：不修改 r1/r2 冻结断言与 SC29 修订史；不改产品代码；401 复现限 28180 既有实例与公开演示账号，不新建账号权限；推送按 SM 禁推条款（2026-12-28）本地提交，统一报批。
+
+---
+
+## 9. S1R-06 最终候选全套独立验证（2026-12-28，任务 t_daa68be6；只增不改前八节）
+
+**范围（组长指令六 + 审计 AUD-04/08/11/16/19；SM 恢复增量 12:52 + 复验启动确认 19:51）**：在最终统一候选 + 统一环境（S1R-04 集成 SHA + S1R-05 部署）上独立执行完整验证，禁止拼接不同候选版本的结果。零跳过（原 54 项）。
+
+**测试基线口径（AUD-19）**：测试运行基线 = `185efeda5fbf2e2630b4aac1e62ce420a00a772a`（GOAL-001 r2 授权基线，即 S1R-04 七分支集成的共同基点）；候选 = `07b92baa18c29fc67db37c29ab58b360b51a0655`（integration/s1-final 冻结点，tree 9bc4a29）。
+
+**版本绑定**：
+- build_id = `S1-B3-07b92baa`（devops S1R-05；boot jar 24 件清单 sha256 聚合 89fa852b…、dist 751 文件 f7434b02…）。
+- 镜像：app `sha256:318ae30d…905e`、webconsole `sha256:de431e5a…4844`（候选产物，docker history COPY 层可考）。
+- 最终 test_sha = `c3c9f9b3a3fe13741bb8c83c144f2f0f41dcfab3`（test/s1-remediation-r3）：承载原 54 项（r2 `17b237db` 用例 ID 原样保留）+ r3 新增 17 项；演进关系 r1 `0e4e581`（54 ID 初版）→ r2 `17b237db`（仅 E2E SC29 一条断言查找范围修订）→ r3 `c3c9f9b`（只增不改，AUD-09/10 测试先行）。
+- S1-013 独立验证用 S1-012 r2 测试 `089d9d80`（候选树内 blob 逐位一致）；S1-017 独立验证用其终版测试 `7d9ecf6`（24 断言）。
+
+**环境**：统一验收链 3001（vite preview，候选 dist）→ 28180（宿主机 core）→ 宿主机内核（devops/.venv-sim，Python 3.13.7 + pandapower 3.5.6）+ compose infra 8 容器；L1/L2/L3 于 QA detached 候选执行树 `qa-s1r06-candidate @07b92baa`（blob 级冻结核验全同后执行）；54 项 E2E 以冻结 run_command 的预设 UI 形态 vite dev server 执行（候选树起 3005，代理指向 28180；部署链 3001 preview 原样保留）；r3 TC-12 页面面与 via-3001 全链检查直接打部署链 3001。
+
+**判据**：四态记录（通过/失败/跳过/未测），环境项单列不算失败不算 RED；AC↔TC 归层以 S1R-10 映射表（architect `58a3ad8`）§3/§5 为准；E2E 标注真实/模拟（route 注入仅用于构造边界输入，不充当真链路通过证据）。
+
+**结果（2026-12-28 实测）**：原 54 项 **54/54 全过、0 跳过**（L1 16 + L2 15 + L3 10 + L4 7 + L5 6 顶层/32 子例）；r3 新增 17 项 **17/17 全过、0 跳过**（S1R-02 的 7 条 RED 在最终候选全部转 GREEN）；S1-013 独立验证 **7/7 exit 0**；S1-017 独立验证 **24/24 exit 0**（首轮并发窗口 15 失败留档，串行复跑为权威判定）；AC04 脱敏三面 + 全量 core.log 扫描零命中；TENANT_ADMIN 403 + SimulationService.run 零调用断言通过；失败路径 run_id 关联通过；401 受控复现维持「操作问题高度可能」归类；九节点 5 次运行 Bus 5 全 336.5379（range=0）、24 个 run_id 互异且 controller/dispatch 日志同 id 关联；via-3001 真链路 PASS。详见 `runs/S1R-06/run-1.md` 与 `runs/S1R-06/qa-report.md`。
+
+**退出条件**：本卡结论为技术验证（QA 独立复测），不替代人工验收；产物本地提交于 test/s1-remediation-r3（SM 禁推条款，零 push/gh）。

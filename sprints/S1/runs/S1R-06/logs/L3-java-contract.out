@@ -1,0 +1,247 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Detecting the operating system and CPU architecture
+[INFO] ------------------------------------------------------------------------
+[INFO] os.detected.name: windows
+[INFO] os.detected.arch: x86_64
+[INFO] os.detected.bitness: 64
+[INFO] os.detected.version: 10.0
+[INFO] os.detected.version.major: 10
+[INFO] os.detected.version.minor: 0
+[INFO] os.detected.classifier: windows-x86_64
+[INFO] 
+[INFO] ----------------------< com.sconnect:application >----------------------
+[INFO] Building SConnect Server Application 4.4.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Artifact com.sun.winsw:winsw:pom:2.0.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo1.maven.org/maven2/, default, releases+snapshots), sconnect-public-repo (https://repo.thingsboard.io/artifactory/libs-release-public, default, releases+snapshots)]
+[INFO] Artifact com.sun.winsw:winsw:pom:2.0.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [central (https://repo1.maven.org/maven2/, default, releases+snapshots), sconnect-public-repo (https://repo.thingsboard.io/artifactory/libs-release-public, default, releases+snapshots)]
+[WARNING] The POM for com.sun.winsw:winsw:exe:bin:2.0.1 is missing, no dependency information available
+[INFO] 
+[INFO] --- git-commit-id:5.0.0:revision (get-the-git-infos) @ application ---
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile (default) @ application ---
+[INFO] D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\core\src\application\src\main\proto does not exist. Review the configuration or consider disabling the plugin.
+[INFO] 
+[INFO] --- protobuf:0.6.1:compile-custom (default) @ application ---
+[INFO] D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\core\src\application\src\main\proto does not exist. Review the configuration or consider disabling the plugin.
+[INFO] 
+[INFO] --- build-helper:1.12:add-source (add-source) @ application ---
+[INFO] Source directory: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\core\src\application\target\generated-sources added.
+[INFO] 
+[INFO] --- spring-boot:3.5.15:build-info (build-info) @ application ---
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ application ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 7 resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ application ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 1364 source files with javac [debug release 25] to target\classes
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by lombok.permit.Permit
+WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/report/LocalScReportCtxProvider.java:[46,5] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/definition/UserDefinition.java:[11,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/definition/TenantDefinition.java:[12,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/values/IncrementValueStrategyDefinition.java:[9,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/definition/AssetDefinition.java:[11,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/solution/SolutionInstallResponse.java:[15,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/definition/DeviceDefinition.java:[12,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/values/DecrementValueStrategyDefinition.java:[9,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/definition/DashboardDefinition.java:[11,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/subscription/ScAbstractEntityQuerySubCtx.java:[57,43] Not generating setRefreshTask(): A method with that name already exists
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/definition/SchedulerEventDefinition.java:[12,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/definition/CustomerDefinition.java:[15,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/sync/ie/importing/csv/AbstractBulkImportService.java:[107,124] 未经检查的转换
+  需要: E
+  找到:    capture#1, 共 ? extends com.sconnect.server.common.data.id.HasId
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/action/EntityActionService.java:[204,84] 未经检查的转换
+  需要: com.sconnect.server.common.data.id.HasId<? extends com.sconnect.server.common.data.id.EntityId>
+  找到:    com.sconnect.server.common.data.HasName
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/sync/ie/importing/impl/BaseEntityImportService.java:[321,25] com.sconnect.rule.engine.api.AttributesSaveRequest.Builder中的scope(java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/system/DefaultSystemInfoService.java:[149,59] com.sconnect.server.dao.settings.AdminSettingsService中的findAdminSettingsByKey(com.sconnect.server.common.data.id.TenantId,java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/system/DefaultSystemInfoService.java:[160,59] com.sconnect.server.dao.settings.AdminSettingsService中的findAdminSettingsByKey(com.sconnect.server.common.data.id.TenantId,java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/controller/BaseController.java:[643,79] 未经检查的转换
+  需要: jakarta.validation.ConstraintViolation<java.lang.Object>
+  找到:    jakarta.validation.ConstraintViolation
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/controller/BaseController.java:[1414,52] 未经检查的转换
+  需要: I
+  找到:    com.sconnect.server.common.data.id.EntityId
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/controller/DeviceController.java:[198,31] com.sconnect.server.controller.BaseController中的handleException(java.lang.Exception)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/controller/DeviceController.java:[614,74] com.sconnect.server.dao.device.DeviceService 中的 findDeviceTypesByTenantId(com.sconnect.server.common.data.id.TenantId) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/mail/RefreshTokenExpCheckService.java:[65,64] com.sconnect.server.dao.settings.AdminSettingsService中的findAdminSettingsByKey(com.sconnect.server.common.data.id.TenantId,java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/entitiy/AbstractScEntityService.java:[94,52] 未经检查的转换
+  需要: I
+  找到:    com.sconnect.server.common.data.id.EntityId
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[490,35] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processEntityViewsRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.EntityViewsRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[471,35] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processWidgetBundleTypesRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.WidgetBundleTypesRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[460,35] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processUserCredentialsRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.UserCredentialsRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[449,35] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processDeviceCredentialsRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.DeviceCredentialsRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[216,35] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processRuleChainMetadataRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.RuleChainMetadataRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[216,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.RuleChainMetadataRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[216,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.RuleChainMetadataRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[216,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.RuleChainMetadataRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[216,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.RuleChainMetadataRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[216,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.RuleChainMetadataRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[449,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.DeviceCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[449,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.DeviceCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[449,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.DeviceCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[449,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.DeviceCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[449,100] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.DeviceCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[460,98] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.UserCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[460,98] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.UserCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[460,98] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.UserCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[460,98] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.UserCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[460,98] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.UserCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[472,70] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.WidgetBundleTypesRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[472,70] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.WidgetBundleTypesRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[472,70] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.WidgetBundleTypesRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[472,70] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.WidgetBundleTypesRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[472,70] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.WidgetBundleTypesRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[490,94] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.EntityViewsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[490,94] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.EntityViewsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[490,94] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.EntityViewsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[490,94] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.EntityViewsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/sync/DefaultEdgeRequestsService.java:[490,94] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.EntityViewsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/auth/jwt/SkipPathRequestMatcher.java:[22,62] org.springframework.security.web.util.matcher 中的 org.springframework.security.web.util.matcher.AntPathRequestMatcher 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/auth/jwt/SkipPathRequestMatcher.java:[23,68] org.springframework.security.web.util.matcher 中的 org.springframework.security.web.util.matcher.AntPathRequestMatcher 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/solutions/data/values/IncDecTelemetryGenerator.java:[24,62] 未经检查的转换
+  需要: T
+  找到:    com.sconnect.server.service.solutions.data.values.ValueStrategyDefinition
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/script/RuleNodeScExpressionScriptEngine.java:[175,17] com.sconnect.server.common.msg.ScMsg.ScMsgBuilder中的type(java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/controller/RuleChainController.java:[374,21] com.sconnect.server.common.msg.ScMsg.ScMsgBuilder中的type(java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/scheduler/DefaultSchedulerService.java:[325,37] com.sconnect.server.common.msg.ScMsg.ScMsgBuilder中的type(java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/sms/DefaultSmsService.java:[119,62] com.sconnect.server.dao.settings.AdminSettingsService中的findAdminSettingsByKey(com.sconnect.server.common.data.id.TenantId,java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/auth/jwt/settings/DefaultJwtSettingsService.java:[39,67] com.sconnect.server.dao.settings.AdminSettingsService中的findAdminSettingsByKey(com.sconnect.server.common.data.id.TenantId,java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/auth/jwt/settings/DefaultJwtSettingsService.java:[77,62] com.sconnect.server.dao.settings.AdminSettingsService中的findAdminSettingsByKey(com.sconnect.server.common.data.id.TenantId,java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/auth/mfa/DefaultTwoFactorAuthService.java:[177,31] 方法调用未经过检查: 将接口 java.util.Map中的方法 put应用到给定的类型
+  需要: K,V
+  找到:    com.sconnect.server.common.data.security.model.mfa.provider.TwoFaProviderType,com.sconnect.server.service.security.auth.mfa.provider.TwoFaProvider
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/auth/mfa/DefaultTwoFactorAuthService.java:[177,52] 未经检查的转换
+  需要: V
+  找到:    com.sconnect.server.service.security.auth.mfa.provider.TwoFaProvider
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/housekeeper/processor/AlarmsUnassignTaskProcessor.java:[43,48] com.sconnect.server.common.data.housekeeper.AlarmsUnassignHousekeeperTask中的getAlarms()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/housekeeper/processor/AlarmsUnassignTaskProcessor.java:[63,102] com.sconnect.server.common.data.housekeeper.AlarmsUnassignHousekeeperTask中的getAlarms()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/housekeeper/processor/AlarmsUnassignTaskProcessor.java:[63,27] com.sconnect.server.service.entitiy.alarm.ScAlarmService 中的 unassignDeletedUserAlarmsByIds(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.id.UserId,java.lang.String,java.util.List<java.util.UUID>,long) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/housekeeper/processor/AlarmsUnassignTaskProcessor.java:[64,95] com.sconnect.server.common.data.housekeeper.AlarmsUnassignHousekeeperTask中的getAlarms()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/system/DefaultSystemSecurityService.java:[253,61] com.sconnect.server.dao.settings.AdminSettingsService中的findAdminSettingsByKey(com.sconnect.server.common.data.id.TenantId,java.lang.String)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/system/DefaultSystemSecurityService.java:[378,50] org.apache.commons.lang3.StringUtils中的startsWithAny(java.lang.CharSequence,java.lang.CharSequence...)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/system/SystemPatchApplier.java:[167,86] com.google.common.base.Charsets中的UTF_8已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/actors/device/DeviceActorMessageProcessor.java:[728,32] com.sconnect.server.gen.transport.TransportProtos.GetAttributeResponseMsg.Builder中的setIsMultipleAttributesRequest(boolean)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[158,47] com.sconnect.server.gen.transport.TransportProtos.ToUsageStatsServiceMsg中的getTenantIdMSB()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[159,47] com.sconnect.server.gen.transport.TransportProtos.ToUsageStatsServiceMsg中的getTenantIdLSB()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[160,49] com.sconnect.server.gen.transport.TransportProtos.ToUsageStatsServiceMsg中的getCustomerIdMSB()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[161,49] com.sconnect.server.gen.transport.TransportProtos.ToUsageStatsServiceMsg中的getCustomerIdLSB()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[162,47] com.sconnect.server.gen.transport.TransportProtos.ToUsageStatsServiceMsg中的getEntityIdMSB()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[163,47] com.sconnect.server.gen.transport.TransportProtos.ToUsageStatsServiceMsg中的getEntityIdLSB()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[164,45] com.sconnect.server.gen.transport.TransportProtos.ToUsageStatsServiceMsg中的getValuesList()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[222,53] com.sconnect.server.gen.transport.TransportProtos.UsageStatsKVProto中的getKey()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/apiusage/DefaultScApiUsageStateService.java:[223,68] com.sconnect.server.gen.transport.TransportProtos.UsageStatsKVProto中的getKey()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[138,26] com.sconnect.server.gen.edge.v1.UplinkMsg中的getRuleChainMetadataRequestMsgCount()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[139,89] com.sconnect.server.gen.edge.v1.UplinkMsg中的getRuleChainMetadataRequestMsgList()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[139,22] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.RuleChainMetadataRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[140,60] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processRuleChainMetadataRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.RuleChainMetadataRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[158,26] com.sconnect.server.gen.edge.v1.UplinkMsg中的getUserCredentialsRequestMsgCount()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[159,85] com.sconnect.server.gen.edge.v1.UplinkMsg中的getUserCredentialsRequestMsgList()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[159,22] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.UserCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[160,60] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processUserCredentialsRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.UserCredentialsRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[163,26] com.sconnect.server.gen.edge.v1.UplinkMsg中的getDeviceCredentialsRequestMsgCount()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[164,89] com.sconnect.server.gen.edge.v1.UplinkMsg中的getDeviceCredentialsRequestMsgList()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[164,22] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.DeviceCredentialsRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[165,60] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processDeviceCredentialsRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.DeviceCredentialsRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[173,26] com.sconnect.server.gen.edge.v1.UplinkMsg中的getWidgetBundleTypesRequestMsgCount()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[174,89] com.sconnect.server.gen.edge.v1.UplinkMsg中的getWidgetBundleTypesRequestMsgList()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[174,22] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.WidgetBundleTypesRequestMsg已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[175,60] com.sconnect.server.service.edge.rpc.sync.EdgeRequestsService 中的 processWidgetBundleTypesRequestMsg(com.sconnect.server.common.data.id.TenantId,com.sconnect.server.common.data.edge.Edge,com.sconnect.server.gen.edge.v1.WidgetBundleTypesRequestMsg) 已过时, 且标记为待删除
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[178,26] com.sconnect.server.gen.edge.v1.UplinkMsg中的getEntityViewsRequestMsgCount()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[179,76] com.sconnect.server.gen.edge.v1.UplinkMsg中的getEntityViewsRequestMsgList()已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java:[179,22] com.sconnect.server.gen.edge.v1中的com.sconnect.server.gen.edge.v1.EntityViewsRequestMsg已过时
+[INFO] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/security/auth/oauth2/BasicMapperUtils.java: 某些输入文件还使用或覆盖了已过时的 API。
+[INFO] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/edge/rpc/EdgeUplinkMessageDispatcher.java: 某些输入文件额外使用或覆盖了标记为待删除的已过时 API。
+[INFO] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/main/java/com/sconnect/server/service/sync/versioncontrol/DefaultEntitiesVersionControlService.java: 某些输入文件还使用了未经检查或不安全的操作。
+[INFO] 
+[INFO] --- protobuf:0.6.1:test-compile (default) @ application ---
+[INFO] D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\core\src\application\src\test\proto does not exist. Review the configuration or consider disabling the plugin.
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ application ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 45 resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ application ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 9 source files with javac [debug release 25] to target\test-classes
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/test/java/com/sconnect/server/controller/SimulationControllerTest.java:[45,47] com.sconnect.server.common.data.id.TenantId中的TenantId(java.util.UUID)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/test/java/com/sconnect/server/controller/SimulationControllerPiiMaskingTest.java:[62,47] com.sconnect.server.common.data.id.TenantId中的TenantId(java.util.UUID)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/test/java/com/sconnect/server/controller/SimulationControllerRunIdCorrelationTest.java:[57,47] com.sconnect.server.common.data.id.TenantId中的TenantId(java.util.UUID)已过时
+[WARNING] /D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/src/test/java/com/sconnect/server/service/simulation/SimulationServiceReapTest.java:[99,37] 未经检查的转换
+  需要: java.util.Set<java.lang.Long>
+  找到:    java.lang.Object
+[INFO] 
+[INFO] --- surefire:3.5.4:test (default-test) @ application ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.sconnect.server.service.simulation.SimulationServiceContractTest
+19:59:59,173 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found logback-core version 1.5.38
+19:59:59,180 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7b02e036 - Here is a list of configurators discovered as a service, by rank: 
+19:59:59,180 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7b02e036 -   org.springframework.boot.logging.logback.RootLogLevelConfigurator
+19:59:59,180 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7b02e036 - They will be invoked in order until ExecutionStatus.DO_NOT_INVOKE_NEXT_IF_ANY is returned.
+19:59:59,181 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7b02e036 - Constructed configurator of type class org.springframework.boot.logging.logback.RootLogLevelConfigurator
+19:59:59,185 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7b02e036 - org.springframework.boot.logging.logback.RootLogLevelConfigurator.configure() call lasted 1 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+19:59:59,185 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7b02e036 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+19:59:59,187 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7b02e036 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+19:59:59,188 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback-test.xml] at [file:/D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/target/test-classes/logback-test.xml]
+19:59:59,191 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@25243bc1 - Resource [logback-test.xml] occurs multiple times on the classpath.
+19:59:59,191 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@25243bc1 - Resource [logback-test.xml] occurs at [file:/D:/lch/desktop/study/computer/ruance/SConnect-D1-worktrees/qa-s1r06-candidate/deliverable/core/src/application/target/test-classes/logback-test.xml]
+19:59:59,191 |-WARN in ch.qos.logback.classic.util.DefaultJoranConfigurator@25243bc1 - Resource [logback-test.xml] occurs at [jar:file:/C:/Users/lch/.m2/repository/com/sconnect/dao/4.4.1-SNAPSHOT/dao-4.4.1-SNAPSHOT-tests.jar!/logback-test.xml]
+19:59:59,451 |-INFO in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Scan attribute not set or set to unrecognized value.
+19:59:59,464 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [console]
+19:59:59,464 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+19:59:59,477 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+19:59:59,557 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - NOTE: Writing to the console can be slow. Try to avoid logging to the 
+19:59:59,557 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - console in production environments, especially in high volume systems.
+19:59:59,557 |-INFO in ch.qos.logback.core.ConsoleAppender[console] - See also https://logback.qos.ch/codes.html#slowConsole
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.controller.ScTestWebSocketClient] to INFO
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server] to WARN
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework] to WARN
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.boot.test] to WARN
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.cassandra] to WARN
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.testcontainers] to INFO
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.eclipse.leshan] to INFO
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.controller.AbstractWebTest] to INFO
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.service.script] to INFO
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.transport.lwm2m.server.downlink.DefaultLwM2mDownlinkMsgHandler] to TRACE
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.transport.lwm2m.server.uplink.DefaultLwM2mUplinkMsgHandler] to TRACE
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.transport.lwm2m.server.ota.DefaultLwM2MOtaUpdateService] to TRACE
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.transport.lwm2m.server] to INFO
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.eclipse.californium.core] to INFO
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.apache.catalina.loader.WebappClassLoaderBase] to ERROR
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.service.queue.DefaultScClusterService] to ERROR
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.thingsboard.server.service.security.auth.jwt.settings.DefaultJwtSettingsService] to ERROR
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics] to ERROR
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [org.springframework.test.web.servlet.result] to DEBUG
+19:59:59,562 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to WARN
+19:59:59,562 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [console] to Logger[ROOT]
+19:59:59,563 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@1e287667 - End of configuration.
+19:59:59,565 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@2e6ee0bc - Registering current configuration as safe fallback point
+19:59:59,565 |-INFO in ch.qos.logback.classic.util.ContextInitializer@7b02e036 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 378 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.445 s -- in com.sconnect.server.service.simulation.SimulationServiceContractTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:22 min
+[INFO] Finished at: 2026-12-28T20:00:04+08:00
+[INFO] ------------------------------------------------------------------------

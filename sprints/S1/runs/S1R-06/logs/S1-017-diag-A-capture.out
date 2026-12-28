@@ -1,0 +1,31 @@
+=== A/B/H: containers profile, fresh databases ===
+DIAG: scenario A seed_rc=0 captured to /tmp/s1017-edge-schema.lEClOF-diag
+PASS  A1 seed exits 0
+PASS  H1 core installer invoked exactly once
+PASS  A2 edge installer invoked exactly once
+PASS  B1 edge classpath is the edge module
+PASS  C1 edge installer given an existing --install.data_dir
+PASS  C2 stage carries the 8 edge dao sql files
+PASS  C3 stage schema-entities.sql is byte-identical to the edge dao resource
+PASS  C4 staged schema defines the queue table
+PASS  C5 staged schema defines the edge-only cloud_event table
+PASS  C6 stage carries core system json (data dir overlay)
+PASS  C7 stage carries the edge cassandra cql
+PASS  D1 edge installer targets sconnect_edge on the containers port
+PASS  E1 sconnect_edge reports installed (queue table marker)
+PASS  F1 second seed exits 0
+PASS  F2 second seed runs no installer (idempotent)
+=== G: core database initialised, edge database empty ===
+PASS  G1 seed exits 0
+PASS  G2 core installer not invoked again
+PASS  G3 edge installer invoked
+=== D-dev: dev profile, fresh databases ===
+PASS  D2 dev seed exits 0
+PASS  D3 edge installer targets sconnect_edge on the dev port
+PASS  D4 dev seed installs the edge schema
+=== D-containers: explicit --profile=containers, fresh databases ===
+PASS  D5 explicit containers seed exits 0
+PASS  D6 explicit containers profile installs the edge schema
+PASS  D7 explicit containers profile targets the containers port
+
+=== summary: 24 passed, 0 failed ===

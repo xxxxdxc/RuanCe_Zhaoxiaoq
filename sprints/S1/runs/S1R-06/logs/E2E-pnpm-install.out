@@ -1,0 +1,198 @@
+Scope: all 42 workspace projects
+✓ Lockfile passes supply-chain policies (verified 2d ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1581
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1581, reused 579, downloaded 0, added 0
+Progress: resolved 1581, reused 1199, downloaded 0, added 0
+Progress: resolved 1581, reused 1577, downloaded 0, added 77
+Progress: resolved 1581, reused 1577, downloaded 0, added 205
+Progress: resolved 1581, reused 1577, downloaded 0, added 367
+Progress: resolved 1581, reused 1577, downloaded 0, added 477
+Progress: resolved 1581, reused 1577, downloaded 0, added 479
+Progress: resolved 1581, reused 1577, downloaded 0, added 509
+Progress: resolved 1581, reused 1577, downloaded 0, added 581
+Progress: resolved 1581, reused 1577, downloaded 0, added 630
+Progress: resolved 1581, reused 1577, downloaded 0, added 685
+Progress: resolved 1581, reused 1577, downloaded 0, added 734
+Progress: resolved 1581, reused 1577, downloaded 0, added 846
+Progress: resolved 1581, reused 1577, downloaded 0, added 951
+Progress: resolved 1581, reused 1577, downloaded 0, added 1122
+Progress: resolved 1581, reused 1577, downloaded 0, added 1326
+Progress: resolved 1581, reused 1577, downloaded 0, added 1424
+Progress: resolved 1581, reused 1577, downloaded 0, added 1512
+Progress: resolved 1581, reused 1577, downloaded 0, added 1571
+Progress: resolved 1581, reused 1577, downloaded 0, added 1575
+Progress: resolved 1581, reused 1577, downloaded 0, added 1576
+Progress: resolved 1581, reused 1577, downloaded 0, added 1577
+Progress: resolved 1581, reused 1577, downloaded 0, added 1579
+Progress: resolved 1581, reused 1577, downloaded 0, added 1580
+Progress: resolved 1581, reused 1577, downloaded 0, added 1581, done
+
+dependencies:
++ sortablejs 1.15.7
+
+devDependencies:
++ @changesets/changelog-github 1.0.0
++ @changesets/cli 2.31.1
++ @tsdown/css 0.22.14
++ @types/node 25.9.5
++ @vben/commitlint-config 5.8.0 <- internal\lint-configs\commitlint-config
++ @vben/eslint-config 5.8.0 <- internal\lint-configs\eslint-config
++ @vben/oxfmt-config 5.8.0 <- internal\lint-configs\oxfmt-config
++ @vben/oxlint-config 5.8.0 <- internal\lint-configs\oxlint-config
++ @vben/stylelint-config 5.8.0 <- internal\lint-configs\stylelint-config
++ @vben/tailwind-config 5.8.0 <- internal\tailwind-config
++ @vben/tsconfig 5.8.0 <- internal\tsconfig
++ @vben/turbo-run 5.8.0 <- scripts\turbo-run
++ @vben/vite-config 5.8.0 <- internal\vite-config
++ @vben/vsh 5.8.0 <- scripts\vsh
++ @vitejs/plugin-vue 6.0.8
++ @vitejs/plugin-vue-jsx 5.1.6
++ cross-env 10.1.0
++ cspell 10.1.1
++ eslint 10.9.1
++ is-ci 4.1.0
++ lefthook 2.1.10
++ oxfmt 0.65.0
++ oxlint 1.80.0
++ oxlint-tsgolint 0.25.0
++ rimraf 6.1.3
++ tailwindcss 4.3.3
++ tsdown 0.22.14
++ turbo 2.10.12
++ typescript 6.0.3
++ vite 8.2.2
++ vue 3.5.41
++ vue-tsc 3.3.11
+
+. postinstall$ pnpm -r run --if-present stub
+. postinstall: Scope: 41 of 42 workspace projects
+. postinstall: internal/lint-configs/oxfmt-config stub$ pnpm exec tsdown
+. postinstall: internal/lint-configs/oxlint-config stub$ pnpm exec tsdown
+. postinstall: packages/@core/base/shared stub$ pnpm run build
+. postinstall: internal/node-utils stub$ node ./scripts/build.mjs
+. postinstall: packages/@core/base/shared stub: $ pnpm exec tsdown
+. postinstall: internal/lint-configs/oxlint-config stub: ℹ tsdown v0.22.14 powered by rolldown v1.2.5
+. postinstall: internal/lint-configs/oxfmt-config stub: ℹ tsdown v0.22.14 powered by rolldown v1.2.5
+. postinstall: internal/node-utils stub: ℹ tsdown v0.22.14 powered by rolldown v1.2.5
+. postinstall: internal/lint-configs/oxfmt-config stub: ℹ config file: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\webconsole\src\internal\lint-configs\oxfmt-config\tsdown.config.ts 
+. postinstall: internal/lint-configs/oxlint-config stub: ℹ config file: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\webconsole\src\internal\lint-configs\oxlint-config\tsdown.config.ts 
+. postinstall: internal/lint-configs/oxfmt-config stub: ℹ entry: src/index.ts
+. postinstall: internal/lint-configs/oxlint-config stub: ℹ entry: src/index.ts
+. postinstall: internal/lint-configs/oxfmt-config stub: ℹ tsconfig: tsconfig.json
+. postinstall: internal/lint-configs/oxlint-config stub: ℹ tsconfig: tsconfig.json
+. postinstall: internal/lint-configs/oxfmt-config stub: ℹ Build start
+. postinstall: internal/lint-configs/oxlint-config stub: ℹ Build start
+. postinstall: internal/node-utils stub: ℹ config file: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\webconsole\src\internal\node-utils\tsdown.config.ts 
+. postinstall: internal/node-utils stub: ℹ entry: src/index.ts
+. postinstall: internal/node-utils stub: ℹ tsconfig: tsconfig.json
+. postinstall: internal/node-utils stub:  WARN  `deps.skipNodeModulesBundle` is deprecated. Use `deps.neverBundle: true` instead.
+. postinstall: internal/node-utils stub: ℹ Build start
+. postinstall: internal/node-utils stub: ℹ dist\index.mjs  6.82 kB │ gzip: 2.52 kB
+. postinstall: internal/node-utils stub: ℹ 1 files, total: 6.82 kB
+. postinstall: internal/node-utils stub: ✔ Build complete in 85ms
+. postinstall: packages/@core/base/shared stub: ℹ tsdown v0.22.14 powered by rolldown v1.2.5
+. postinstall: packages/@core/base/shared stub: ℹ config file: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\webconsole\src\packages\@core\base\shared\tsdown.config.ts 
+. postinstall: packages/@core/base/shared stub: ℹ entry: src/cache/index.ts, src/color/index.ts, src/constants/index.ts, src/global-state.ts, src/store.ts, src/utils/index.ts
+. postinstall: packages/@core/base/shared stub: ℹ tsconfig: tsconfig.json
+. postinstall: packages/@core/base/shared stub: ℹ Build start
+. postinstall: internal/lint-configs/oxfmt-config stub: ℹ dist\index.mjs   2.79 kB │ gzip: 1.49 kB
+. postinstall: internal/lint-configs/oxfmt-config stub: ℹ dist\index.d.ts  0.31 kB │ gzip: 0.18 kB
+. postinstall: internal/lint-configs/oxfmt-config stub: ℹ 2 files, total: 3.10 kB
+. postinstall: internal/lint-configs/oxfmt-config stub: ✔ Build complete in 2188ms
+. postinstall: internal/lint-configs/oxfmt-config stub: Done
+. postinstall: internal/lint-configs/oxlint-config stub: ℹ dist\index.mjs   16.68 kB │ gzip: 4.36 kB
+. postinstall: internal/lint-configs/oxlint-config stub: ℹ dist\index.d.ts   1.73 kB │ gzip: 0.40 kB
+. postinstall: internal/lint-configs/oxlint-config stub: ℹ 2 files, total: 18.41 kB
+. postinstall: internal/lint-configs/oxlint-config stub: ✔ Build complete in 2696ms
+. postinstall: internal/lint-configs/oxlint-config stub: Done
+. postinstall: internal/node-utils stub: Done
+. postinstall: packages/@core/base/shared stub: ℹ dist\utils\index.mjs       24.63 kB │ gzip: 8.10 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\cache\index.mjs        8.07 kB │ gzip: 2.40 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\color\index.mjs        2.90 kB │ gzip: 1.23 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\constants\index.mjs    1.49 kB │ gzip: 0.55 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\global-state.mjs       0.49 kB │ gzip: 0.30 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\store.mjs              0.05 kB │ gzip: 0.06 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\globals-C9zDxY6C.mjs   1.15 kB │ gzip: 0.51 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\utils\index.d.ts       7.40 kB │ gzip: 2.12 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\cache\index.d.ts       2.60 kB │ gzip: 0.60 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\constants\index.d.ts   1.69 kB │ gzip: 0.51 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\color\index.d.ts       0.81 kB │ gzip: 0.30 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\global-state.d.ts      0.61 kB │ gzip: 0.28 kB
+. postinstall: packages/@core/base/shared stub: ℹ dist\store.d.ts             0.04 kB │ gzip: 0.06 kB
+. postinstall: packages/@core/base/shared stub: ℹ 13 files, total: 51.92 kB
+. postinstall: packages/@core/base/shared stub: [33m[PLUGIN_TIMINGS] [0mYour build spent 99% of 3.2s inside plugin hooks (3.2s).
+. postinstall: packages/@core/base/shared stub: Measured inside the callback, so queue time is excluded and time the callback itself awaited is not:
+. postinstall: packages/@core/base/shared stub:   - rolldown-plugin-dts:generate load (92%, 2.9s, 34 calls)
+. postinstall: packages/@core/base/shared stub:   - tsdown:deps resolveId (87%, 2.8s, 69 calls)
+. postinstall: packages/@core/base/shared stub: Those rows are 100% of the build; the rest of the 99% is below.
+. postinstall: packages/@core/base/shared stub: Not measurable — 2 hooks whose calls overlap, so elapsed time covers work other calls were doing. Profile with `node --cpu-prof`:
+. postinstall: packages/@core/base/shared stub:   - rolldown-plugin-dts:resolver resolveId (146 calls)
+. postinstall: packages/@core/base/shared stub:   - rolldown-plugin-dts:fake-js transform (34 calls)
+. postinstall: packages/@core/base/shared stub: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+. postinstall: packages/@core/base/shared stub: ✔ Build complete in 3713ms
+. postinstall: packages/@core/base/shared stub: Done
+. postinstall: internal/vite-config stub$ pnpm exec tsdown
+. postinstall: scripts/turbo-run stub$ pnpm exec tsdown
+. postinstall: scripts/vsh stub$ pnpm exec tsdown
+. postinstall: internal/lint-configs/eslint-config stub$ pnpm exec tsdown
+. postinstall: internal/vite-config stub: ℹ tsdown v0.22.14 powered by rolldown v1.2.5
+. postinstall: scripts/turbo-run stub: ℹ tsdown v0.22.14 powered by rolldown v1.2.5
+. postinstall: scripts/vsh stub: ℹ tsdown v0.22.14 powered by rolldown v1.2.5
+. postinstall: internal/lint-configs/eslint-config stub: ℹ tsdown v0.22.14 powered by rolldown v1.2.5
+. postinstall: internal/vite-config stub: ℹ config file: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\webconsole\src\internal\vite-config\tsdown.config.ts 
+. postinstall: internal/vite-config stub: ℹ entry: src/index.ts
+. postinstall: internal/vite-config stub: ℹ tsconfig: tsconfig.json
+. postinstall: internal/vite-config stub:  WARN  `deps.skipNodeModulesBundle` is deprecated. Use `deps.neverBundle: true` instead.
+. postinstall: internal/vite-config stub: ℹ Build start
+. postinstall: scripts/turbo-run stub: ℹ config file: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\webconsole\src\scripts\turbo-run\tsdown.config.ts 
+. postinstall: scripts/turbo-run stub: ℹ entry: src/index.ts
+. postinstall: scripts/turbo-run stub: ℹ tsconfig: tsconfig.json
+. postinstall: scripts/turbo-run stub: ℹ Build start
+. postinstall: scripts/vsh stub: ℹ config file: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\webconsole\src\scripts\vsh\tsdown.config.ts 
+. postinstall: scripts/vsh stub: ℹ entry: src/index.ts
+. postinstall: scripts/vsh stub: ℹ tsconfig: tsconfig.json
+. postinstall: scripts/vsh stub: ℹ Build start
+. postinstall: internal/lint-configs/eslint-config stub: ℹ config file: D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\deliverable\webconsole\src\internal\lint-configs\eslint-config\tsdown.config.ts 
+. postinstall: internal/lint-configs/eslint-config stub: ℹ entry: src/index.ts
+. postinstall: internal/lint-configs/eslint-config stub: ℹ tsconfig: tsconfig.json
+. postinstall: internal/lint-configs/eslint-config stub:  WARN  `deps.skipNodeModulesBundle` is deprecated. Use `deps.neverBundle: true` instead.
+. postinstall: internal/lint-configs/eslint-config stub: ℹ Build start
+. postinstall: scripts/turbo-run stub: ℹ dist\index.mjs   1.53 kB │ gzip: 0.73 kB
+. postinstall: scripts/turbo-run stub: ℹ dist\index.d.ts  0.01 kB │ gzip: 0.03 kB
+. postinstall: scripts/turbo-run stub: ℹ 2 files, total: 1.54 kB
+. postinstall: scripts/turbo-run stub: ✔ Build complete in 2017ms
+. postinstall: scripts/turbo-run stub: Done
+. postinstall: scripts/vsh stub: ℹ dist\index.mjs   15.77 kB │ gzip: 5.75 kB
+. postinstall: scripts/vsh stub: ℹ dist\index.d.ts   0.01 kB │ gzip: 0.03 kB
+. postinstall: scripts/vsh stub: ℹ 2 files, total: 15.78 kB
+. postinstall: scripts/vsh stub: ✔ Build complete in 2084ms
+. postinstall: scripts/vsh stub: Done
+. postinstall: internal/lint-configs/eslint-config stub: ℹ dist\index.mjs   24.00 kB │ gzip: 6.63 kB
+. postinstall: internal/lint-configs/eslint-config stub: ℹ dist\index.d.ts   0.20 kB │ gzip: 0.16 kB
+. postinstall: internal/lint-configs/eslint-config stub: ℹ 2 files, total: 24.21 kB
+. postinstall: internal/lint-configs/eslint-config stub: ✔ Build complete in 2765ms
+. postinstall: internal/lint-configs/eslint-config stub: Done
+. postinstall: internal/vite-config stub: ℹ dist\index.mjs   34.34 kB │ gzip: 11.49 kB
+. postinstall: internal/vite-config stub: ℹ dist\index.d.ts   5.14 kB │ gzip:  1.38 kB
+. postinstall: internal/vite-config stub: ℹ 2 files, total: 39.48 kB
+. postinstall: internal/vite-config stub: [33m[PLUGIN_TIMINGS] [0mYour build spent 100% of 5.2s inside plugin hooks (5.2s).
+. postinstall: internal/vite-config stub: Measured inside the callback, so queue time is excluded and time the callback itself awaited is not:
+. postinstall: internal/vite-config stub:   - rolldown-plugin-dts:generate load (93%, 4.8s, 13 calls)
+. postinstall: internal/vite-config stub: Those rows are 93% of the build; the rest of the 100% is below.
+. postinstall: internal/vite-config stub: Not measurable — 3 hooks whose calls overlap, so elapsed time covers work other calls were doing. Profile with `node --cpu-prof`:
+. postinstall: internal/vite-config stub:   - tsdown:deps resolveId (126 calls)
+. postinstall: internal/vite-config stub:   - rolldown-plugin-dts:resolver resolveId (90 calls)
+. postinstall: internal/vite-config stub:   - rolldown-plugin-dts:fake-js transform (13 calls)
+. postinstall: internal/vite-config stub: See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+. postinstall: internal/vite-config stub: ✔ Build complete in 5404ms
+. postinstall: internal/vite-config stub: Done
+. postinstall: Done
+. prepare$ is-ci || pnpm exec lefthook install
+. prepare: Config not found, creating...
+. prepare: Added config:D:\lch\desktop\study\computer\ruance\SConnect-D1-worktrees\qa-s1r06-candidate\lefthook.yml
+. prepare: sync hooks: ✔️ 
+. prepare: Done
+Done in 46.9s using pnpm v11.16.0
