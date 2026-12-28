@@ -1,4 +1,4 @@
-"""Advance the three approved S1 preparation cards through Hermes v1.0.8."""
+"""Reconcile approved Hermes preparation cards and optional sprint delivery."""
 import argparse
 from contextlib import closing
 import hashlib
@@ -10,6 +10,8 @@ import sqlite3
 import subprocess
 import tempfile
 
+from delivery import Blocked, advance
+
 
 CHECK = Path(__file__).resolve().parents[1] / "checks" / "check.ps1"
 STAGES = ("devops", "qa", "architect")
@@ -19,10 +21,6 @@ DUTIES = {
     "qa": "独立复核同 SHA 的角色、鉴权、标准算例及现有行为，记录环境、命令、原始证据及复核的 DevOps run。失败须保留。",
     "architect": "根据同版 QA 与 DevOps 证据提交版本化候选提案，关联父目标修订、价值、AC 与风险，交 Architect 维护人登记。",
 }
-
-
-class Blocked(Exception):
-    pass
 
 
 def read_json(path):
@@ -81,17 +79,24 @@ class Hermes:
             raise Blocked(f"{card_id} 的 SM 唤醒订阅缺失或冲突")
 
 
-def gate(name, snapshot):
+def gate(name, snapshot, *, control=None, checkout=None, build_plan=None, build_dir=None, artifact=None):
+    paths = {"ControlDir": control, "BuildPlan": build_plan, "BuildDir": build_dir, "Artifact": artifact}
+    options = [arg for flag, path in paths.items() if path for arg in ("-" + flag, str(path))]
     with tempfile.TemporaryDirectory(prefix="sconnect-gate-") as directory:
         path = Path(directory) / "snapshot.json"
         path.write_text(json.dumps(snapshot), encoding="utf-8")
         result = subprocess.run(
-            ["pwsh", "-NoProfile", "-File", str(CHECK), "-Gate", name, "-Snapshot", str(path)],
-            capture_output=True, text=True, encoding="utf-8", timeout=60, check=False,
+            ["pwsh", "-NoProfile", "-File", str(CHECK), "-Gate", name, "-Snapshot", str(path), *options],
+            cwd=checkout, capture_output=True, text=True, encoding="utf-8", timeout=60, check=False,
         )
-    if result.returncode or "OFFLINE_PASS:" not in result.stdout:
+    if result.returncode or not result.stdout.rstrip().endswith("OFFLINE_PASS: supplied snapshot only"):
         message = next((line for line in result.stdout.splitlines() if line.startswith("BLOCKED:")), "")
-        raise Blocked(message or f"无法执行 {name} 检查")
+        raise Blocked(message or f"无法执行 {name} 检查，请核对获批检查入口与参数 {options[::2]}")
+    if name == "handoff" and snapshot["envelope"]["stage"] == "report":
+        probes = [line[16:] for line in result.stdout.splitlines() if line.startswith("REPORT_RECHECK: ")]
+        if len(probes) != 1:
+            raise Blocked("请接通批准的 QA 报告实机复查，撤回未验证的待验收状态")
+        return json.loads(probes[0])
 
 
 def completed_run(detail):
@@ -109,7 +114,7 @@ def completed_run(detail):
     return latest
 
 
-def completion(detail, stage, evidence_dir, board):
+def completion(detail, stage, evidence_dir, board, extra=()):
     card_id = detail["task"]["id"]
     latest = completed_run(detail)
     run_id = latest["id"]
@@ -119,13 +124,22 @@ def completion(detail, stage, evidence_dir, board):
             or record.get("assignee") != detail["task"]["assignee"]):
         raise Blocked(f"{card_id} 的回读证据与完成 run 或角色不一致")
     claimed = latest.get("metadata") or {}
-    evidence = {field: record.get(field) for field in EVIDENCE_FIELDS}
+    evidence = {field: record.get(field) for field in EVIDENCE_FIELDS + extra}
     if any(claimed.get(field) != value for field, value in evidence.items()):
         raise Blocked(f"{card_id} 的 run metadata 与回读证据不一致")
     return {**evidence, "run_ref": f"kanban:{board}/{card_id}/runs/{run_id}"}
 
 
 def reconcile(board, policy, readback, evidence_dir, check=gate):
+    if "delivery" in policy:
+        try:
+            return advance(board, policy, readback, evidence_dir, check, prepare, completion)
+        except (KeyError, TypeError, AttributeError, ValueError, OSError, subprocess.SubprocessError) as error:
+            raise Blocked("复核当前阶段的原卡、受控回读件及检查入口后复扫") from error
+    return prepare(board, policy, readback, evidence_dir, check)
+
+
+def prepare(board, policy, readback, evidence_dir, check, *, continue_delivery=False):
     # Policy and readback come from the SM-controlled directory, never card text.
     snapshot = {
         "mode": "formal", "sprint": "S1", "baseline_sha": policy["baseline_sha"], "board": policy["board"],
@@ -192,6 +206,8 @@ def reconcile(board, policy, readback, evidence_dir, check=gate):
             board.subscribe(card["id"], policy["wake"])
             return f"WAITING {stage} {card['id']} ({card['status']})"
         if stage == "architect":
+            if continue_delivery:
+                return detail, snapshot["qa"]
             completed_run(detail)
             return f"PROPOSAL_REVIEW {card['id']}，交 Architect 维护人核验登记"
         parent = card["id"]
