@@ -5,6 +5,16 @@ param(
     [Parameter(Mandatory)][string]$Snapshot,
     [string]$BuildPlan, [string]$BuildDir, [string]$Artifact
 )
+dynamicparam {
+    # Keep the host control directory specific to dispatch and out of the shared positional parameters.
+    if ($Gate -eq 'dispatch') {
+        $parameters = [System.Management.Automation.RuntimeDefinedParameterDictionary]::new()
+        $parameters.Add('ControlDir', [System.Management.Automation.RuntimeDefinedParameter]::new(
+            'ControlDir', [string], @([System.Management.Automation.ParameterAttribute]::new())))
+        $parameters
+    }
+}
+end {
 $ErrorActionPreference = 'Stop'
 try {
     . "$PSScriptRoot/rules.ps1"
@@ -15,6 +25,12 @@ try {
         'baseline-review' { Assert-SmBaselineReview $data }
         planning { Assert-SmPlanning $data }
         dispatch {
+            $ControlDir = $PSBoundParameters['ControlDir']
+            if (!$ControlDir) { throw 'Profile evidence missing. Supply -ControlDir from the SM host.' }
+            $result = & python -I -B (Join-Path $Root 'script/governance/profile_gate.py') --control-dir $ControlDir
+            if ($LASTEXITCODE -ne 0 -or $result -isnot [string] -or $result -cnotlike 'PROFILE_MATCH:*') {
+                throw "Profile check failed. Pause dispatch and verify controlled evidence. $result"
+            }
             $action = Get-SmDispatchAction $data
             if ($action -eq 'REUSE_EXISTING') {
                 Write-Output "REUSE_EXISTING: $($data.matching_card_ids[0])"
@@ -41,4 +57,5 @@ try {
 } catch {
     Write-Output "BLOCKED: $($_.Exception.Message)"
     exit 1
+}
 }

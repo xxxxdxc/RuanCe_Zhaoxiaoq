@@ -6,7 +6,7 @@
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate baseline-start -Snapshot <快照路径>
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate baseline-review -Snapshot <快照路径>
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate planning -Snapshot <快照路径>
-pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate dispatch -Snapshot <快照路径>
+pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate dispatch -Snapshot <快照路径> -ControlDir <SM受控目录>
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate handoff -Snapshot <快照路径>
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate blocker -Snapshot <快照路径>
 pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate merge -Snapshot <快照路径>
@@ -17,7 +17,7 @@ pwsh -NoProfile -File agents/scrum-master/checks/check.ps1 -Gate retrospective -
 
 ## 输入约定
 
-字段是只读判断的本地输入。信封、RED、冻结、构建和验收沿用各自 schema。完整合成输入见 [测试](check.tests.ps1)，测试里的示例证据索引无法用于正式流程。
+字段是只读判断的本地输入。派卡与复用前另核对[五角色批准版与运行回读件](../../../script/governance/README.md#五个-profile-的运行前核验)。信封、RED、冻结、构建和验收沿用各自 schema。完整合成输入见 [测试](check.tests.ps1)，测试里的示例证据索引无法用于正式流程。
 
 | 门槛 | 输入及对应来源 |
 |---|---|
