@@ -30,4 +30,4 @@
 | `candidate.changed.example.json` vs `record.reaccept.example.json` | 7 项一致 | 无差异 |
 | `record.returned` / `record.pending` | 不得进入合并 | `decision` 分别为 `returned` / `pending`（仅格式样例） |
 
-> 上述自检只验证格式、字段匹配与示例数值，不代表真实授权、独立身份或飞书原单核验；正式验收仍以指定人工验收人签署的飞书原单和受控记录为准。
+> 上述自检只验证格式、字段匹配与示例数值，不代表真实授权、独立身份或对话原件核验。正式验收以独立回读的本人 SM 对话原件为准。

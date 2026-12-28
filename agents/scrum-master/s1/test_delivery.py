@@ -142,12 +142,14 @@ class Replay(unittest.TestCase):
                 data["merged_sha"] = self.archived
         if stage == "archive":
             data.update(probe=PROBE, report_sha256=ctx["report_sha256"])
-        accepted = dict(self.candidate, decision="passed", reviewer_ref="fixture-human", at="2026-01-01T00:02:00Z")
+        accepted = dict(self.candidate, record_id="a"*64, decision="passed", reviewer_ref="fixture-human", at="2026-01-01T00:02:00Z")
         if stage == "acceptance":
-            data.update(acceptance=accepted, original_acceptance_ref="original")
+            if "latest-human-original" in data["proofs"]:
+                data["proofs"]["latest-human-original"].update(ref="dialogue/" + "a"*64, sha256="sha256:" + "a"*64)
+            data.update(acceptance=accepted, original_acceptance_ref="dialogue/" + "a"*64)
         if stage == "merge":
             data["snapshot"] = dict(kind="formal", actor="sm", candidate=self.candidate, acceptance=accepted,
-                                    original_acceptance_ref="original", merge_authorization_ref="merge-order",
+                                    original_acceptance_ref="dialogue/" + "a"*64, merge_authorization_ref="merge-order",
                                     qa=dict(report_ref="report/qa"), review=dict(evidence_ref="report/architect"),
                                     test_sha="2"*40)
         if stage == "merged":

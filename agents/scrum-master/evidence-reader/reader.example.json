@@ -6,6 +6,10 @@
   "hermes_revision": "a6a705983d77be85fa50121eb5f7768f4f6c321d",
   "hermes_root": "C:\\SConnect\\shared-hermes",
   "reviewer_ref": "acceptance-owner",
+  "dialogue": {
+    "enabled": false, "person": "李佳雨", "reviewer_ref": "acceptance-owner",
+    "reviewer_sid": "<verified-private-Windows-SID>", "broker_sid": "<dedicated-broker-SID>"
+  },
   "qa_ref": "qa",
   "tools": {
     "python": {"path":"C:\\SConnect\\runtime\\python.exe", "sha256":"sha256:<approved>"},
@@ -14,7 +18,7 @@
     "lark": {"path":"C:\\SConnect\\runtime\\lark-cli.exe", "sha256":"sha256:<approved>"}
   },
   "feishu": {
-    "people": {"leader":"<leader-open-id>", "li_jiayu":"<reviewer-open-id>"},
+    "people": {"leader":"<leader-open-id>"},
     "base":"<dedicated-base>",
     "table":"<dedicated-table>"
   },

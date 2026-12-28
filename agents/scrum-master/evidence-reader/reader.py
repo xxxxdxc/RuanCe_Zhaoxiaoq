@@ -9,6 +9,7 @@ import threading
 import time
 
 import delivery
+import dialogue
 import profile_gate
 import protection
 import tdd_source
@@ -297,24 +298,6 @@ class Reader:
             same(receipt["tree_sha"], ctx["review"]["tested_tree"])
         return commit
 
-    def signed(self, probe):
-        ctx, cfg = self.ctx, self.cfg
-        slot = self.sprint + "/acceptance"
-        record = self.lark.read(slot, self.pins, "li_jiayu")
-        ref = "acceptance/" + record["record_id"]
-        same(record, dict(ctx["candidate"], **{k: record[k] for k in
-             ("record_id", "reviewer_ref", "at", "decision", "checks", "defects")}))
-        require(re.fullmatch("[A-Za-z0-9_-]+", record["record_id"])
-                and record["reviewer_ref"] == cfg["reviewer_ref"] and record["decision"] == "passed"
-                and instant(self.report["envelope"]["delivered_at"]) <= instant(record["at"])
-                <= self.pins[slot]["modified"] / 1000 < probe["expires"]
-                and ctx.get("acceptance_ref", ref) == ref)
-        checks = record["checks"]
-        require(checks and all(all(delivery.text(c[k]) for k in ("ac", "steps", "actual", "expected", "evidence_ref"))
-                               for c in checks)
-                and set(self.files.read("contract.json")["required_ac"]) <= {c["ac"] for c in checks})
-        return dict(acceptance=record, original_acceptance_ref=ref)
-
     def merge(self, signed):
         cfg, ctx, f = self.cfg["github"], self.ctx, self.files
         c = ctx["candidate"]
@@ -334,7 +317,7 @@ class Reader:
         require(lock["installation_id"] == cfg["installation_id"] and lock["exclusive"] is True
                 and lock["expected_head"] == c["head_sha"] and lock["base"] == c["base_sha"]
                 and lock["start"] <= when < lock["expires"] and lock["authorization_ref"] == auth["ref"])
-        require(self.pins[self.sprint + "/acceptance"]["modified"] <= self.pins[self.sprint + "/merge"]["modified"]
+        require(self.dialogue_at * 1000 <= self.pins[self.sprint + "/merge"]["modified"]
                 <= instant(snap["observed_at"]) * 1000)
         if self.archived:
             receipt = f.read("merge-receipt.json")
@@ -390,13 +373,17 @@ class Reader:
         if not self.archived:
             self.deadlines.append(probe["expires"])
         if stage == "report":
-            return dict(handoff=self.report, merged_sha=self.archived)
+            out = dict(handoff=self.report, merged_sha=self.archived)
+            if not self.archived and "dialogue.json" in f.index["files"]:
+                out["offer"] = dialogue.brief(self, probe)
+                out["dialogue_status"] = dialogue.status(self, out["offer"])
+            return out
         same(ctx["report_sha256"], delivery.digest(delivery.encode(self.report)))
         if stage == "archive":
             require(self.archived and self.archived == self.q["merge_sha"])
             return dict(probe=probe, report_sha256=ctx["report_sha256"])
         same(ctx["probe"], probe)
-        signed = self.signed(probe)
+        signed = dialogue.verify(self, probe)
         if stage == "acceptance":
             return signed
         snapshot = self.merge(signed)
@@ -424,8 +411,10 @@ class Reader:
 
     def proof(self, name):
         # Reference actual source bytes, not a re-encoded decision or a caller's assertion.
+        if name == "latest-human-original":
+            return dict(decision="passed", ref="dialogue/" + self.dialogue_pin[7:], sha256=self.dialogue_pin)
         slot = {"start": "start", "d1": "d1", "d1-pass": "d1",
-                "latest-human-original": "acceptance", "merge-authorization": "merge"}.get(name)
+                "merge-authorization": "merge"}.get(name)
         if slot or name in {"rounds", "profile"}:
             key = self.sprint + "/" + slot if slot else ("profiles" if name == "profile" else name)
             return dict(decision="passed", ref="decision/" + key, sha256=self.pins[key]["sha256"])
@@ -462,6 +451,11 @@ class Reader:
         same(Feishu(self.cfg, self.control).rows, self.lark.rows)
         self.files.current()
         proofs = {k: self.proof(k) for k in self.q["checks"]}
+        if hasattr(self, "dialogue_current"):
+            same(delivery.digest(raw(self.control / "dialogue-current.json")),
+                 delivery.digest(self.dialogue_current))
+        if hasattr(self, "dialogue_pin"):
+            same(dialogue.journal(self.control, self.sprint, self.cfg["dialogue"]["broker_sid"])[2], self.dialogue_pin)
         require(all(time.time() < end for end in self.deadlines))
         return dict(answer, proofs=proofs, request_sha256=delivery.digest(data))
 
