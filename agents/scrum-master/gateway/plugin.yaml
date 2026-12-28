@@ -1,0 +1,4 @@
+name: sconnect
+kind: platform
+version: 1.0.0
+description: Local SM route for internal Kanban wake events. No messaging ingress or egress.

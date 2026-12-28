@@ -1,0 +1,14 @@
+{
+  "host": "REPLACE_WITH_HOSTNAME",
+  "checkout": "D:\\SConnect\\rules",
+  "control": "D:\\SConnect\\control",
+  "home": "D:\\Hermes\\.hermes\\profiles\\scrum-master",
+  "kanban_home": "D:\\Hermes\\sconnect-boards",
+  "board": "sconnect",
+  "profile": "scrum-master",
+  "session": "sconnect-sm-private",
+  "interval": 300,
+  "hermes_source": "D:\\Hermes\\hermes-agent",
+  "hermes": "D:\\Hermes\\venv\\Scripts\\hermes.exe",
+  "hermes_sha256": "replace-with-approved-cli-sha256"
+}

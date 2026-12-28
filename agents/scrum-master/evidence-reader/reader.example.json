@@ -1,0 +1,42 @@
+{
+  "control": "C:\\SConnect\\control",
+  "rules": "C:\\SConnect\\rules",
+  "rules_sha": "<approved-rules-commit>",
+  "board": "course",
+  "hermes_revision": "a6a705983d77be85fa50121eb5f7768f4f6c321d",
+  "hermes_root": "C:\\SConnect\\shared-hermes",
+  "reviewer_ref": "acceptance-owner",
+  "qa_ref": "qa",
+  "tools": {
+    "python": {"path":"C:\\SConnect\\runtime\\python.exe", "sha256":"sha256:<approved>"},
+    "git": {"path":"C:\\Program Files\\Git\\cmd\\git.exe", "sha256":"sha256:<approved>"},
+    "pwsh": {"path":"C:\\Program Files\\PowerShell\\7\\pwsh.exe", "sha256":"sha256:<approved>"},
+    "lark": {"path":"C:\\SConnect\\runtime\\lark-cli.exe", "sha256":"sha256:<approved>"}
+  },
+  "feishu": {
+    "people": {"leader":"<leader-open-id>", "li_jiayu":"<reviewer-open-id>"},
+    "base":"<dedicated-base>",
+    "table":"<dedicated-table>"
+  },
+  "github": {
+    "repo_id": 101,
+    "developer_id": 102,
+    "architect_id": 103,
+    "actor": "approved-sm[bot]",
+    "actor_id": 104,
+    "writer_app_id": 105,
+    "installation_id": 106,
+    "checks": {
+      "example": {
+        "app_id": 107, "association":"head_sha", "checkout":"tested_sha",
+        "workflow":"<workflow-at-approved-revision>", "rules_version":"<version>"
+      }
+    }
+  },
+  "trees": {
+    "S1":{"test":"C:\\SConnect\\git\\S1\\red", "head":"C:\\SConnect\\git\\S1\\pr", "tested":"C:\\SConnect\\git\\S1\\tested", "main":"C:\\SConnect\\git\\main"},
+    "S2":{"test":"C:\\SConnect\\git\\S2\\red", "head":"C:\\SConnect\\git\\S2\\pr", "tested":"C:\\SConnect\\git\\S2\\tested", "main":"C:\\SConnect\\git\\main"},
+    "S3":{"test":"C:\\SConnect\\git\\S3\\red", "head":"C:\\SConnect\\git\\S3\\pr", "tested":"C:\\SConnect\\git\\S3\\tested", "main":"C:\\SConnect\\git\\main"},
+    "S4":{"test":"C:\\SConnect\\git\\S4\\red", "head":"C:\\SConnect\\git\\S4\\pr", "tested":"C:\\SConnect\\git\\S4\\tested", "main":"C:\\SConnect\\git\\main"}
+  }
+}
