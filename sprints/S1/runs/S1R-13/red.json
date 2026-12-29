@@ -1,0 +1,35 @@
+{
+  "requirement": "S1 组长整改指令三.1（前置 S1R-12 缺陷语义清单 D-01…D-05）：非法 case_id/异常 message 原文入失败日志须脱敏（PBI-004/AC04 通用脱敏口径 + AC01 单行判据），内核/IO 异常原文不得经 SconnectException.message 透传 API 响应体（契约 §4 错误分类安全形态，应然=脱敏错误码+固定安全文案），九节点原始精度脚注须扩展到全 9 节点且主表保持 2 位 half-up（SRS §4 显示层精度第 3 条/§10 既有要求，修复 SC29 仅断 Bus 5 遗留语义）",
+  "criteria": [
+    "TC-N1/D-01+D-02：非法 case_id 样例（</空格/CR-LF/超长/邮箱样式/XSS 形态）POST 运行，失败日志增量不含请求原文、不含异常 message 原文（Unknown simulation case 回显形态）、每个日志事件保持单行（无 CR/LF 注入）、仍含请求级 run_id（AUD-10 不回退）",
+    "TC-N1/D-02（内核形态面）：失败日志不出现内核/IO 异常 message 原文与异常类名（java.io.IOException/CreateProcess error=2/OS 消息）",
+    "TC-N2/D-04：未知算例 404 响应体 message 为固定安全文案——与用户输入无关（两次不同输入同一文案）、不回显请求原文、errorCode 保持 ITEM_NOT_FOUND(32/404)",
+    "TC-N2/D-03（内核启动失败面 F9）：message 为固定安全文案（两次观察同形），不含探测程序名/CreateProcess/OS 错误文案/异常类名，errorCode 保持 GENERAL(2/5xx)",
+    "TC-N2/D-03（内核写失败面 F7）：message 为固定安全文案（两次观察同形），不含 IOException 类名/管道 OS 文案/替身内核路径，errorCode 保持 GENERAL",
+    "TC-N2/D-03（内核读失败面 F8）：message 不含 cause 类名（java.io.IOException）与底层 IO 原文（Pipe not connected），errorCode 保持 GENERAL",
+    "TC-N3/D-05：成功运行后脚注区（主表之外的载体）呈现全部 9 节点接口原始精度（逐项等于 buses[].voltage_kv；>2 位小数节点须以原始 4 位形态呈现而非 2 位收窄），主表 9 行保持 2 位 half-up（Q2 冻结不动，Q2/载体规则守卫）"
+  ],
+  "test_case": "com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest#failureLogForIllegalCaseIdsContainsNoRawInputOrExceptionText",
+  "producer": "qa",
+  "receiver": "developer",
+  "baseline_sha": "d25463873362c9fa0f2a55acc7f81f55a5838c48",
+  "test_sha": "b108772f8e6349d4619d0ce0aae16d6aad617935",
+  "environment": "Windows 11 宿主机。L3（TC-N1/N2）：Maven 3.9.14（mvn.cmd 直调）+ Java 25.0.1 + maven-surefire（JUnit5/AssertJ/Mockito，离线 -o，-Dmaven.gitcommitid.skip=true）；RED 工作树 qa-red-s1r13 = feat/s1-delivery-v2@d254638 检出 + 本冻结 3 测试文件覆盖（运行文件与 F 提交 blob 逐位一致，QA sha256 实证），纯单测无外部服务依赖（替身内核经真实 stdin/stdout 协议）。L5（TC-N3）：node v22.19.0 + playwright-core（复用 qa-s1r06-candidate/node_modules）+ Chrome；页面 dev server 自 07b92ba 工作树（qa-s1r06-candidate）vite 启动于 3001（VITE_XY_TARGET=http://localhost:28180 供真实登录；/api/simulation/run 全部 route 夹具）；页面代码判定等价性=07b92baa≡d254638 六文件（SimulationController/SimulationService/SconnectErrorResponseHandler/simulation.vue/use-simulation.ts/api console simulation.ts）逐 blob 一致（git rev-parse 实证）。L4 活栈佐证（非冻结载体，仅旁证）：28180 后端=s1r05-build@07b92ba 构建，同模块 blob 等价。GREEN=修复后候选（S1R-15 Developer 范围）。",
+  "reproduce": "L3（在含候选实现的独立工作树检出 test_sha 三文件后）：mvn.cmd -Dmaven.gitcommitid.skip=true -o -f deliverable/core/src/pom.xml -pl application -Dtest='SimulationControllerFailureLogSanitizationTest,SimulationErrorResponseSafetyTest' -DfailIfNoSpecifiedTests=false test ｜ L5：dev server 自 ≡d254638 页面源启动（代理指向可达后端供登录），PLAYWRIGHT_CORE_PATH=<playwright-core 目录> S1_UI_BASE=http://localhost:3001 node --test --test-reporter=tap script/test/ui/simulation-nine-node-footnote.e2e.mjs ｜ L4 旁证复现：登录后 curl -X POST http://localhost:28180/api/simulation/run -d '{\"case_id\":\"nosuchcase_n2_probe_live\"}' 观察 404 响应体 message 回显",
+  "observed": "官方 RED 运行 run_id=s1r13-qa-red-run1-20261229T185917CST（原始输出 S1R-13-red-raw.log，L3 surefire XML + L5 TAP；JUnit 汇总 red.xml）。L3 实测 9 用例：6 RED + 3 GREEN 守卫。RED 原文（断言类型+原样 message）：①TC-N1#failureLogForIllegalCaseIds…—— 探针矩阵 6 样例均触发 violations：失败日志含用户输入原文（case={}，含 'case=pii.probe.n1 <sconnect-probe-n1>' 形态）与异常 message 原文（error={} 含 'Unknown simulation case: <探针>' 回显）；②TC-N1#failureLogDoesNotLeakKernelExceptionRawText—— 日志行原文 'Simulation run failed: run_id=…, userRef=u-…, case=ieee9_wscc, error=Failed to send the case to the simulation kernel: java.io.IOException: sconnect-n1-probe-pipe-os-text (CreateProcess error=2)' 含异常类名与 OS 细节；③TC-N2#unknownCase…—— expected: \"Unknown simulation case: nosuchcase_n2_probe_b\" but was: \"Unknown simulation case: nosuchcase_n2_probe_a\"（message 随输入变化=非固定文案，且逐字回显输入）；④TC-N2#kernelStartFailure…—— 日志原文 'Failed to start the simulation kernel: Cannot run program \"sconnect-n2-probe-missing-python\": CreateProcess error=2, 系统找不到指定的文件。' 含程序名+OS 错误文案；⑤TC-N2#kernelSendFailure…—— 两次同因失败 message 分别为 'Failed to send the case to the simulation kernel: 管道正在被关闭' 与 'Simulation kernel terminated unexpectedly'（同缺陷类不同形=非固定安全文案，且含管道 OS 原文）；⑥TC-N2#kernelReadFailure…—— 'Failed to read from the simulation kernel: java.io.IOException: Pipe not connected' 含 cause 类名与底层 IO 原文。GREEN 守卫（基线即过，修复边界）：TC-N1#missingCaseIdRejectionLogKeepsNodeTypeOnlyShape（F4 安全先例）、TC-N1#successfulRunLogKeepsContractCaseField（F6 契约 §5 字段，修复不得波及成功行）、TC-N2#kernelNonConvergedAnswerRemainsResultNotError（未收敛=结果非错误，分类不弱化）。L5 实测 2 用例：TC-N3/D-05 RED——'脚注区必须呈现全部 9 节点的接口原始精度…缺失: Bus 1（接口原始值 345）、Bus 2（345）、Bus 3（345）、Bus 4（340.5174）、Bus 6（346.1645）、Bus 7（340.0475）、Bus 8（343.6839）、Bus 9（330.3793）'（脚注仅承载 check_node/Bus 5 的 336.5379，F14）；TC-N3/主表守卫 GREEN（主表 2 位 half-up 未被改）。L4 活栈旁证（07b92ba≡d254638 模块构建）：404 响应体原文 '{\"status\":404,\"message\":\"Unknown simulation case: nosuchcase_n2_probe_live\",\"errorCode\":32,\"timestamp\":…}'；28180 实例 core.log 失败行原文 'case=pii.probe.n1 <sconnect-probe-n1>, error=Invalid simulation case id' 与 'case=nosuchcase_n2_probe_live, error=Unknown simulation case: nosuchcase_n2_probe_live'。环境不可用单列：无（本轮 L3/L5 均真实执行，无 skip；上轮 S1R-12 静态核对遗留的 TC-N1/N2 实测义务由本轮 L3 官方运行完成）。",
+  "evidence": "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/b108772f8e6349d4619d0ce0aae16d6aad617935",
+  "next_action": "Developer（S1R-15 范围）：从 test_sha=b108772f8e6349d4619d0ce0aae16d6aad617935 建 feat/ 分支，按 reproduce 先复现同一 RED 面后实现——D-01/D-02 失败日志仅记稳定错误码/类别+run_id/userRef 白名单字段（比照 F4 形态，不得动成功行 F6）；D-03/D-04 SimulationService 异常构造改为固定安全文案（保留 errorCode 与固定短语，排障细节走受控 debug 通道）；D-05 脚注区扩展全部 9 节点原始精度（主表 2 位不动）。GREEN 后交 QA 独立复测（同一冻结 test_sha 判定，RED→GREEN 且守卫不回退）。同时恢复 script/test/run.sh 缺失的 deploy/lockfile/gitcommitid-worktree 支持（组长指令三.2，见 S1R-13 缺失项清单）。",
+  "return_to": null,
+  "recheck": {
+    "conclusion": "accepted",
+    "by": "developer",
+    "at": "2026-12-29T18:59:17+08:00",
+    "note": "RED 门初始态（tdd_source.py verify_red 要求 accepted/null return_to）；Developer 实际复现回执以 Developer runs 记录为准（SDP 3.4.2）。"
+  },
+  "artifacts": [
+    {
+      "type": "test_commit",
+      "url": "https://github.com/xxxxdxc/RuanCe_Zhaoxiaoq/commit/b108772f8e6349d4619d0ce0aae16d6aad617935"
+    }
+  ]
+}

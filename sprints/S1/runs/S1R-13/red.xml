@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="S1R-13 defect RED freeze (TC-N1/TC-N2/TC-N3)" tests="11">
+  <testsuite name="S1R-13-defect-reds" tests="11" failures="7" errors="0" skipped="0">
+    <properties>
+      <property name="run_id" value="s1r13-qa-red-run1-20261229T185917CST"/>
+      <property name="baseline_sha" value="d25463873362c9fa0f2a55acc7f81f55a5838c48"/>
+      <property name="test_sha" value="b108772f8e6349d4619d0ce0aae16d6aad617935"/>
+      <property name="reproduce" value="L3: mvn.cmd -Dmaven.gitcommitid.skip=true -o -f deliverable/core/src/pom.xml -pl application -Dtest='SimulationControllerFailureLogSanitizationTest,SimulationErrorResponseSafetyTest' -DfailIfNoSpecifiedTests=false test  |  L5: PLAYWRIGHT_CORE_PATH=&lt;playwright-core dir&gt; S1_UI_BASE=http://localhost:3001 node --test --test-reporter=tap script/test/ui/simulation-nine-node-footnote.e2e.mjs"/>
+      <property name="producer" value="qa"/>
+      <property name="receiver" value="developer"/>
+    </properties>
+    <testcase name="successfulRunLogKeepsContractCaseField" classname="com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest" time="5.229"/>
+    <testcase name="failureLogDoesNotLeakKernelExceptionRawText" classname="com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest" time="0.037">
+      <failure type="java.lang.AssertionError" message="[失败日志 error={} 不得记录异常 message 原文（含 java.io.IOException 类名、OS/IO 消息、内部细节标记；RED 基线 @d254638 SimulationController:92-93）] 
+Expecting actual:
+  &quot;Simulation run failed: run_id=98711172-fa88-446a-8bef-0158c28ef53e, userRef=u-39e13c007fe3, case=ieee9_wscc, error=Failed to send the case to the simulation kernel: java.io.IOException: sconnect-n1-probe-pipe-os-text (CreateProcess error=2)&quot;
+not to contain:
+  &quot;Failed to send the case to the simulation kernel: java.io.IOException: sconnect-n1-probe-pipe-os-text (CreateProcess error=2)&quot;
+"/>
+    </testcase>
+    <testcase name="missingCaseIdRejectionLogKeepsNodeTypeOnlyShape" classname="com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest" time="0.004"/>
+    <testcase name="failureLogForIllegalCaseIdsContainsNoRawInputOrExceptionText" classname="com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest" time="0.041">
+      <failure type="java.lang.AssertionError" message="[非法 case_id 失败日志脱敏判据（S1R-12 §6 TC-N1：D-01/D-02；RED 基线 @d254638 SimulationController:92-93 同时记录 case= 原文与 error= 原文）] 
+Expecting empty but was: [&quot;[&lt;sconnect-n1-probe&gt;] 失败日志含用户输入原文（case={}）&quot;,
+    &quot;[&lt;sconnect-n1-probe&gt;] 失败日志含探针标记（用户输入片段）&quot;,
+    &quot;[&lt;sconnect-n1-probe&gt;] 失败日志含异常 message 原文（Unknown simulation case 回显）&quot;,
+    &quot;[sconnect-n1-probe with space] 失败日志含用户输入原文（case={}）&quot;,
+    &quot;[sconnect-n1-probe with space] 失败日志含探针标记（用户输入片段）&quot;,
+    &quot;[sconnect-n1-probe with space] 失败日志含异常 message 原文（Unknown simulation case 回显）&quot;,
+    &quot;[line-a
+CRITICAL: sconnect-n1-probe-fake-log-line] 失败日志含用户输入原文（case={}）&quot;,
+    &quot;[line-a
+CRITICAL: sconnect-n1-probe-fake-log-line] 失败日志含探针标记（用户输入片段）&quot;,
+    &quot;[line-a
+CRITICAL: sconnect-n1-probe-fake-log-line] 失败日志含异常 message 原文（Unknown simulation case 回显）&quot;,
+    &quot;[line-a
+CRITICAL: sconnect-n1-probe-fake-log-line] 日志事件含 CR/LF（单行判据被破坏）: Simulation run failed: run_id=c987ea3e-d0d9-40d5-b0af-5f30979fbcb2, userRef=u-39e13c007fe3, case=line-a
+CRITICAL: sconnect-n1-probe-fake-log-line, error=Unknown simulation case: line-a
+CRITICAL: sconnect-n1-probe-fake-log-line&quot;,
+    &quot;[&lt;script&gt;alert(&amp;apos;sconnect-n1-probe&amp;apos;)&lt;/script&gt;] 失败日志含用户输入原文（case={}）&quot;,
+    &quot;[&lt;script&gt;alert(&amp;apos;sconnect-n1-probe&amp;apos;)&lt;/script&gt;] 失败日志含探针标记（用户输入片段）&quot;,
+    &quot;[&lt;script&gt;alert(&amp;apos;sconnect-n1-probe&amp;apos;)&lt;/script&gt;] 失败日志含异常 message 原文（Unknown simulation case 回显）&quot;,
+    &quot;[sconnect-n1-probe-012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789@example.invalid] 失败日志含用户输入原文（case={}）&quot;,
+    &quot;[sconnect-n1-probe-012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789@example.invalid] 失败日志含探针标记（用户输入片段）&quot;,
+    &quot;[sconnect-n1-probe-012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789@example.invalid] 失败日志含异常 message 原文（Unknown simulation case 回显）&quot;,
+    &quot;[pii.probe.n1@example.com] 失败日志含用户输入原文（case={}）&quot;,
+    &quot;[pii.probe.n1@example.com] 失败日志含异常 message 原文（Unknown simulation case 回显）&quot;]"/>
+    </testcase>
+    <testcase name="kernelSendFailureApiMessageCarriesNoIoDetail" classname="com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest" time="0.697">
+      <failure type="org.opentest4j.AssertionFailedError" message="[内核写失败的 message 必须为固定安全文案（RED 基线 @d254638 SimulationService:169 拼接 IOException 原文）] 
+expected: &quot;Simulation kernel terminated unexpectedly&quot;
+ but was: &quot;Failed to send the case to the simulation kernel: 管道正在被关闭。&quot;"/>
+    </testcase>
+    <testcase name="unknownCaseApiMessageIsFixedSafeCopyNotInputEcho" classname="com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest" time="0.01">
+      <failure type="org.opentest4j.AssertionFailedError" message="[404 message 必须与用户输入无关（固定安全文案；RED 基线 @d254638 SimulationService:562 拼接 &amp;apos;Unknown simulation case: &lt;输入&gt;&amp;apos;）] 
+expected: &quot;Unknown simulation case: nosuchcase_n2_probe_b&quot;
+ but was: &quot;Unknown simulation case: nosuchcase_n2_probe_a&quot;"/>
+    </testcase>
+    <testcase name="kernelStartFailureApiMessageCarriesNoOsOrImplementationDetail" classname="com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest" time="0.037">
+      <failure type="java.lang.AssertionError" message="
+Expecting actual:
+  &quot;Failed to start the simulation kernel: Cannot run program &quot;sconnect-n2-probe-missing-python&quot;: CreateProcess error=2, 系统找不到指定的文件。&quot;
+not to contain:
+  &quot;sconnect-n2-probe-missing-python&quot;
+"/>
+    </testcase>
+    <testcase name="kernelNonConvergedAnswerRemainsResultNotError" classname="com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest" time="0.319"/>
+    <testcase name="kernelReadFailureApiMessageCarriesNoCauseClassDetail" classname="com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest" time="0.314">
+      <failure type="java.lang.AssertionError" message="[内核读失败的 message 不得携带 cause 类名/底层 IO 原文（RED 基线 @d254638 SimulationService:341 拼接 e.getCause() toString）] 
+Expecting actual:
+  &quot;Failed to read from the simulation kernel: java.io.IOException: Pipe not connected&quot;
+not to contain:
+  &quot;java.io.IOException&quot;
+"/>
+    </testcase>
+    <testcase name="TC-N3/D-05：脚注区呈现全部 9 节点的接口原始精度（与 buses[].voltage_kv 逐项相等，主表之外可查看）" classname="script.test.ui.simulation-nine-node-footnote.e2e" time="0">
+      <failure type="TAP-not-ok" message="脚注区必须呈现全部 9 节点的接口原始精度（SRS §4「扩展到全节点」/§10「保留并扩展」；RED 基线 @d254638 脚注仅承载 check_node/Bus 5）。缺失: Bus 1（接口原始值 345）、Bus 2（接口原始值 345）、Bus 3（接口原始值 345）、Bus 4（接口原始值 340.5174）、Bus 6（接口原始值 346.1645）、Bus 7（接口原始值 340.0475）、Bus 8（接口原始值 343.6839）、Bus 9（接口原始值 330.3793）
+    + actual - expected
+    
+    + [
+    +   'Bus 1（接口原始值 345）',
+    +   'Bus 2（接口原始值 345）',
+    +   'Bus 3（接口原始值 345）',
+    +   'Bus 4（接口原始值 340.5174）',
+    +   'Bus 6（接口原始值 346.1645）',
+    +   'Bus 7（接口原始值 340.0475）',
+    +   'Bus 8（接口原始值 343.6839）',
+    +   'Bus 9（接口原始值 330.3793）'
+    + ]
+    - []"/>
+    </testcase>
+    <testcase name="TC-N3/主表守卫：主表 9 行保持 2 位 half-up（Q2 冻结不动；脚注扩展不得改主表为 4 位）" classname="script.test.ui.simulation-nine-node-footnote.e2e" time="0"/>
+  </testsuite>
+</testsuites>

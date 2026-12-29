@@ -1,0 +1,33 @@
+{
+  "test_sha": "b108772f8e6349d4619d0ce0aae16d6aad617935",
+  "files": [
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/controller/SimulationControllerFailureLogSanitizationTest.java",
+      "digest": "sha256:7365b92a512f236b8b9d9dc13451f6db5ce479a6ac449aca82234b984b02072a"
+    },
+    {
+      "path": "deliverable/core/src/application/src/test/java/com/sconnect/server/service/simulation/SimulationErrorResponseSafetyTest.java",
+      "digest": "sha256:cc80aa039540548701d3305d94524487b4b452607dfcb1a647b6e7c51676682a"
+    },
+    {
+      "path": "script/test/ui/simulation-nine-node-footnote.e2e.mjs",
+      "digest": "sha256:e90ee598c7cb3ff6b62c0eee5c12f60160bcffd39b838c0229fbd003cec87177"
+    }
+  ],
+  "test_ids": [
+    "com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest#failureLogForIllegalCaseIdsContainsNoRawInputOrExceptionText",
+    "com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest#failureLogDoesNotLeakKernelExceptionRawText",
+    "com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest#missingCaseIdRejectionLogKeepsNodeTypeOnlyShape",
+    "com.sconnect.server.controller.SimulationControllerFailureLogSanitizationTest#successfulRunLogKeepsContractCaseField",
+    "com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest#unknownCaseApiMessageIsFixedSafeCopyNotInputEcho",
+    "com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest#kernelStartFailureApiMessageCarriesNoOsOrImplementationDetail",
+    "com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest#kernelSendFailureApiMessageCarriesNoIoDetail",
+    "com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest#kernelReadFailureApiMessageCarriesNoCauseClassDetail",
+    "com.sconnect.server.service.simulation.SimulationErrorResponseSafetyTest#kernelNonConvergedAnswerRemainsResultNotError",
+    "TC-N3/D-05：脚注区呈现全部 9 节点的接口原始精度（与 buses[].voltage_kv 逐项相等，主表之外可查看）",
+    "TC-N3/主表守卫：主表 9 行保持 2 位 half-up（Q2 冻结不动；脚注扩展不得改主表为 4 位）"
+  ],
+  "discovery_command": "mvn.cmd -Dmaven.gitcommitid.skip=true -o -f deliverable/core/src/pom.xml -pl application -Dtest='SimulationControllerFailureLogSanitizationTest,SimulationErrorResponseSafetyTest' -DfailIfNoSpecifiedTests=false test ; PLAYWRIGHT_CORE_PATH=<playwright-core 目录> S1_UI_BASE=<≡d254638 页面 dev server，须 VITE_XY_TARGET 指向可达后端> node --test --test-reporter=tap script/test/ui/simulation-nine-node-footnote.e2e.mjs",
+  "run_command": "L3（须在含候选实现的树 + 本冻结测试文件上执行）：mvn.cmd -Dmaven.gitcommitid.skip=true -o -f deliverable/core/src/pom.xml -pl application -Dtest='SimulationControllerFailureLogSanitizationTest,SimulationErrorResponseSafetyTest' -DfailIfNoSpecifiedTests=false test（离线依赖已缓存；在线置 SC_TEST_ONLINE=1 去掉 -o；Windows/MSYS 下 mvn 须直调 mvn.cmd，见 red-verification 技能 D1 环境陷阱）｜L5：dev server 自 ≡d254638 页面源启动（VITE_PORT/VITE_XY_TARGET 环境变量），PLAYWRIGHT_CORE_PATH=<playwright-core 目录> S1_UI_BASE=http://localhost:3001 S1_E2E_USER=tenant@sconnect.org node --test --test-reporter=tap script/test/ui/simulation-nine-node-footnote.e2e.mjs（登录走真实后端，/api/simulation/run 全部由用例内 route 夹具应答；环境未就绪整体 t.skip 单列，不算 RED）",
+  "reference_version": "S1R-12 缺陷语义清单 §2/§3/§4/§6（integration/d1-architect @bb170b3，本地提交）；判据原文=SRS §4:93（主表 2 位 half-up）/§4:95（脚注原始值扩展到全节点）/§4:199（Q2 舍入冻结）/§10:187（保留并扩展）/PBI-004/AC04（srs.md:153 通用脱敏）/AC01（srs.md:150 单行判据）/§8（srs.md:161-167 异常表）/契约 §4（api-contract.md:127 未知算例固定文案、:131 内核失败安全形态、:134 分类可区分）/§5（api-contract.md:145 成功行 case= 规定字段）/S1R-10 §2.5（AC04 通用口径判例链）；缺陷行锚点 @d254638：SimulationController:92-93、SimulationService:169/341/375/556-557/562/569、SconnectErrorResponseHandler:184-189、simulation.vue:277-281；TC-N3 兼 SC29 遗留语义修复（r3 SC29 仅断 Bus 5 的 336.5379，本冻结以全 9 节点判据承载完整 §4/§10 语义）；R-01/R-02 报批项不阻本冻结（批准后由 Architect 回填正式编号）；TC-N3 判定环境代码等价性=07b92baa≡d254638 六文件（两 Controller/Service/Handler/页面/数据层）逐 blob 一致（QA git rev-parse 实证）"
+}
