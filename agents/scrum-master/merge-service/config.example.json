@@ -1,0 +1,16 @@
+{
+  "enable_merge": false,
+  "service_sid": "S-1-5-21-111-222-333-1001",
+  "client_sid": "S-1-5-21-111-222-333-1002",
+  "app_id": 0,
+  "app_slug": "placeholder-sm-app",
+  "installation_id": 0,
+  "repository_id": 0,
+  "architect_id": 0,
+  "acceptance_reviewer": "placeholder-acceptance-user-id",
+  "qa_reviewer": "placeholder-qa-user-id",
+  "signing_thumbprint": "0000000000000000000000000000000000000000",
+  "evidence_thumbprint": "0000000000000000000000000000000000000000",
+  "evidence_url": "https://sm-evidence.example.invalid/v1/candidate",
+  "state_directory": "C:\\ProgramData\\SConnectSM\\state"
+}
