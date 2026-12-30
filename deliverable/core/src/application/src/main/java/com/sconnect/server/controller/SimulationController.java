@@ -3,6 +3,7 @@
 package com.sconnect.server.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sconnect.server.common.data.exception.SconnectErrorCode;
 import com.sconnect.server.common.data.exception.SconnectException;
 import com.sconnect.server.common.data.permission.Operation;
@@ -14,12 +15,15 @@ import com.sconnect.server.service.security.model.SecurityUser;
 import com.sconnect.server.service.simulation.SimulationService;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.slf4j.MDC;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 /**
  * Runs a grid simulation case and returns the result the page renders.
@@ -35,6 +39,9 @@ import org.springframework.web.bind.annotation.RestController;
 @ScCoreComponent
 @RequestMapping("/api")
 public class SimulationController extends BaseController {
+
+    /** Request-scoped run_id carried to the service/kernel stage log lines (AUD-10). */
+    private static final String RUN_ID_MDC_KEY = "run_id";
 
     private final SimulationService simulationService;
 
@@ -61,14 +68,48 @@ public class SimulationController extends BaseController {
         SecurityUser currentUser = getCurrentUser();
         checkSimulationAccess(currentUser);
 
+        // run_id is minted here, at request receipt and BEFORE the service call (S1 r2
+        // API contract §3.1, AUD-10): the identifier must exist on every path — success,
+        // non-converged, and kernel/service failure — so any request can be correlated
+        // in the logs. Client-supplied run_id fields are ignored: only case_id is read
+        // from the body.
+        String runId = UUID.randomUUID().toString();
+
+        // The service and the kernel stage it owns run on this same request thread, so
+        // the SLF4J MDC carries run_id into their log lines (kernel-stage correlation,
+        // SAD §3.4) without widening the service signature. Removed in finally so no
+        // other request on this thread ever inherits it.
+        MDC.put(RUN_ID_MDC_KEY, runId);
         long startedAt = System.currentTimeMillis();
-        JsonNode result = simulationService.run(caseId);
+        JsonNode result;
+        try {
+            result = simulationService.run(caseId);
+        } catch (SconnectException | RuntimeException e) {
+            // AUD-10 failure face: the request-level run_id stays visible when the
+            // kernel or service fails, and the failure is rethrown unchanged so the
+            // platform status/errorCode mapping (400/31, 404/32, 5xx/GENERAL…) is
+            // untouched. userRef only — the email never enters the log (AC04).
+            log.warn("Simulation run failed: run_id={}, userRef={}, case={}, error={}",
+                    runId, SimulationUserRefMasker.of(currentUser), caseId, e.getMessage());
+            throw e;
+        } finally {
+            MDC.remove(RUN_ID_MDC_KEY);
+        }
         long elapsed = System.currentTimeMillis() - startedAt;
+
+        if (result instanceof ObjectNode objectResult) {
+            objectResult.put("run_id", runId);
+            objectResult.put("elapsed_ms", elapsed);
+        }
 
         // One line per run: this is the record the acceptance run looks up to prove the
         // number on the page came from a real calculation by that user at that moment.
-        log.info("Simulation run: user={}, case={}, converged={}, node={}, voltage_kv={}, elapsed_ms={}",
-                currentUser.getEmail(), caseId,
+        // The page's run_id equals this line's run_id verbatim (PBI-004/AC01). The
+        // acting user appears only as the masked userRef — never the email — per
+        // SRS AC04 / AUD-09.
+        log.info("Simulation run: run_id={}, userRef={}, case={}, converged={}, node={}, voltage_kv={}, elapsed_ms={}",
+                runId,
+                SimulationUserRefMasker.of(currentUser), caseId,
                 result.path("converged").asBoolean(false),
                 result.path("check_node").path("bus_id").asInt(),
                 result.path("check_node").path("voltage_kv").asDouble(),
@@ -107,7 +148,10 @@ public class SimulationController extends BaseController {
         boolean allowed = currentUser.getUserPermissions() != null
                 && currentUser.getUserPermissions().hasGenericPermission(Resource.SIMULATION, Operation.WRITE);
         if (!allowed) {
-            log.warn("Simulation run denied: user={} lacks SIMULATION:WRITE", currentUser.getEmail());
+            // AC04 / AUD-09: the denied account is identified by its masked userRef,
+            // never the email.
+            log.warn("Simulation run denied: userRef={} lacks SIMULATION:WRITE",
+                    SimulationUserRefMasker.of(currentUser));
             throw new AccessDeniedException("Running a simulation requires SIMULATION:WRITE, " +
                     "which the simulation engineer role grants");
         }

@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: 请求体伪 run_id 被忽略：响应 run_id 为服务端生成的 UUID v4（PBI-004/AC03 生成来源）
+ok 1 - 请求体伪 run_id 被忽略：响应 run_id 为服务端生成的 UUID v4（PBI-004/AC03 生成来源）
+  ---
+  duration_ms: 1276.9407
+  type: 'test'
+  ...
+# Subtest: 成功响应 run_id 与控制器日志行严格相等（契约 §3.1 日志关联）
+ok 2 - 成功响应 run_id 与控制器日志行严格相等（契约 §3.1 日志关联）
+  ---
+  duration_ms: 380.8298
+  type: 'test'
+  ...
+# Subtest: 内核域失败（未知算例 404）后日志仍可关联请求级 run_id（AUD-10 失败面）
+ok 3 - 内核域失败（未知算例 404）后日志仍可关联请求级 run_id（AUD-10 失败面）
+  ---
+  duration_ms: 43.3474
+  type: 'test'
+  ...
+# 404 窗口日志增量 2 行
+# Subtest: 非 200 错误结构逐类断言：400/31、404/32、401/10、403/20（不作 run_id 断言）
+ok 4 - 非 200 错误结构逐类断言：400/31、404/32、401/10、403/20（不作 run_id 断言）
+  ---
+  duration_ms: 123.0868
+  type: 'test'
+  ...
+# Subtest: check_node.vm_pu 与 buses[].vm_pu 按契约保留于服务端响应（p.u. 6 位小数）
+ok 5 - check_node.vm_pu 与 buses[].vm_pu 按契约保留于服务端响应（p.u. 6 位小数）
+  ---
+  duration_ms: 334.5532
+  type: 'test'
+  ...
+# Subtest: 授权运行的日志增量与响应不出现账号邮箱原文（AC04 日志文件面）
+ok 6 - 授权运行的日志增量与响应不出现账号邮箱原文（AC04 日志文件面）
+  ---
+  duration_ms: 306.7882
+  type: 'test'
+  ...
+# Subtest: 权限拒绝（403）的日志增量不出现账号邮箱原文（AC04 拒绝路径面）
+ok 7 - 权限拒绝（403）的日志增量不出现账号邮箱原文（AC04 拒绝路径面）
+  ---
+  duration_ms: 35.8893
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2761.8925

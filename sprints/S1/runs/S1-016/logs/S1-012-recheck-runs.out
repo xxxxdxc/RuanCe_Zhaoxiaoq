@@ -1,0 +1,71 @@
+===== A-v1: FIXED tree (4397cc8) + recipe (runner v1, shim dir as Windows-style PATH item) =====
+== S1-012: four module build.sh must skip git-commit-id in a linked worktree
+  FAIL core build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL edgeruntime build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL connectivity build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL webconsole build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+== S1-012: normal checkout must not pass the skip flag
+  ok   core build.sh passes no gitcommitid skip flag in a normal checkout
+== S1-012: MAVEN_GITCOMMITID_SKIP overrides the worktree detection
+  ok   MAVEN_GITCOMMITID_SKIP=false in a linked worktree removes the skip flag (core)
+  FAIL MAVEN_GITCOMMITID_SKIP=true in a normal checkout forces the skip flag (core)
+script/test/deploy/build-gitcommitid.test.sh: 5 assertion(s) failed
+RC=1
+
+===== B: UNFIXED tree (f903e4a build.sh) + recipe, runner v1 =====
+== S1-012: four module build.sh must skip git-commit-id in a linked worktree
+  FAIL core build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL edgeruntime build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL connectivity build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL webconsole build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+== S1-012: normal checkout must not pass the skip flag
+  ok   core build.sh passes no gitcommitid skip flag in a normal checkout
+== S1-012: MAVEN_GITCOMMITID_SKIP overrides the worktree detection
+  ok   MAVEN_GITCOMMITID_SKIP=false in a linked worktree removes the skip flag (core)
+  FAIL MAVEN_GITCOMMITID_SKIP=true in a normal checkout forces the skip flag (core)
+script/test/deploy/build-gitcommitid.test.sh: 5 assertion(s) failed
+RC=1
+
+===== C: FIXED tree NO recipe (defect reproduced: GREEN unreachable without correction) =====
+== S1-012: four module build.sh must skip git-commit-id in a linked worktree
+  FAIL core build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL edgeruntime build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL connectivity build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL webconsole build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+== S1-012: normal checkout must not pass the skip flag
+  ok   core build.sh passes no gitcommitid skip flag in a normal checkout
+== S1-012: MAVEN_GITCOMMITID_SKIP overrides the worktree detection
+  ok   MAVEN_GITCOMMITID_SKIP=false in a linked worktree removes the skip flag (core)
+  FAIL MAVEN_GITCOMMITID_SKIP=true in a normal checkout forces the skip flag (core)
+script/test/deploy/build-gitcommitid.test.sh: 5 assertion(s) failed
+RC=1
+
+===== A2: FIXED tree (4397cc8) + corrected recipe, runner v2 (shim dir cygpath -u first) =====
+shim_dir(PATH)=/c/Users/lch/AppData/Local/hermes/profiles/qa/cache/scratch/s1016-s1012/shim
+== S1-012: four module build.sh must skip git-commit-id in a linked worktree
+  ok   core build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  ok   edgeruntime build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  ok   connectivity build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  ok   webconsole build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+== S1-012: normal checkout must not pass the skip flag
+  ok   core build.sh passes no gitcommitid skip flag in a normal checkout
+== S1-012: MAVEN_GITCOMMITID_SKIP overrides the worktree detection
+  ok   MAVEN_GITCOMMITID_SKIP=false in a linked worktree removes the skip flag (core)
+  ok   MAVEN_GITCOMMITID_SKIP=true in a normal checkout forces the skip flag (core)
+script/test/deploy/build-gitcommitid.test.sh: 0 assertion(s) failed
+RC=0
+
+===== B2: UNFIXED tree + corrected recipe, runner v2 (RED semantics preserved, stub functioning) =====
+shim_dir(PATH)=/c/Users/lch/AppData/Local/hermes/profiles/qa/cache/scratch/s1016-s1012/shim
+== S1-012: four module build.sh must skip git-commit-id in a linked worktree
+  FAIL core build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL edgeruntime build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL connectivity build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+  FAIL webconsole build.sh passes -Dmaven.gitcommitid.skip=true to mvn in a linked worktree
+== S1-012: normal checkout must not pass the skip flag
+  ok   core build.sh passes no gitcommitid skip flag in a normal checkout
+== S1-012: MAVEN_GITCOMMITID_SKIP overrides the worktree detection
+  ok   MAVEN_GITCOMMITID_SKIP=false in a linked worktree removes the skip flag (core)
+  FAIL MAVEN_GITCOMMITID_SKIP=true in a normal checkout forces the skip flag (core)
+script/test/deploy/build-gitcommitid.test.sh: 5 assertion(s) failed
+RC=1

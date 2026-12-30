@@ -89,7 +89,13 @@ generate_env() {
       # shellcheck disable=SC1090
       . "$SX_ENV_DIR/$svc.env"
       set +a
-      env | grep -vE '^(PWD|OLDPWD|SHLVL|_|HOME|HOSTNAME|PATH|LS_COLORS|TERM|SHELL|USER|LOGNAME)=' | LC_ALL=C sort
+      # Compose rejects env_file lines whose key is not a POSIX identifier, and
+      # Windows exports keys like COMMONPROGRAMFILES(X86) that abort every
+      # service with a parse error (S1-004 run 8, defect D4a). Keep only valid
+      # KEY=VALUE lines, minus the shell/terminal internals.
+      env | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' \
+        | grep -vE '^(PWD|OLDPWD|SHLVL|_|HOME|HOSTNAME|PATH|LS_COLORS|TERM|SHELL|USER|LOGNAME)=' \
+        | LC_ALL=C sort
     ) >"$SX_GENERATED/$svc.env"
     log "env rendered: .generated/env/$svc.env"
   done
@@ -138,7 +144,14 @@ do_build() {
   load_config
   jars_ready || die "boot jars missing — run 'bash script/build.sh' first"
 
-  log "building $APP_IMAGE"  docker build -f "$SX_DEPLOY/image/app.Dockerfile" -t "$APP_IMAGE" "$SX_ROOT"
+  # `log` only prints its arguments: the docker build used to end up as on-screen
+  # text instead of running (S1-004 run 8, defect D1), and JRE_IMAGE was never
+  # passed — the Dockerfile default is 21-jre while deploy.env pins 25-jre and
+  # the reactor compiles with release 25. Run the build as its own command (its
+  # output stays visible) and hand over the configured JRE explicitly.
+  log "building $APP_IMAGE"
+  docker build --build-arg "JRE_IMAGE=$JRE_IMAGE" \
+    -f "$SX_DEPLOY/image/app.Dockerfile" -t "$APP_IMAGE" "$SX_ROOT"
 
   local dist="$SX_ROOT/deliverable/webconsole/src/apps/console/dist"
   if [ ! -d "$dist" ]; then

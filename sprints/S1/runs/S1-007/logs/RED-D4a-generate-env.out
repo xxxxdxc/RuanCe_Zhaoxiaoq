@@ -1,0 +1,11 @@
+== D4a: generated env files only contain valid POSIX keys
+  ok   generate_env rendered all 10 service env files
+  FAIL no generated line has an invalid env key
+  FAIL the poisoned Windows key did not leak into the rendered files
+== D4a: rendered configuration stays intact
+  ok   core.env still renders the container-internal postgres port
+  ok   core.env still renders the in-stack datasource URL
+  ok   core.env still carries the credentials from script/xaccount
+== D4a: docker compose parses every generated env_file
+  FAIL docker compose config accepts the generated env files
+script/test/deploy/generate-env.test.sh: 3 assertion(s) failed

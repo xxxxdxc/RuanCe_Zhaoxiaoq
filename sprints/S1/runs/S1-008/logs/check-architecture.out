@@ -1,0 +1,28 @@
+有效基线: 2c9b40a0025f9662583e9ac4f67739b3d2dc6261
+
+规则编号: ARCH-01
+提交号: 9bedef47e590237bc36afdab4e8713645afd8511
+检查命令与规则版本: script/check/architecture.sh --base 2c9b40a（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —
+
+规则编号: ARCH-02
+提交号: 9bedef47e590237bc36afdab4e8713645afd8511
+检查命令与规则版本: script/check/architecture.sh --base 2c9b40a（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —
+
+规则编号: ARCH-03
+提交号: 9bedef47e590237bc36afdab4e8713645afd8511
+检查命令与规则版本: script/check/architecture.sh --base 2c9b40a（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —

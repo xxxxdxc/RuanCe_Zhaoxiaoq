@@ -1,0 +1,31 @@
+HEAD=93dcb5366e8f13c4345069db83340020154f5485
+有效基线: 185efeda5fbf2e2630b4aac1e62ce420a00a772a
+
+规则编号: ARCH-01
+提交号: 93dcb5366e8f13c4345069db83340020154f5485
+检查命令与规则版本: script/check/architecture.sh --base 185efeda（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —
+
+规则编号: ARCH-02
+提交号: 93dcb5366e8f13c4345069db83340020154f5485
+检查命令与规则版本: script/check/architecture.sh --base 185efeda（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —
+
+规则编号: ARCH-03
+提交号: 93dcb5366e8f13c4345069db83340020154f5485
+检查命令与规则版本: script/check/architecture.sh --base 185efeda（ARCH 规则 v1）
+结果: 通过
+违规位置: —
+修复提交: —
+复检结果: 通过
+证据链接: —
+arch exit=0
+deliverable/core/src/application/script/deploy/pids/simulation-kernel.pids: OK
