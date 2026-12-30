@@ -1,4 +1,12 @@
 {
+  "identity_mode": "single-user",
+  "role_permissions": {
+    "scrum-master": ["kanban:plan", "evidence:reports"],
+    "architect": ["proposal:backlog-candidate", "evidence:design", "proposal:adr", "review:decision"],
+    "developer": ["feat/<sprint>-<pbi>-<slug>"],
+    "qa": ["test/<sprint>-<id>", "evidence:test-report", "defects:recheck"],
+    "devops": ["evidence:build", "evidence:deployment"]
+  },
   "control": "D:/SC/control",
   "rules": "D:/SC/rules",
   "profiles": "D:/SC/.hermes/profiles",
@@ -15,14 +23,14 @@
     "devops": "D:/SC/work/devops"
   },
   "identities": {
-    "leader": "<leader local user SID>",
-    "installer": "<installer local user SID>",
-    "observer": "<observer local user SID>",
-    "publisher": "<publisher local user SID>",
-    "scrum-master": "<scrum-master local user SID>",
-    "architect": "<architect local user SID>",
-    "developer": "<developer local user SID>",
-    "qa": "<qa local user SID>",
-    "devops": "<devops local user SID>"
+    "leader": "<current user SID>",
+    "installer": "<current user SID>",
+    "observer": "<current user SID>",
+    "publisher": "<current user SID>",
+    "scrum-master": "<current user SID>",
+    "architect": "<current user SID>",
+    "developer": "<current user SID>",
+    "qa": "<current user SID>",
+    "devops": "<current user SID>"
   }
 }

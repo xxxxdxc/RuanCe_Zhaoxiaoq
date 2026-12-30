@@ -10,6 +10,7 @@ import time
 
 
 ROLES = {"scrum-master", "architect", "developer", "qa", "devops"}
+HOST_DUTIES = {"leader", "installer", "observer", "publisher"}
 KNOWLEDGE = "knowledge:write"
 LESSONS = "lessons:propose"
 
@@ -68,16 +69,91 @@ def git(repo, *args):
                           check=True).stdout.decode("utf-8")
 
 
-def inventory(root):
+def inventory(root, *, installed=False):
     skills = checked(root / "skills", directory=True)
     paths = ["SOUL.md"]
     for folder in skills.iterdir():
+        if installed and folder.name in {".usage.json", ".usage.json.lock"}:
+            checked(folder)
+            continue
         require(re.fullmatch("[a-z0-9-]+", folder.name) and
                 [p.name for p in checked(folder, directory=True).iterdir()] == ["SKILL.md"],
                 "unexpected skill layout")
         paths.append(f"skills/{folder.name}/SKILL.md")
     require(len(paths) > 1, "empty skill inventory")
     return {p: hashlib.sha256(checked(root / p).read_bytes()).hexdigest() for p in paths}
+
+
+def identity_mode(host):
+    mode = host.get("identity_mode", "dedicated")
+    require(mode in ("dedicated", "single-user"), "unknown identity mode")
+    ids = host["identities"]
+    require(isinstance(ids, dict) and set(ids) == ROLES | HOST_DUTIES
+            and all(map(text, ids.values())), "identity mapping incomplete")
+    if mode == "single-user":
+        require(len(set(ids.values())) == 1, "single-user requires one SID")
+        grants = host.get("role_permissions")
+        require(isinstance(grants, dict) and set(grants) == ROLES and all(
+            isinstance(items, list) and items and all(map(text, items))
+            and len(items) == len(set(items)) for items in grants.values()),
+            "incomplete role permissions")
+    else:
+        require(len(set(ids.values())) == len(ids) and "role_permissions" not in host,
+                "dedicated user SIDs required")
+    return mode
+
+
+def config_hashes(host):
+    return {r: hashlib.sha256(checked(Path(host["profiles"]) / r / "config.yaml").read_bytes()).hexdigest()
+            for r in ROLES}
+
+
+def check_deployment(repo, control, policy, approved, live, pin, gateway, staging_for):
+    # Older, independent offline collectors have no Windows host mapping.
+    path = control / "profile-host.json"
+    if "deployment" not in approved and not path.exists() and "identity_mode" not in live:
+        return
+    plan = approved["deployment"]
+    require(text(plan["host_sha256"]), "missing host pin")
+    host = record(path, plan["host_sha256"])
+    mode = identity_mode(host)
+    require(live.get("identity_mode", "dedicated") == mode, "identity mode mismatch")
+    if mode == "dedicated":
+        return
+    run = pin["ref"]
+    root = checked(Path(host["control"]), directory=True)
+    require(re.fullmatch("[0-9a-f]{32}", run) and Path(host["rules"]) == repo
+            and (control == root if staging_for is None else
+                 staging_for == root and control == root / ("profile-" + run)),
+            "wrong deployment directory or run")
+    if gateway is not None:
+        require(Path(gateway["home"]) == Path(host["profiles"]) / "scrum-master"
+                and Path(gateway["hermes_source"]) == Path(host["hermes"]), "Gateway Profile mismatch")
+    # Check the last completed observation and its original, even during staging.
+    # A compromised operator with write access to all sources remains trusted.
+    receipt = record(root / "profile-observed.json")
+    require(receipt == {"ref": run, "sha256": pin["sha256"]}
+            and live["approval_sha256"] == policy["rules"]["profile_approval_sha256"]
+            and live["observer"] == host["identities"]["observer"]
+            and type(live["observed_at"]) is int and type(plan["expires_at"]) is int
+            and live["observed_at"] <= time.time() < live["expires_at"]
+            <= min(plan["expires_at"], live["observed_at"] + 600), "untrusted observation")
+    record(Path(host["outbox"]) / run / "profile-runtime.json", pin["sha256"])
+    sessions = live["sessions"]
+    require(set(sessions) == ROLES and all(
+        type(s["pid"]) is int and s["pid"] > 0 and re.fullmatch("[0-9a-f]{64}", s["session_sha256"])
+        for s in sessions.values()) and len({s["session_sha256"] for s in sessions.values()}) == len(ROLES),
+        "missing or reused session")
+    require(live["config_sha256"] == config_hashes(host), "Profile configuration drift")
+    work = {r: checked(Path(host["workspaces"][r]), directory=True) for r in ROLES}
+    require(len(set(work.values())) == len(ROLES) and all(
+        Path(cfg["workspace"]) == work[r] for r, cfg in policy["roles"].items()),
+        "SM workspace mismatch")
+    for role in ROLES:
+        profile = live["profiles"][role]
+        require(sorted(profile["permissions"]) == sorted(host["role_permissions"][role])
+                and inventory(Path(host["profiles"]) / role, installed=True) == profile["files"],
+                "installed Profile or grant drift")
 
 
 def check_role(role, policy, approved, live):
@@ -124,7 +200,7 @@ def check_knowledge(tree, sha, role, grants):
         require(not page.stat().st_mode & 0o111, "executable knowledge page")
 
 
-def verify(repo, control, role=None, tree=None):
+def verify(repo, control, role=None, tree=None, *, gateway=None, staging_for=None):
     check_control(repo, control)
     policy = record(control / "policy.json")
     readback = record(control / "approval-readback.json")
@@ -154,6 +230,7 @@ def verify(repo, control, role=None, tree=None):
             and {"devops", "qa", "architect"} <= set(policy["roles"]) <= ROLES
             and all(cfg["assignee"] == r for r, cfg in policy["roles"].items()),
             "wrong SM or assignee Profile")
+    check_deployment(repo, control, policy, approved, live, pin, gateway, staging_for)
     permissions = record(repo / "standards/permissions.yaml")
     loaded_root = checked(control / "loaded", directory=True)
     require({p.name for p in loaded_root.iterdir()} == ROLES, "unexpected loaded Profile inventory")
@@ -178,9 +255,9 @@ def verify(repo, control, role=None, tree=None):
     return policy, readback
 
 
-def preflight(*args):
+def preflight(*args, gateway=None, staging_for=None):
     try:
-        return verify(*args)
+        return verify(*args, gateway=gateway, staging_for=staging_for)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError):
         raise Blocked("missing or invalid control, checkout or loaded evidence") from None
 

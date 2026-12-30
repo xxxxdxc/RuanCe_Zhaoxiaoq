@@ -21,6 +21,8 @@ CI 只授予读取仓库权限。草案中的策略文件尚未成为强制权�
 
 ## 五个 Profile 的运行前核验
 
+[Windows 部署](../../agents/devops/profile_deploy/README.md)的批准件含 deployment，核验时从同一控制目录读取其摘要绑定的 profile-host.json。显式单用户模式另核对最新观测摘要、会话、工作树映射、角色权限、实际 config.yaml 和受管文件。共享 SID 无法证明职责隔离，须信任本机操作者并限制 Agent 工具。独立采集、组长原单和后续各项授权不变。
+
 这是依据 SDP 2.4、2.5、9.1、9.4 提交的人审候选。启用须由组长批准。SM 的 [接续入口](../../agents/scrum-master/s1/README.md) 在访问看板前调用同一核验，[dispatch](../../agents/scrum-master/checks/README.md) 在新派和复用前调用。D1 的 `-SelfTest` 使用 Python 3.10+、Git 和 PowerShell 7.4+ 运行[临时仓库合成样例](../../tests/governance/test_profiles.py)，不读取现场配置。也可以从批准 SHA 的干净检出单独复核。
 
 ```powershell

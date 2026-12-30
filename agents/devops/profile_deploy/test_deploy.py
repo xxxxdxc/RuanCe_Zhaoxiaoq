@@ -39,6 +39,15 @@ class Deployment(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.base = Path(tmp.name).resolve()
+        if getattr(self, "native_user", False):
+            # Give only the current user access to the new empty test tree.
+            import win32security as security
+            acl = security.ACL()
+            acl.AddAccessAllowedAceEx(2, 3, 0x1F01FF, security.ConvertStringSidToSid(d.win.current()))
+            security.SetNamedSecurityInfo(str(self.base), security.SE_FILE_OBJECT,
+                                          security.DACL_SECURITY_INFORMATION |
+                                          security.PROTECTED_DACL_SECURITY_INFORMATION,
+                                          None, None, acl, None)
         control = self.control = self.base / "control"
         self.root = self.base / ".hermes/profiles"
         repo = self.repo = self.base / "rules"
@@ -76,7 +85,7 @@ class Deployment(unittest.TestCase):
         self.mock(d, "ROOT", repo)
         self.mock(resume, "CHECK", repo / "agents/scrum-master/checks/check.ps1")
         self.acl = self.mock(d.win, "protected")
-        self.mock(d.win, "principals")
+        self.principals = self.mock(d.win, "principals")
         self.idle = self.mock(d.win, "idle")
         self.grants = self.mock(d.win, "grants", return_value=["knowledge:write"])
         hermes = os.getenv("SC_TEST_HERMES")
@@ -334,3 +343,12 @@ class Deployment(unittest.TestCase):
             site.observe()
         self.assertEqual(completed, set(self.outbox.glob("*/profile-runtime.json")))
         self.assertEqual((site.work["qa"] / "unexpected.db").read_bytes(), b"preserve")
+
+        # The legacy deployment has no mode field or single-user receipt.
+        (site.work["qa"] / "unexpected.db").unlink()
+        with patch.object(site, "launch", side_effect=sample):
+            run = site.observe()["run"]
+        site.publish(run)
+        self.assertFalse(site.receipt.exists())
+        self.assertTrue(self.grants.called)
+        resume.verify_checkout(self.control, *d.gate.preflight(self.repo, self.control))

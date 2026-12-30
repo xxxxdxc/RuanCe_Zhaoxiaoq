@@ -1,7 +1,7 @@
 """Windows trust boundary. No environment-supplied identity or PID file."""
 from contextlib import closing
 import os
-from profile_gate import require
+from profile_gate import identity_mode, require
 
 
 def lease(path):
@@ -43,12 +43,15 @@ def protected(path, writers, *, private=False, owner=None):
 
 def principals(host, action):
     import win32security as security
+    mode = identity_mode(host)
     ids = host["identities"]
-    require(len(set(ids.values())) == len(ids) and all(
-        value.startswith("S-1-5-21-") and
-        security.LookupAccountSid(None, security.ConvertStringSidToSid(value))[2] == 1
-        for value in ids.values()), "dedicated user SIDs required")
-    if action != "audit":
+    for value in set(ids.values()):
+        account = security.ConvertStringSidToSid(value)
+        require(value.startswith("S-1-5-21-") and sid(account) == value
+                and security.LookupAccountSid(None, account)[2] == 1, "Windows user SID required")
+    if mode == "single-user":
+        require(current() == ids["publisher"], "wrong OS identity")
+    elif action != "audit":
         require(current() == ids[action], "wrong OS identity")
 
 
