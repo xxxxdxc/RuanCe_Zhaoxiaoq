@@ -31,6 +31,8 @@ if ((Get-FileHash $one).Hash -cne (Get-FileHash $two).Hash) { throw 'Rebuild dif
 
 **权限边界**
 
+日常派卡采用[课程单用户 Profile](../../devops/profile_deploy/README.md)时，下述执行角色按 Profile、工作树和工具区分，不要求一角色一个 Windows 账号。SM 仍须从独立原单与采集端核对证据，不能由执行角色自证。此例外不改变 Reader 的只读职责、凭据隔离、验收或对外写入服务的要求。
+
 - 在本机 NTFS 上分开管理员、SM 读者、可信采集端和四个执行身份。管理员及 SYSTEM 独占静态配置、应用、解释器和全部依赖的写权。SM 读者仅有读取执行权限。使用安全的启动目录和 PATH，逐级检查所有者、继承 ACL、程序搜索目录、Python site、DLL、Git 工具与配置、证书信任根、时间同步和临时目录。exe 摘要不能保护先于 Python 代码加载的解释器、site 钩子或原生库。Git for Windows 安装的工具可有硬链接，所有链接都必须受保护。普通证据、配置和看板文件拒绝硬链接和重解析点。
 - 与 [S1](../s1/README.md) 共用同一控制目录。按 #20 准备五角色实际回读件、已批准权限与 loaded 清单。调度者所需 SQLite 锁写权由原入口管理。reader-state、evidence、运行日志和快照只允许经批准的独立采集方或 SM 维护人从原来源发布，按来源隔离权限。执行角色不得发布自身的可信原件、操作 Git 管理目录或替换工具。所有者和 ACL 必须现场核对。reader 本身只在私有临时目录做 TDD 清单校验。
 - 四个角色工作树及保留的 test、head、tested、main 检出必须由管理员配置，完整历史，origin 使用课程 HTTPS 地址。test 在 feat/ 分支的原测试提交，head 在评审 head，tested 在集成提交，main 可访问最新 origin/main 和全部历史合并。由独立同步端准备，禁止本地 URL 重写、外部过滤器、可执行 Git 配置、未批准的对象替换或克隆自动下载。reader 禁用 Git 网络协议及交互，TDD 的 ls-remote 由等价的 GitHub Git refs 查询提供。已合并轮次用经真实双亲和主线可达性验证的历史 base。

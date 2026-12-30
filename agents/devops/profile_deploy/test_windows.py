@@ -11,8 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import deploy as d
 
 
-@unittest.skipUnless(os.name == "nt" and importlib.util.find_spec("win32security")
-                     and importlib.util.find_spec("psutil"), "requires pywin32 and psutil")
+@unittest.skipUnless(os.name == "nt" and importlib.util.find_spec("win32security"), "requires pywin32")
 class Boundary(unittest.TestCase):
     def test_probe_uses_os_drive_and_isolated_environment(self):
         import win32api
@@ -44,10 +43,22 @@ class Boundary(unittest.TestCase):
     def test_identity_and_acl(self):
         import win32security
         me = d.win.current()
+        ids = dict.fromkeys(d.gate.ROLES | d.gate.HOST_DUTIES, me)
+        host = dict(identities=ids, identity_mode="single-user",
+                    role_permissions={r: ["knowledge:write"] for r in d.ROLES})
         with self.assertRaisesRegex(d.gate.Blocked, "user SIDs"):
-            d.win.principals({"identities": {"observer": me, "installer": me}}, "installer")
+            d.win.principals({"identities": ids}, "installer")
+        for duty in set(d.ACTIONS.values()):
+            d.win.principals(host, duty)
         with patch.object(d.win, "current", return_value="other"), self.assertRaises(d.gate.Blocked):
-            d.win.principals({"identities": {"observer": me}}, "observer")
+            d.win.principals(host, "observer")
+        dedicated = {role: "S-1-5-21-100-200-300-" + str(1000 + index)
+                     for index, role in enumerate(ids)}
+        with patch.object(win32security, "LookupAccountSid", return_value=("user", "host", 1)), \
+                patch.object(d.win, "current", return_value=dedicated["installer"]):
+            d.win.principals({"identities": dedicated}, "installer")
+            with self.assertRaisesRegex(d.gate.Blocked, "wrong OS identity"):
+                d.win.principals({"identities": dedicated}, "observer")
         acl = win32security.ACL()
         acl.AddAccessAllowedAce(2, 0x40, win32security.ConvertStringSidToSid("S-1-1-0"))
         descriptor = win32security.SECURITY_DESCRIPTOR()
@@ -57,6 +68,7 @@ class Boundary(unittest.TestCase):
                 self.assertRaisesRegex(d.gate.Blocked, "untrusted access"):
             d.win.protected("temporary", [me])
 
+    @unittest.skipUnless(importlib.util.find_spec("psutil"), "requires psutil")
     def test_running_and_indeterminate(self):
         import psutil
         process = Mock(pid=0)

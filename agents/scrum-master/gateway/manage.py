@@ -101,7 +101,7 @@ def validate(control, cfg, pin):
     need(pg.git(src, "rev-parse", "HEAD").strip() == REV
          and not pg.git(src, "status", "--porcelain", "-uno"), "HERMES_VERSION")
     installed(control, cfg)
-    actual, rb = pg.preflight(REPO, control)
+    actual, rb = pg.preflight(REPO, control, gateway=cfg)
     need(actual == policy and approval["ref"] not in (
         rb["start_approval"]["ref"], rb["d1"]["ref"], rules["profile_approval_ref"]), "SCOPE")
     return policy, rb

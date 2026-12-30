@@ -120,12 +120,13 @@ class Site:
         gate.check_control(ROOT, control)
         self.control = control
         self.host_file = checked(control / "profile-host.json")
-        win.protected(self.host_file, [])  # administrator-provisioned trust root
         self.host_hash = sha(self.host_file)
         host = self.host = record(self.host_file, self.host_hash)
+        self.mode = gate.identity_mode(host)
+        self.single = self.mode == "single-user"
+        trusted = [win.current()] if self.single else []
+        win.protected(self.host_file, trusted)
         ids = self.ids = host["identities"]
-        require(set(ids) == {*ROLES, "leader", "installer", "observer", "publisher"},
-                "identity mapping incomplete")
         win.principals(host, ACTIONS[action])
         self.publisher = [ids["publisher"]]
         self.installer = [ids["installer"]]
@@ -133,6 +134,7 @@ class Site:
         win.protected(control, self.publisher)
         require(directory(host["control"]) == control, "control path mismatch")
         self.readback = control / "approval-readback.json"
+        self.receipt = control / "profile-observed.json"
         if action == "withdraw":
             return  # revocation must still work with missing runtime or broken checkout
         require(directory(host["rules"]) == ROOT, "rules path mismatch")
@@ -148,8 +150,8 @@ class Site:
                     for path in self.work.values()), "role must use worktree root")
         win.protected(self.root, self.installer)
         win.protected(self.outbox, self.observer)
-        win.protected(self.hermes, [])
-        win.protected(self.python, [])
+        win.protected(self.hermes, trusted)
+        win.protected(self.python, trusted)
         if ACTIONS[action] == "installer":
             win.protected(self.backups, self.installer, private=True)
         self.policy_path = checked(control / "policy.json")
@@ -166,7 +168,7 @@ class Site:
         checkout(ROOT, self.rules_sha)
         checkout(self.hermes, HERMES)
         self.permissions = record(ROOT / "standards/permissions.yaml")
-        self.groups = vocabulary(self.permissions)
+        self.groups = {} if self.single else vocabulary(self.permissions)
         self.source = {r: gate.inventory(ROOT / "agents" / r) for r in ROLES}
         self.files = {f"{role}/{name}": value for role, files in self.source.items()
                       for name, value in files.items()}
@@ -213,7 +215,8 @@ class Site:
         return dict(files=states, missing=sorted(missing), extras={r: sorted(v) for r, v in extras.items()})
 
     def approve(self):
-        win.protected(checked(self.approval_path), [self.ids["leader"]], owner=self.ids["leader"])
+        win.protected(checked(self.approval_path), [self.ids["leader"]],
+                      owner=None if self.single else self.ids["leader"])
         a = record(self.approval_path, self.pin)
         rules = self.rules
         require(all(map(gate.text, [self.pin, rules["leader"], rules["approval_source"],
@@ -249,7 +252,8 @@ class Site:
                       hermes_sha=HERMES, directories="checked",
                       extra_counts={r: len(v) for r, v in state["extras"].items()},
                       files={k: [state["files"][k], v] for k, v in self.files.items()},
-                      grants=self.groups, runtime="unverified")
+                      identity_mode=self.mode, grants=self.host["role_permissions"] if self.single else self.groups,
+                      runtime="unverified")
         try:
             approved = self.approve()
             report["approval"] = "verified"
@@ -280,7 +284,8 @@ class Site:
             report["roles"][role] = {
                 "approved": {k: expected[k] for k in fields if k != "files"},
                 "snapshot_missing_or_different": [k for k in fields if not matches(k)],
-                "group_match": self.grants(role) == sorted(expected["permissions"])}
+                ("permission_match" if self.single else "group_match"):
+                    self.grants(role) == sorted(expected["permissions"])}
         try:
             gate.preflight(ROOT, self.control)
             report["runtime"] = "gate-match"
@@ -289,6 +294,8 @@ class Site:
         return report
 
     def grants(self, role):
+        if self.single:
+            return sorted(self.host["role_permissions"][role])
         return win.grants(self.ids[role], self.groups)
 
     def offline(self):
@@ -429,6 +436,8 @@ class Site:
         batch = self.outbox / ref
         batch.mkdir()
         win.protected(batch, self.observer)
+        if self.single:
+            configs = gate.config_hashes(self.host)
         profiles, sessions = {}, {}
         for role in ROLES:
             live = self.launch(role)
@@ -457,7 +466,15 @@ class Site:
                        expires_at=expiry, board=self.policy["board"], rules_sha=self.rules_sha,
                        profiles=profiles, sessions=sessions, observed_at=now, hermes_sha=HERMES,
                        approval_sha256=self.pin, observer=self.ids["observer"])
-        create(batch / self.runtime.name, encode(runtime))  # completion marker, always last
+        if self.single:
+            require(configs == gate.config_hashes(self.host), "Profile configuration drift")
+            runtime.update(identity_mode=self.mode, config_sha256=configs)
+        data = encode(runtime)
+        create(batch / self.runtime.name, data)
+        if self.single:
+            if self.receipt.exists():
+                win.protected(checked(self.receipt), self.observer)
+            replace(self.receipt, encode(dict(ref=ref, sha256=digest(data))))
         return dict(status="observed", run=ref)
 
     @contextmanager
@@ -482,10 +499,14 @@ class Site:
                 "invalid observation")
         approval = self.approve()
         batch = directory(self.outbox / run)
-        win.protected(batch, self.observer, owner=self.ids["observer"])
+        owner = None if self.single else self.ids["observer"]
+        win.protected(batch, self.observer, owner=owner)
         runtime = checked(batch / self.runtime.name)
-        win.protected(runtime, self.observer, owner=self.ids["observer"])
+        win.protected(runtime, self.observer, owner=owner)
         data = runtime.read_bytes()
+        if self.single:
+            win.protected(checked(self.receipt), self.observer)
+            require(record(self.receipt) == dict(ref=run, sha256=digest(data)), "observation changed")
         live = json.loads(data, object_pairs_hook=gate.unique)
         require(live["ref"] == run and live["approval_sha256"] == self.pin
                 and live["observer"] == self.ids["observer"] and live["hermes_sha"] == HERMES
@@ -498,7 +519,7 @@ class Site:
             require("profiles" not in prior, "withdraw previous readback first")
             stage = self.control / ("profile-" + run)
             stage.mkdir()  # never reuse a previously published run, even after withdrawal
-            for path in (self.policy_path, self.approval_path):
+            for path in (self.policy_path, self.approval_path, self.host_file):
                 create(stage / path.name, path.read_bytes())
             create(stage / self.runtime.name, data)
             require({p.name for p in directory(batch / "loaded").iterdir()} == gate.ROLES,
@@ -511,13 +532,13 @@ class Site:
                         "stale role evidence")
                 for name in self.source[role]:
                     origin = checked(folder / name)
-                    win.protected(origin, self.observer, owner=self.ids["observer"])
+                    win.protected(origin, self.observer, owner=owner)
                     target = stage / "loaded" / role / name
                     target.parent.mkdir(parents=True, exist_ok=True)
                     create(target, origin.read_bytes())
             readback = dict(prior, profiles=dict(ref=run, sha256=sha(stage / self.runtime.name)))
             create(stage / self.readback.name, encode(readback))
-            gate.preflight(ROOT, stage)
+            gate.preflight(ROOT, stage, staging_for=self.control)
             self.stable()
             self.ready()
             require(record(self.readback) == prior, "readback changed")

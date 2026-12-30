@@ -1,5 +1,7 @@
 # S1 看板接续
 
+使用[课程单用户模式](../../devops/profile_deploy/README.md)时，SM 独占指逻辑写入职责和串行化入口。五个 Profile 可共用一个 Windows 用户，必须保留独立目录、工具限制、授权与实际装载核验；共享 SID 无法阻止同一账户绕过入口。
+
 适用 Hermes v1.0.8（`a6a705983d77be85fa50121eb5f7768f4f6c321d`）和 PowerShell 7.4+。组长批准部署后，由 SM 维护人从获批规则提交的干净检出运行。先核对实际共享看板、同板 dispatcher/notifier、角色 Profile 及各自工作目录和资源。控制目录置于仓库外，由 SM 身份独占写权限。看板写权限与角色隔离由宿主机落实。
 
 ```powershell

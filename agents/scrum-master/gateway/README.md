@@ -12,6 +12,8 @@
 
 ## 部署前
 
+下列独立 Windows 账号与跨账号 ACL 要求适用于多账户 Profile。[课程单用户模式](../../devops/profile_deploy/README.md)允许同一用户运行 SM Gateway 和五个 Profile，按实际工具与受控入口限制写入，不声称操作系统隔离。仍须核对 Gateway 授权、SM 专属路由、锁、看板、Reader 和每次派卡前的门禁。
+
 1. DevOps 与 SM 核对批准主机、PowerShell 7.4+、Git、Hermes 干净源码及同版可执行文件、独立 SM 服务身份和 Python 环境（含 Hermes 所需的 psutil）。确认 PATH 中的 git、python、pwsh 以及 CLI、reader 及其加载路径受信任。用 `git -C <源码根> rev-parse HEAD` 和安装记录核对版本。运行环境需能从该检出导入 hermes_cli。所有路径均用本地绝对物理路径，避开重解析点、共享盘及链接。
 2. 按 [五角色门禁](../../../script/governance/README.md) 和 [交付协议](../s1/README.md) 准备同一个仓库外控制目录。policy、授权、运行回读、原始证据、安装文件及配置仅授权维护人可改，Gateway 身份只读。授予其在控制目录创建临时健康文件、原子替换 gateway-health.json、更新 reconcile-lock.sqlite 及其日志的必要权限。逐文件检查 NTFS ACL 和继承，禁止执行角色及其工具写控制件、插件、规则、凭据或获得 SM 令牌。无法隔离则保持暂停。用 `icacls <路径>` 复核。不能只靠 Profile 名称实现 OS 隔离。
 3. 仅允许已批准的 SM Gateway 持有此根的 [原生 dispatcher 锁](https://github.com/NousResearch/hermes-agent/blob/a6a705983d77be85fa50121eb5f7768f4f6c321d/gateway/kanban_watchers.py)。禁用其他 Gateway 的 dispatch，排除 kanban daemon、外部 dispatcher、并行 resume.py 和定时建卡。不要为了装插件而开启第二个 Gateway。共享根 `HERMES_KANBAN_HOME` 使用独立路径，五角色使用同一根。预建且仅启用目标板，若是命名板，内置 default 必须为空。禁止 DB 覆盖、worker 上下文、multiplex 和跨板订阅。核对在途卡，尤其 S1R 保持人工暂停。原生 dispatcher 自己也会处理存量 ready 卡，插件的暂停只停止接续建卡，不停止工作进程。
