@@ -1,0 +1,27 @@
+{
+  "id": "s2-dev-004-one",
+  "task": "s2-004",
+  "role": "developer",
+  "sid": "<developer SID>",
+  "action": "develop",
+  "requirement": "PBI-1",
+  "repo": "xxxxdxc/RuanCe_Zhaoxiaoq",
+  "base_ref": "main",
+  "base_sha": "<current-main>",
+  "source": ["test/s2-03-contract", "<current-main>", "<test_sha>", "<evidence_sha>"],
+  "original_tip": null,
+  "branch": "feat/s2-04-contract",
+  "old_sha": null,
+  "head_sha": "<approved feature commit>",
+  "allow": [
+    "deliverable/core/src/application/src/main/java/com/sconnect/server/service/simulation/SimulationService.java",
+    "deliverable/core/src/application/src/test/java/com/sconnect/server/service/simulation/SimulationServiceContractTest.java"
+  ],
+  "pr": {
+    "number": null,
+    "previous": null,
+    "title": "<exact approved title>",
+    "body": "<exact approved PR text, evidence references and untested items>"
+  },
+  "files": {}
+}

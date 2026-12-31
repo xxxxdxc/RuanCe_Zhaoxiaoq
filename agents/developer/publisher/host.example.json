@@ -1,0 +1,25 @@
+{
+  "enabled": false,
+  "repo": "xxxxdxc/RuanCe_Zhaoxiaoq",
+  "sids": {
+    "service": "<NT SERVICE\\SConnectDevelopment SID>",
+    "dispatcher": "<trusted task registrar SID>",
+    "leader": "<leader SID>",
+    "observer": "<independent evidence collector SID>",
+    "qa": "<isolated QA user SID>",
+    "developer": "<isolated Developer user SID>"
+  },
+  "github": {
+    "repo_id": 0, "app_id": 0, "installation_id": 0, "slug": "<development-app-slug>", "developer_id": 0
+  },
+  "reader": {
+    "repo_id": 0, "developer_id": 0, "actor_id": 0, "actor": "<SM login>",
+    "architect_id": 0, "writer_app_id": 0, "installation_id": 0, "checks": {}
+  },
+  "tools": {
+    "git": "C:\\Program Files\\Git\\cmd\\git.exe",
+    "git_sha256": "sha256:<approved executable digest>",
+    "pwsh": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+    "pwsh_sha256": "sha256:<approved executable digest>"
+  }
+}
