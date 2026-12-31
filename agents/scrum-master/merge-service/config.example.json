@@ -1,0 +1,68 @@
+{
+  "enable_merge": false,
+  "service_sid": "S-1-5-21-111-222-333-1001",
+  "client_sid": "S-1-5-21-111-222-333-1002",
+  "app_slug": "placeholder-sm-app",
+  "acceptance_reviewer": "acceptance-owner",
+  "qa_reviewer": "qa",
+  "signing_thumbprint": "0000000000000000000000000000000000000000",
+  "python": "C:\\SConnect\\runtime\\python.exe",
+  "python_sha256": "sha256:<approved>",
+  "pwsh": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+  "pwsh_sha256": "sha256:<approved>",
+  "state_directory": "C:\\ProgramData\\SConnectSM\\state",
+  "control": "C:\\SConnect\\control",
+  "rules_sha": "<approved-commit>",
+  "delivery": {
+    "reader": "C:\\SConnect\\app\\reader.exe",
+    "reader_sha256": "sha256:<approved>"
+  },
+  "github": {
+    "repo_id": 1481866744,
+    "writer_app_id": 0,
+    "installation_id": 0,
+    "actor": "placeholder-sm-app[bot]",
+    "actor_id": 0,
+    "developer_id": 0,
+    "architect_id": 0,
+    "checks": {
+      "foundation": {
+        "app_id": 15368,
+        "association": "head_sha",
+        "checkout": "tested_sha",
+        "workflow": "<approved-workflow-and-revision>",
+        "rules_version": "<approved>"
+      },
+      "shell": {
+        "app_id": 15368,
+        "association": "head_sha",
+        "checkout": "tested_sha",
+        "workflow": "<approved-workflow-and-revision>",
+        "rules_version": "<approved>"
+      },
+      "powershell": {
+        "app_id": 15368,
+        "association": "head_sha",
+        "checkout": "tested_sha",
+        "workflow": "<approved-workflow-and-revision>",
+        "rules_version": "<approved>"
+      },
+      "java": {
+        "app_id": 15368,
+        "association": "head_sha",
+        "checkout": "tested_sha",
+        "workflow": "<approved-workflow-and-revision>",
+        "rules_version": "<approved>"
+      }
+    },
+    "guard": {
+      "decision": "pending",
+      "approved_at": null,
+      "ref": "<independent-approval>",
+      "version_id": 64943386,
+      "updated_at": "2026-12-28T22:00:35.404+08:00",
+      "semantics_sha256": "sha256:4ccf0c2b5ddcd29f176724736464cd555f05797a879b8f40bc8afdd52f0dc9cb",
+      "writer": null
+    }
+  }
+}

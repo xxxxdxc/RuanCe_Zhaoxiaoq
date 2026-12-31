@@ -318,11 +318,22 @@ class Reader:
     def merge(self, signed):
         cfg, ctx, f = self.cfg["github"], self.ctx, self.files
         c = ctx["candidate"]
+        if cfg.get("guard") and not self.archived:
+            # Recheck the immutable test tip, RED replay, freeze, GREEN and
+            # architecture lint at the write boundary, not just at handoff.
+            f.test_source(self.trees, ctx, self.gh, self.pr)
         snap = f.read("pre-merge.json")
         approval, (checks, ci) = self.gh.protection(c, self.pr, f.read("ci.json"),
                                                      snap["review"]["github_review_id"])
         lock = f.read("writer.json")
         auth = self.lark.read(self.sprint + "/merge", self.pins, "leader")
+        if cfg.get("guard"):
+            # Republishing a rule, even with identical semantics, must not
+            # re-activate a grant issued under the previous approval.
+            approved_at = protection.approval_time(cfg["guard"])
+            require(snap["policy_ref"] == cfg["guard"]["ref"]
+                    and approved_at <= lock["start"]
+                    and approved_at * 1000 <= self.pins[self.sprint + "/merge"]["modified"])
         same(auth, dict(candidate=c, actor=cfg["actor"], decision="approved", ref=auth["ref"],
                         acceptance_sha256=delivery.digest(delivery.encode(signed["acceptance"])),
                         report_sha256=ctx["report_sha256"], rules_sha=ctx["rules_sha"]))
@@ -401,7 +412,10 @@ class Reader:
             return signed
         snapshot = self.merge(signed)
         if stage == "merge":
-            return dict(snapshot=snapshot)
+            out = dict(snapshot=snapshot)
+            if self.cfg["github"].get("guard"):
+                out["github_sha256"] = delivery.digest(delivery.encode(self.cfg["github"]))
+            return out
         require(self.archived)
         receipt = f.read("merge-receipt.json")
         if stage == "merged":

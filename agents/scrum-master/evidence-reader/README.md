@@ -37,6 +37,8 @@ if ((Get-FileHash $one).Hash -cne (Get-FileHash $two).Hash) { throw 'Rebuild dif
 - 与 [S1](../s1/README.md) 共用同一控制目录。按 #20 准备五角色实际回读件、已批准权限与 loaded 清单。调度者所需 SQLite 锁写权由原入口管理。reader-state、evidence、运行日志和快照只允许经批准的独立采集方或 SM 维护人从原来源发布，按来源隔离权限。执行角色不得发布自身的可信原件、操作 Git 管理目录或替换工具。所有者和 ACL 必须现场核对。reader 本身只在私有临时目录做 TDD 清单校验。
 - 四个角色工作树及保留的 test、head、tested、main 检出必须由管理员配置，完整历史，origin 使用课程 HTTPS 地址。test 在 feat/ 分支的原测试提交，head 在评审 head，tested 在集成提交，main 可访问最新 origin/main 和全部历史合并。由独立同步端准备，禁止本地 URL 重写、外部过滤器、可执行 Git 配置、未批准的对象替换或克隆自动下载。reader 禁用 Git 网络协议及交互，TDD 的 ls-remote 由等价的 GitHub Git refs 查询提供。已合并轮次用经真实双亲和主线可达性验证的历史 base。
 - Hermes 固定 [v1.0.8 源码及表结构](https://github.com/NousResearch/hermes-agent/blob/a6a705983d77be85fa50121eb5f7768f4f6c321d/hermes_cli/kanban_db.py)。核验安装版本、共享根、板名、调度进程与无数据库重定向后只授予 DB、WAL 和 SHM 的读取权限。default 用根下 kanban.db，其他板用 kanban/boards/板名/kanban.db。用 mode=ro 的独立事务读取两次，不用会调用 recompute_ready 的 [list 命令](https://github.com/NousResearch/hermes-agent/blob/a6a705983d77be85fa50121eb5f7768f4f6c321d/hermes_cli/kanban.py)。限专板、三张准备卡及四轮各六卡。
+> 以下 reader.github 条目保留 #16 初版的拒绝行为供追溯。事项 93 已按下一节和[合并服务手册](../merge-service/README.md)改为核对规则版本、实际约束、实时撤销及独占写入证明。CI 清单按检查名升序登记。实际合并始终关闭。
+
 - reader.github 是控制目录下的短效只读令牌文件，单仓库，Metadata、Contents、Checks、Pull requests 和 Administration 读权限。由站点凭据管理端轮换，禁止放入配置或版本库。固定 api.github.com，REST GET 和只查询审批线程的 GraphQL POST。检查 [Check Runs](https://docs.github.com/en/rest/checks/runs)、[审批](https://docs.github.com/en/rest/pulls/reviews)、[保护](https://docs.github.com/en/rest/branches/branch-protection)及 [Rulesets](https://docs.github.com/en/rest/repos/rules)。与 #16 经典保护限制一致，存在生效 Ruleset 就阻塞。reader 无服务私钥、合并令牌、写权限、管道和 mTLS 服务端。不能据此开启 #16。
 - 只允许 lark-cli 1.0.98 的现有 course-software-testing Profile。固定 --as bot，调用 [whoami](https://github.com/larksuite/cli/blob/v1.0.98/cmd/whoami/whoami.go) 前后核 appId=cli_aabfba2647385bd3、品牌和身份。仅授予对应多维表读取权限。固定 POST [records/search](https://open.feishu.cn/document/server-docs/docs/bitable-v1/app-table-record/search) 读取系统自动字段。维护人须独立核实该应用下组长与李佳雨的 open_id 映射，禁止拿显示名、人员列或卡片中的 reviewer_ref 代替。使用专用追加记录表，两个文本字段 slot 和 payload，后者是单段 JSON 原文。禁止删改历史、隐藏行、移动 slot 或静默覆盖撤销。确认 CLI 的授权、审计、缓存与本地文件行为。看不到系统创建人和修改人、查询不完整、表超过 500 行、审批或检查超过单页、来源限流均停。无换应用或发送路径。
 
@@ -46,10 +48,10 @@ if ((Get-FileHash $one).Hash -cne (Get-FileHash $two).Hash) { throw 'Rebuild dif
 
 | 核验点 | 本版所核项目形状及失败处理 |
 |---|---|
-| 身份与范围 | 仅接受指定仓库的 30403140、active、branch、仅 refs/heads/main、无排除。固定复核版本 2026-12-28T07:07:58.416Z。比较生效项与详情，新增规则、来源不符、版本变化、缺失及重复均需复审。 |
+| 身份与范围 | 仅接受指定仓库的 30403140、active、branch、仅 refs/heads/main、无排除。逐项核对生效规则、详情、最新历史版本号及其 state、批准时间与规范化摘要。重发后需重新审批。比较生效项与详情，新增规则、来源不符、版本变化、缺失及重复均需复审。 |
 | PR | 核对删除与非快进限制、一次批准、旧审批作废、最后推送另人审批、会话解决、无归属变更额外批准及只允许 merge。规则不指定 Architect，reader 另核固定数字身份、最新评审、PR head、审批 ID 和线程。 |
 | CI | 严格检查 foundation、shell、powershell、java，均为 integration_id=15368。reader.example.json 的 example 仅展示格式，正式登记须完整匹配，并独立指定每项工作流、规则版本、关联 SHA 和实际检出。每项必须是唯一最新成功的同来源运行，检查 ID 和 runner 原件一致。 |
-| 正式拒绝 | 经典保护 404 不说明 Ruleset 有效，也不证明独占写入。401/403 表示无法核验。[GitHub 对 bypass_actors 有可见性限制](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)，缺字段不能当空名单。当前四类规则没有独占更新限制。#16 的 Get-SmProtection 仍拒绝生效 Ruleset，reader 不能凭 writer.json 或本次识别替代该检查，不向读者增授写权。 |
+| 正式拒绝 | 经典保护 404 不说明 Ruleset 有效，也不证明独占写入。401/403 表示无法核验。[GitHub 对 bypass_actors 有可见性限制](https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset)，缺字段不能当空名单。当前四类规则没有独占更新限制。另需独立的写入限制证明。每次核对部署时的批准版本和当前受控原件，writer.json 不能单独证明仓库独占。 |
 
 打包 reader 在合并相关阶段另对照当前 main、PR、审批和 CI，双读发生变化即阻塞。失败时退出非零，stdout 为空，stderr 的 READER_BLOCKED 可附不含令牌和原单的事实与原因码。delivery 仍按原约定只给调用方阻塞结果。规则改变时暂停并重新核对原件、规则版本与批准范围，禁止把旧快照当作新规则的通过记录。
 

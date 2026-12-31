@@ -335,7 +335,7 @@ class Chain(Sandbox):
         facts = json.loads(result.stderr.removeprefix(b"READER_BLOCKED "))
         self.assertEqual(facts["classic_http"], 404)
         self.assertIn("runner_registry_mismatch", facts["reasons"])
-        self.assertIn("service_16_rejects_active_rulesets", facts["reasons"])
+        self.assertIn("unapproved_ruleset_revision", facts["reasons"])
         self.pages[self.prefix + "/rules/branches/main?per_page=100"] = []
         self.rows[-2]["created_by"]["id"] = "ou_a"
         self.blocked(acceptance)

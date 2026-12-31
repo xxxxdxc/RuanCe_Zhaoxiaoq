@@ -1,5 +1,7 @@
 # DevOps 单机装载与交付
 
+独立 Scrum Master 合并服务的部署、停机及现场验收见 [Windows 合并服务手册](../scrum-master/merge-service/README.md)。
+
 ## 执行主机预检
 
 2026-12-23 北京时间，在廖晨皓的 Windows 检出环境进行只读预检。主机执行 `git fetch origin` 成功，确认准备改动基于 `origin/setup/d1-foundation` 的 `17d4ec9349525c6afbe432a483a5b118e4ac60ce`。正式集成 SHA 待准备 PR 合入后登记。
