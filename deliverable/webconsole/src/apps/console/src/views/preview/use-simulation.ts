@@ -32,20 +32,42 @@ function describeError(failure: unknown): string {
   return value?.message || '仿真请求失败，请稍后重试';
 }
 
+const ELAPSED_TICK_MS = 50;
+
+/** Monotonic clock when available (browsers); falls back for bare JS runtimes. */
+function monotonicNow(): number {
+  if (typeof performance !== 'undefined' && typeof performance.now === 'function')
+    return performance.now();
+  return Date.now();
+}
+
 export function useSimulation(options: SimulationOptions) {
   const running = ref(false);
   const result = ref<SimulationSuccess | null>(null);
   const error = ref<string | null>(null);
+  // Frontend elapsed time of the current/last run, in milliseconds. Starts at
+  // zero for each request, ticks while waiting, and freezes at the terminal state.
+  const elapsedMs = ref<number | null>(null);
   let sequence = 0;
   let controller: AbortController | undefined;
+  let ticker: ReturnType<typeof setInterval> | undefined;
+
+  function stopTicker() {
+    if (ticker !== undefined) {
+      clearInterval(ticker);
+      ticker = undefined;
+    }
+  }
 
   function reset() {
     ++sequence;
     controller?.abort();
     controller = undefined;
+    stopTicker();
     running.value = false;
     result.value = null;
     error.value = null;
+    elapsedMs.value = null;
   }
 
   // Never show a result from a previous account or a completed, stale request.
@@ -56,6 +78,8 @@ export function useSimulation(options: SimulationOptions) {
     if (running.value) return;
     result.value = null;
     error.value = null;
+    stopTicker();
+    elapsedMs.value = null;
     const sessionKey = options.getSessionKey();
     if (!sessionKey) {
       error.value = '未登录，请先通过平台登录页登录后再运行仿真';
@@ -64,6 +88,19 @@ export function useSimulation(options: SimulationOptions) {
     running.value = true;
     const requestSequence = ++sequence;
     controller = new AbortController();
+    const startedAt = monotonicNow();
+    elapsedMs.value = 0;
+    if (typeof setInterval === 'function') {
+      ticker = setInterval(() => {
+        if (requestSequence !== sequence) return;
+        elapsedMs.value = Math.max(0, monotonicNow() - startedAt);
+      }, ELAPSED_TICK_MS);
+    }
+    const freezeElapsed = () => {
+      if (requestSequence !== sequence) return;
+      stopTicker();
+      elapsedMs.value = Math.max(0, monotonicNow() - startedAt);
+    };
     try {
       const response = await options.runCase(caseId, controller.signal);
       if (
@@ -71,6 +108,7 @@ export function useSimulation(options: SimulationOptions) {
         sessionKey !== options.getSessionKey()
       )
         return;
+      freezeElapsed();
       if (response.converged) result.value = response;
       else error.value = response.error;
     } catch (failure) {
@@ -79,6 +117,7 @@ export function useSimulation(options: SimulationOptions) {
         sessionKey !== options.getSessionKey()
       )
         return;
+      freezeElapsed();
       error.value = describeError(failure);
     } finally {
       if (requestSequence === sequence) {
@@ -88,5 +127,5 @@ export function useSimulation(options: SimulationOptions) {
     }
   }
 
-  return { error, reset, result, run, running };
+  return { elapsedMs, error, reset, result, run, running };
 }

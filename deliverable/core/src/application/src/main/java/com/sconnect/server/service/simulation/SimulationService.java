@@ -58,6 +58,10 @@ public class SimulationService {
 
     private static final String CASE_RESOURCE_DIR = "simulation/";
     private static final String READY_MARKER = "ready";
+    private static final int EXPECTED_BUS_COUNT = 9;
+    private static final int CHECK_BUS_ID = 5;
+    private static final double EXPECTED_FREQUENCY_HZ = 60.0;
+    private static final String VOLTAGE_UNIT = "kV";
 
     /** Dedicated pool for blocking reads: never shares threads with request handling. */
     private static final ExecutorService READER_POOL = Executors.newCachedThreadPool(r -> {
@@ -161,8 +165,144 @@ public class SimulationService {
                 throw new SconnectException("Simulation kernel terminated unexpectedly",
                         SconnectErrorCode.GENERAL);
             }
+            return validateResult(caseId, result);
+        }
+    }
+
+    /**
+     * Enforces the result contract before a kernel answer is handed to the page.
+     *
+     * <p>A non-converged solve is a legitimate failure result and is returned unchanged.
+     * A success claim must be backed by a complete, self-consistent nine-node result:
+     * matching case and frequency, buses 1-9 exactly once, finite positive voltages,
+     * finite per-unit/angle values, optional per-row unit equal to kV, and a
+     * {@code check_node} that agrees with Bus 5. Anything else is a broken kernel
+     * output and is reported as an error instead of being shown as a success.
+     */
+    private JsonNode validateResult(String caseId, JsonNode result) throws SconnectException {
+        if (result == null || !result.isObject()) {
+            throw invalidKernelResult("result is not a JSON object");
+        }
+        JsonNode converged = result.get("converged");
+        if (converged == null || !converged.isBoolean()) {
+            throw invalidKernelResult("converged must be a boolean");
+        }
+        if (!converged.booleanValue()) {
             return result;
         }
+        requireMatchingCaseAndFrequency(caseId, result);
+        JsonNode checkBus = requireNineBuses(result);
+        requireConsistentCheckNode(result, checkBus);
+        return result;
+    }
+
+    /** Top-level identification: the answer must be for the requested case at the fixed frequency. */
+    private void requireMatchingCaseAndFrequency(String caseId, JsonNode result) throws SconnectException {
+        JsonNode caseNode = result.get("case_id");
+        if (caseNode == null || !caseNode.isTextual() || !caseId.equals(caseNode.textValue())) {
+            throw invalidKernelResult("case_id does not match the requested case " + caseId);
+        }
+        JsonNode frequency = result.get("f_hz");
+        if (frequency == null || !frequency.isNumber()
+                || Double.compare(frequency.doubleValue(), EXPECTED_FREQUENCY_HZ) != 0) {
+            throw invalidKernelResult("f_hz must be exactly " + EXPECTED_FREQUENCY_HZ);
+        }
+    }
+
+    /** Buses 1-9 exactly once, each with finite values and a kV-unit voltage; returns Bus 5. */
+    private JsonNode requireNineBuses(JsonNode result) throws SconnectException {
+        JsonNode buses = result.get("buses");
+        if (buses == null || !buses.isArray() || buses.size() != EXPECTED_BUS_COUNT) {
+            throw invalidKernelResult("buses must contain exactly " + EXPECTED_BUS_COUNT + " entries");
+        }
+        Set<Integer> seenIds = new HashSet<>();
+        JsonNode checkBus = null;
+        for (JsonNode bus : buses) {
+            int id = requireBusEntry(bus, seenIds);
+            if (id == CHECK_BUS_ID) {
+                checkBus = bus;
+            }
+        }
+        for (int id = 1; id <= EXPECTED_BUS_COUNT; id++) {
+            if (!seenIds.contains(id)) {
+                throw invalidKernelResult("missing bus id " + id);
+            }
+        }
+        return checkBus;
+    }
+
+    /** Validates one bus row and records its id; returns the bus id. */
+    private int requireBusEntry(JsonNode bus, Set<Integer> seenIds) throws SconnectException {
+        if (bus == null || !bus.isObject()) {
+            throw invalidKernelResult("each buses entry must be an object");
+        }
+        int id = requireBusId(bus.get("id"));
+        if (!seenIds.add(id)) {
+            throw invalidKernelResult("duplicate bus id " + id);
+        }
+        requireFiniteNumber(bus.get("vm_pu"), "buses[" + id + "].vm_pu");
+        requireFiniteNumber(bus.get("va_degree"), "buses[" + id + "].va_degree");
+        requirePositiveFiniteNumber(bus.get("voltage_kv"), "buses[" + id + "].voltage_kv");
+        JsonNode unit = bus.get("unit");
+        if (unit != null && !(unit.isTextual() && VOLTAGE_UNIT.equals(unit.textValue()))) {
+            throw invalidKernelResult("buses[" + id + "].unit must be " + VOLTAGE_UNIT);
+        }
+        return id;
+    }
+
+    /** {@code check_node} must name Bus 5 in kV and repeat its voltage and per-unit value. */
+    private void requireConsistentCheckNode(JsonNode result, JsonNode checkBus) throws SconnectException {
+        JsonNode checkNode = result.get("check_node");
+        if (checkNode == null || !checkNode.isObject()) {
+            throw invalidKernelResult("check_node must be an object");
+        }
+        JsonNode checkBusId = checkNode.get("bus_id");
+        if (checkBusId == null || !checkBusId.isIntegralNumber() || checkBusId.intValue() != CHECK_BUS_ID) {
+            throw invalidKernelResult("check_node.bus_id must be " + CHECK_BUS_ID);
+        }
+        JsonNode checkUnit = checkNode.get("unit");
+        if (checkUnit == null || !checkUnit.isTextual() || !VOLTAGE_UNIT.equals(checkUnit.textValue())) {
+            throw invalidKernelResult("check_node.unit must be " + VOLTAGE_UNIT);
+        }
+        requireMatchingFiniteNumber(checkNode.get("voltage_kv"), checkBus.get("voltage_kv"), "check_node.voltage_kv");
+        requireMatchingFiniteNumber(checkNode.get("vm_pu"), checkBus.get("vm_pu"), "check_node.vm_pu");
+    }
+
+    private int requireBusId(JsonNode node) throws SconnectException {
+        if (node == null || !node.isIntegralNumber() || !node.canConvertToInt()) {
+            throw invalidKernelResult("bus id must be an integer between 1 and " + EXPECTED_BUS_COUNT);
+        }
+        int id = node.intValue();
+        if (id < 1 || id > EXPECTED_BUS_COUNT) {
+            throw invalidKernelResult("bus id out of range: " + id);
+        }
+        return id;
+    }
+
+    private void requireFiniteNumber(JsonNode node, String label) throws SconnectException {
+        if (node == null || !node.isNumber() || !Double.isFinite(node.doubleValue())) {
+            throw invalidKernelResult(label + " must be a finite number");
+        }
+    }
+
+    private void requirePositiveFiniteNumber(JsonNode node, String label) throws SconnectException {
+        requireFiniteNumber(node, label);
+        if (node.doubleValue() <= 0) {
+            throw invalidKernelResult(label + " must be a finite positive number");
+        }
+    }
+
+    private void requireMatchingFiniteNumber(JsonNode actual, JsonNode expected, String label)
+            throws SconnectException {
+        requireFiniteNumber(actual, label);
+        if (Double.compare(actual.doubleValue(), expected.doubleValue()) != 0) {
+            throw invalidKernelResult(label + " must match Bus " + CHECK_BUS_ID);
+        }
+    }
+
+    private SconnectException invalidKernelResult(String detail) {
+        return new SconnectException("Simulation kernel returned an invalid result: " + detail,
+                SconnectErrorCode.GENERAL);
     }
 
     /**
