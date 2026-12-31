@@ -236,9 +236,14 @@ function Assert-SmMerge($Data) {
         if ($qa.candidate[$key] -cne $candidate[$key]) { throw "QA candidate mismatch: $key" }
     }
     $acceptance = $Data.acceptance
-    if (!(Test-SmText $Data.original_acceptance_ref) -or $acceptance.record_id -cne $Data.latest_record_id -or
+    if ($acceptance.record_id -cnotmatch '^[0-9a-f]{64}$' -or
+        $Data.original_acceptance_ref -cne ('dialogue/' + $acceptance.record_id) -or
+        $acceptance.record_id -cne $Data.latest_record_id -or
         $acceptance.reviewer_ref -cne $Data.expected_reviewer -or
         $acceptance.reviewer_ref -cin @($Data.actor, $Data.pr_author)) { throw 'acceptance source or reviewer mismatch' }
+    foreach ($item in $acceptance.checks) {
+        if ($item.evidence_ref -cne $Data.original_acceptance_ref) { throw 'acceptance dialogue mismatch' }
+    }
     foreach ($ac in $qa.required_ac) {
         if (!(Test-SmText $ac) -or $ac -cnotin $acceptance.checks.ac) { throw 'required AC missing from acceptance' }
     }

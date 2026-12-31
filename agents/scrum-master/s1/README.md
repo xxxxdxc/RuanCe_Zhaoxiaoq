@@ -38,7 +38,7 @@ DevOps 和 QA 按卡完成时使用原生 `kanban_complete` 并附 metadata。�
 **受控配置**　在 policy 增加 delivery 对象。mode 为 manual 或 paused 时返回 HOLD，不写看板。auto 仅供已批准的宿主机，要求如下。
 
 - rounds 取组长原单有序轮次，当前只接受与 SDP 一致的 S1 至 S4。reviewer_ref 为李佳雨的授权身份索引。原 roles 增加 developer，四个执行身份与角色同名，各用独立 Git 根目录，wake.profile 为 scrum-master。
-- reader 为宿主机维护人批准的只读取证程序绝对路径，reader_sha256 为其独立锁定的 `sha256:<64 位小写十六进制>`。程序及依赖、policy、回读件和控制目录禁止执行角色写入。禁止从卡片接受程序、审批或原始证据路径。部署前核验 ACL、工具身份、审批撤销、工作树独占、事件投递与看板查询完整性。仓库未提供现场取证程序、审批连接或合并权限，缺失即停。哈希只核对文件和请求绑定，不能证明外部事实。
+- reader 为宿主机维护人批准的只读取证程序绝对路径，reader_sha256 为其独立锁定的 `sha256:<64 位小写十六进制>`。程序及依赖、policy、回读件和控制目录禁止执行角色写入。禁止从卡片接受程序、审批或原始证据路径。部署前核验 ACL、工具身份、审批撤销、工作树独占、事件投递与看板查询完整性。[只读程序](../evidence-reader/README.md)和[对话入口](../evidence-reader/dialogue.md)待审，尚无现场部署、审批连接或合并授权证明，缺失即停。哈希只核对文件和请求绑定，不能证明外部事实。
 - 仅使用同版已批准检查。五角色核验先于看板访问，dispatch 传 -ControlDir，build 和 retest 传 -BuildPlan，report 要求 QA 实机 REPORT_RECHECK。缺门禁、版本未接通或取证超时保持 S1_BLOCKED，恢复原来源后复扫。合成测试使用替身，不能作为正式批准。
 
 **取证接口**　[delivery.py](delivery.py) 每次以无参数子进程调用 reader，标准输入为 UTF-8 JSON，含 stage、context、checks、nonce 和该阶段附加字段。程序须独立按请求重查原卡、原件和授权，拒绝伪造、过期、撤销、范围或版本不符的输入。任一未接通即非零退出。成功时 stdout 仅返回 JSON，request_sha256 绑定 stdin 原字节，proofs 以每个必需检查名为键，含 decision=passed、受控索引 ref 和原证据 sha256。卡片和输出只用脱敏索引。下表列出额外返回字段，[合成回放](test_delivery.py) 示范数据传递，实际快照须满足[完整门禁](../checks/README.md)。
@@ -49,7 +49,7 @@ DevOps 和 QA 按卡完成时使用原生 `kanban_complete` 并附 metadata。�
 | design、red、development、review、build、retest | 分别回读 planning、design、red、review、build、retest 的 handoff 快照和接收方真实前置核验回执，未收件先由接收方核验。scope 含 task_id、allowed、window、deliverable、done_when，涵盖允许操作、路径、估时、端口与数据隔离。design 另给 plan 的 ref、pbi、version、base_sha。 |
 | development、review | 受控运行端核 QA freeze 原版或 revision_of、发现与执行证据，运行 tdd_source.py start 及 Developer 同断言复现。评审前核 pr、GREEN、重构、架构 Lint 和 CI。 |
 | build、retest | 回读评审指定的 build_plan 文件路径、tested_sha 干净 checkout 路径、handoff.build_task.dependencies 完整原卡依赖及 current_head、current_base。用 scope.task_id 关联计划任务与 Hermes 卡。复测另给 current_pr（在 handoff 内）、build_dir 和 artifact 绝对路径，绑定 candidate.json 七字段、manifest.md 的 candidate_sha256、plan_sha256、tested_tree 和实际包。 |
-| report、acceptance | handoff 含同版 candidate、test_sha。SM 在批准的验收宿主机按该运行设置 SC_ACCEPTANCE_DIR、SC_ACCEPTANCE_PLAN_SHA256，按窗口复查。失效立即停验并按 QA 流程撤回。另查 acceptance 及 original_acceptance_ref，核李佳雨本人、候选及签署有效期。 |
+| report、acceptance | handoff 含同版 candidate、test_sha。SM 在批准的验收宿主机按该运行设置 SC_ACCEPTANCE_DIR、SC_ACCEPTANCE_PLAN_SHA256，按窗口复查。失效立即停验并按 QA 流程撤回。report 可返回唯一候选 offer 和 dialogue_status。核对 acceptance、original_acceptance_ref 与 latest-human-original 的同一入站事件摘要，复核李佳雨本人、候选及有效期。 |
 | merge、merged | 分开读取受保护合并前 snapshot 和已执行的 merge（merge_sha、candidate、actor、target、ref）。由独立 SM 在本入口外按 SDP 6.2 执行。入口核真实父链、集成树和 origin/main 可达性。已合并轮次的 report 可附 merged_sha，此时 archive 必须从可信原存档核实该次受保护合并、原 REPORT_RECHECK 的 probe 及 report_sha256（对 handoff 采用 delivery.encode）。仍核验签署、合并前原快照和同一实际合并，禁止用当前部署补造旧证据。 |
 | main、retrospective、next | DevOps 主线构建、冒烟、回归的 main 含 role、sha、ref。SM 复盘 snapshot 另含 merge_sha。下一轮另取 start_approval、真实 d1_pass_ref 及当次起点 main_sha。复扫历史轮取当时原件，新派卡还要求已同步的 origin/main 与计划相符。末轮只返回 CLOSED。 |
 

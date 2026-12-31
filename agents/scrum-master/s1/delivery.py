@@ -251,12 +251,24 @@ def close(cfg, ctx, check, following, root):
             and re.fullmatch("sha256:[0-9a-f]{64}", probe["plan_digest"]),
             "请核实受控 QA 运行号、测试提交和批准计划")
     ctx["probe"] = probe
+    if archived is None and "dialogue_status" in data:
+        state = data["dialogue_status"]
+        require(state == "passed", {
+            "waiting": "请李佳雨独立验收，在专属 SM 对话中报告结果",
+            "returned": "人工退回，请核对原反馈，修复后另建候选并重新复测与验收",
+            "pending": "人工暂缓，补齐证据后重新提请",
+            "revoked": "人工结论已撤销，暂停并重新核准验收窗口",
+        }.get(state, "人工对话失效，请重新核实同版 QA 与验收"))
     signed = verify(cfg, "acceptance", ctx, "latest-human-original")
     record = signed["acceptance"]
     require(text(cfg["reviewer_ref"]) and record["reviewer_ref"] == cfg["reviewer_ref"]
             and record["decision"] == "passed" and all(record[k] == v for k, v in candidate.items())
             and datetime.fromisoformat(record["at"].replace("Z", "+00:00")).timestamp() < probe["expires"]
-            and text(signed["original_acceptance_ref"]), "请李佳雨独立验收并回读最新同包原单")
+            and re.fullmatch("[0-9a-f]{64}", record["record_id"])
+            and signed["original_acceptance_ref"] == "dialogue/" + record["record_id"]
+            == signed["proofs"]["latest-human-original"]["ref"]
+            and signed["proofs"]["latest-human-original"]["sha256"] == "sha256:" + record["record_id"],
+            "请李佳雨独立验收，在专属 SM 对话中报告实测结论，回读最新同包入站原件")
     ctx["acceptance_ref"] = signed["original_acceptance_ref"]
     pre = verify(cfg, "merge", ctx, "merge-authorization protection required-ci version-lock")["snapshot"]
     require(pre["kind"] == "formal" and pre["candidate"] == candidate and pre["acceptance"] == record

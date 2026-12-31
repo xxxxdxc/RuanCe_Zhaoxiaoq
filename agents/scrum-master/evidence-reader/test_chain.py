@@ -16,11 +16,15 @@ import psutil
 
 from test_reader import (Sandbox, ROOT, REPO, board, delivery, digest, encode, iso, reader, resume,
                          tdd_source_test, test_acceptance, write)
+import dialogue
+import sm_chat
+from test_dialogue import answer
 
 
 class Chain(Sandbox):
     def setUp(self):
         super().setUp()
+        self.enterContext(patch.object(dialogue.windows_host, "protected"))
         fixture = tdd_source_test.SourceTests()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
@@ -101,7 +105,9 @@ class Chain(Sandbox):
         self.review = dict(self.pr, tested_sha=self.tested, tested_tree=self.tree, plan_sha256=self.pin)
         self.c = dict(self.pr, sprint="S2", tested_sha=self.tested, build_id="S2-B1-" + self.tested[:7],
                       artifact_hash=digest(b"demo package"))
-        self.attachment = self.put("contract.json", dict(pbi="PBI-1", required_ac=["AC01"]))
+        self.contract = dict(pbi="PBI-1", required_ac=["AC01"],
+                             manual_scope=[dict(ac="AC01", steps="打开页面", expected="显示结果")])
+        self.attachment = self.put("contract.json", self.contract)
         self.output = dict(design=dict(srs_ref="srs"), red=dict(test_sha=fixture.test, revision="r1"),
                            development=self.pr, review=self.review, build=dict(candidate=self.c),
                            retest=dict(candidate=self.c))
@@ -244,7 +250,18 @@ class Chain(Sandbox):
                                       at=self.now-4))
         return probe, digest(encode(data))
 
-    def protected(self, report_pin):
+    def invitation(self):
+        self.bind("report")
+        grant = dict(session=7, logon=33, id="e"*32, start=self.now-90, end=self.now+200,
+                     reviewer_sid=self.cfg["dialogue"]["reviewer_sid"],
+                     report_binding=json.loads((self.state / "report.json").read_bytes())["binding"])
+        self.put("dialogue.json", grant)
+        write(self.control / "dialogue-current.json", self.ctx)
+        (self.control / "dialogue/S2").mkdir(parents=True)
+        write(self.state / "index.json", self.index)
+        return grant
+
+    def protected(self, report_pin, probe):
         self.pages[self.prefix + "/rules/branches/main?per_page=100"] = []
         yes, no = dict(enabled=True), dict(enabled=False)
         self.pages[self.prefix + "/branches/main/protection"] = dict(
@@ -254,16 +271,25 @@ class Chain(Sandbox):
             restrictions=dict(users=[], teams=[], apps=[dict(id=90)]), required_conversation_resolution=yes,
             enforce_admins=yes, allow_force_pushes=no, allow_deletions=no)
         c, at = self.c, self.now
-        record = dict(c, at=iso(at-3), decision="passed", reviewer_ref="human", record_id="signed", defects=[],
-                      checks=[dict(ac="AC01", steps="open", expected="ok", actual="ok", evidence_ref="human/run")])
-        self.row("S2/acceptance", record, "ou_b", offset=-3)
+        offer = dict(channel=dialogue.CHANNEL, reviewer_ref="human", broker_sid=self.cfg["dialogue"]["broker_sid"],
+                     grant=self.invitation(), scope=self.contract["manual_scope"], candidate=c, start=float(at-4),
+                     end=at+200, probe=probe, report_sha256=report_pin, qa_ref="retest", contract_sha256=self.attachment,
+                     run_sha256=self.index["files"][f"builds/{c['build_id']}/run.json"], rules_sha=self.sha,
+                     start_ref="second")
+        with patch("sm_chat.time.time", return_value=at-3):
+            answer(self.control, offer, "验收通过")
+        _, events, pin = dialogue.journal(self.control, "S2", self.cfg["dialogue"]["broker_sid"])
+        self.index["dialogue_sha256"] = pin
+        record = dialogue.project(events[-1], pin)["acceptance"]
+        self.dialogue_ref = "dialogue/" + record["record_id"]
         self.row("S2/merge", dict(candidate=c, actor="sm", decision="approved", ref="order",
                                  acceptance_sha256=digest(encode(record)), report_sha256=report_pin,
                                  rules_sha=self.sha), offset=-2)
         self.put("writer.json", dict(installation_id=91, exclusive=True, expected_head=self.head, base=self.fix.base,
                                      start=at-5, expires=at+120, authorization_ref="order"))
         snap = dict(kind="formal", target="main", current_pr=1, current_base=self.fix.base, current_head=self.head,
-                    candidate=c, acceptance=record, original_acceptance_ref="acceptance/signed", latest_record_id="signed",
+                    candidate=c, acceptance=record, original_acceptance_ref=self.dialogue_ref,
+                    latest_record_id=record["record_id"],
                     expected_reviewer="human", observed_at=iso(at-2), candidate_at=iso(at-110), pr_author="dev",
                     actor="sm", authorized_actor="sm", expected_architect="arch", merge_authorization_ref="order",
                     protected=True, base_locked=True, expected_head_enforced=True, merge_method="merge",
@@ -294,14 +320,14 @@ class Chain(Sandbox):
                          merge_commit_sha=self.commit, merged_at=iso(self.now-1))
         self.index["merged"] = True
         probe, pin = self.qa_report()
-        self.protected(pin)
+        self.protected(pin, probe)
         original = self.ctx.copy()
         self.bind("report")
         self.ctx.update(report_sha256=pin)
         self.bind("archive", merge_sha=self.commit)
         self.ctx.update(probe=probe)
         acceptance = self.bind("acceptance")
-        self.ctx.update(acceptance_ref="acceptance/signed")
+        self.ctx.update(acceptance_ref=self.dialogue_ref)
         merge = self.bind("merge")
         self.ctx.update(merge_authorization_ref="order")
         self.bind("merged")
@@ -337,10 +363,13 @@ class Chain(Sandbox):
         self.assertIn("runner_registry_mismatch", facts["reasons"])
         self.assertIn("service_16_rejects_active_rulesets", facts["reasons"])
         self.pages[self.prefix + "/rules/branches/main?per_page=100"] = []
-        self.rows[-2]["created_by"]["id"] = "ou_a"
+        path = self.control / "dialogue/S2/000001.json"
+        saved = json.loads(path.read_bytes())
+        write(path, dict(saved, direction="outbound"))
         self.blocked(acceptance)
-        self.rows[-2]["created_by"]["id"] = "ou_b"
-        self.rows[-2]["last_modified_time"] += 1
+        write(path, saved)
+        self.index.pop("dialogue_sha256")
+        write(self.state / "index.json", self.index)
         self.blocked(acceptance)
 
     def test_live_report(self):
@@ -358,8 +387,12 @@ class Chain(Sandbox):
         kernel = self.enterContext(subprocess.Popen([sys.executable, "-I", "-c", "input()"],
                                                     cwd=self.control, stdin=subprocess.PIPE))
         self.addCleanup(kernel.terminate)
+        port = int(web.stdout.readline())
+        server = test_acceptance.fixture_server(web, port)
+        if server.pid != web.pid:
+            self.addCleanup(server.terminate)
         processes = {}
-        for role, pid in (("api", os.getpid()), ("web", web.pid), ("kernel", kernel.pid)):
+        for role, pid in (("api", os.getpid()), ("web", server.pid), ("kernel", kernel.pid)):
             proc = psutil.Process(pid)
             path = Path(__file__).resolve() if role == "api" else self.control / role
             if role != "api":
@@ -367,13 +400,35 @@ class Chain(Sandbox):
             processes[role] = dict(pid=pid, started_ms=round(proc.create_time()*1000),
                                    file=path.relative_to(Path(proc.cwd()).resolve()).as_posix(),
                                    digest=digest(path.read_bytes()))
-        port = int(web.stdout.readline())
         time.sleep(1.1)
         report = self.qa_report((port, api_port, processes))
+        self.invitation()
         q = self.bind("report")
         with patch.dict(os.environ, SC_ACCEPTANCE_DIR=str(self.build_dir),
                         SC_ACCEPTANCE_PLAN_SHA256=self.index["approved_qa_plan"]):
-            self.assertEqual(self.verify(q)["handoff"], report)
+            offer = sm_chat.review(self.control)
+            self.assertEqual(offer["candidate"], self.c)
+            self.assertEqual(self.verify(q)["dialogue_status"], "waiting")
+            self.assertIn("AC01", dialogue.prompt(offer))
+            answer(self.control, offer, "我已逐项实测，全部通过。", refresh=True)
+            self.ctx.update(probe=offer["probe"], report_sha256=offer["report_sha256"])
+            self.index["dialogue_sha256"] = dialogue.journal(self.control, "S2", self.cfg["dialogue"]["broker_sid"])[2]
+            acceptance = self.bind("acceptance")
+            self.assertEqual(self.verify(acceptance)["acceptance"]["decision"], "passed")
+            current = self.control / "dialogue-current.json"
+            saved = current.read_bytes()
+            write(current, dict(candidate=self.c, sprint="S2"))
+            self.blocked(acceptance)
+            write(current, saved)
+            self.check["conclusion"] = "failure"
+            self.blocked(acceptance)
+            self.check["conclusion"] = "success"
+            answer(self.control, offer, "撤销通过")
+            self.blocked(acceptance)
+            self.assertEqual(self.verify(q)["dialogue_status"], "revoked")
+            self.index["dialogue_sha256"] = dialogue.journal(self.control, "S2", self.cfg["dialogue"]["broker_sid"])[2]
+            write(self.state / "index.json", self.index)
+            self.blocked(acceptance)
             self.assertEqual(resume.gate("handoff", report)["executed"], 1)
             (self.control / "web").write_bytes(b"replaced")
             self.blocked(q)

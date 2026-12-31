@@ -193,14 +193,14 @@ $candidate = @{
 }
 $acceptance = $candidate.Clone()
 $acceptance += @{
-    record_id = 'example-record'; reviewer_ref = 'human-reviewer'; at = '2026-01-01T00:00:00Z'
+    record_id = ('a' * 64); reviewer_ref = 'human-reviewer'; at = '2026-01-01T00:00:00Z'
     decision = 'passed'; defects = @()
-    checks = @(@{ac = 'AC01'; steps = 'Open simulation results'; expected = 'Nine nodes'; actual = 'Nine nodes'; evidence_ref = 'run/human'})
+    checks = @(@{ac = 'AC01'; steps = 'Open simulation results'; expected = 'Nine nodes'; actual = 'Nine nodes'; evidence_ref = ('dialogue/' + ('a' * 64))})
 }
 $merge = @{
     kind = 'formal'; target = 'main'; candidate = $candidate; acceptance = $acceptance
     current_head = $candidate.head_sha; current_base = $candidate.base_sha; current_pr = 123
-    original_acceptance_ref = 'acceptance/original'; latest_record_id = 'example-record'
+    original_acceptance_ref = ('dialogue/' + ('a' * 64)); latest_record_id = ('a' * 64)
     expected_reviewer = 'human-reviewer'; observed_at = '2026-01-01T00:03:00Z'
     candidate_at = '2026-01-01T00:00:00Z'
     qa = @{candidate = $candidate.Clone(); decision = 'passed'; independent = $true; report_ref = 'qa/report'; at = '2026-01-01T00:00:00Z'; required_ac = @('AC01')}
@@ -215,6 +215,12 @@ $merge = @{
     ci = @(@{name = 'integration'; result = 'success'; checkout_sha = $candidate.tested_sha; evidence_ref = 'ci/job'; rules_version = 'v1'})
 }
 Expect Assert-SmMerge $merge
+$merge.original_acceptance_ref = 'acceptance/old'
+Expect Assert-SmMerge $merge 'acceptance source or reviewer mismatch'
+$merge.original_acceptance_ref = 'dialogue/' + $acceptance.record_id
+$acceptance.checks[0].evidence_ref = 'other'
+Expect Assert-SmMerge $merge 'acceptance dialogue mismatch'
+$acceptance.checks[0].evidence_ref = $merge.original_acceptance_ref
 $merge.current_head = 'f' * 40
 Expect Assert-SmMerge $merge 'PR, head or base moved'
 $merge.current_head = $candidate.head_sha

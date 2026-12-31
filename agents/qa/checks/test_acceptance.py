@@ -43,6 +43,16 @@ def report():
                                            note="ok", first_action_at="2026-01-01T00:01:00Z")))
 
 
+def fixture_server(web, port):
+    # A Windows venv can start a second interpreter. Select the unique
+    # listener inside this fixture's process tree, never another port owner.
+    launcher = psutil.Process(web.pid)
+    server, = [proc for proc in [launcher, *launcher.children(recursive=True)]
+               if any(c.status == psutil.CONN_LISTEN and c.laddr.port == port
+                      for c in proc.net_connections(kind="tcp"))]
+    return server
+
+
 class ReportTest(unittest.TestCase):
     def test_claim_and_receipt_do_not_prove_readiness(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -61,10 +71,12 @@ class ReportTest(unittest.TestCase):
                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=root) as web, \
                      subprocess.Popen([sys.executable, "-I", "-c", "input()"],
                                       stdin=subprocess.PIPE, cwd=root) as kernel:
+                    server = None
                     try:
                         web_port = int(web.stdout.readline())
+                        server = fixture_server(web, web_port)
                         processes = {}
-                        for role, pid in (("api", os.getpid()), ("web", web.pid), ("kernel", kernel.pid)):
+                        for role, pid in (("api", os.getpid()), ("web", server.pid), ("kernel", kernel.pid)):
                             process = psutil.Process(pid)
                             file = Path(__file__).resolve() if role == "api" else root / role
                             if role != "api":
@@ -86,6 +98,8 @@ class ReportTest(unittest.TestCase):
                         kernel.wait(timeout=5)
                         self.assertIn("WITHDRAW", handoff(root, data).stdout)
                     finally:
+                        if server and server.pid != web.pid and server.is_running():
+                            server.terminate()
                         for child in (web, kernel):
                             if child.poll() is None:
                                 child.terminate()

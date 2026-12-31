@@ -1,10 +1,10 @@
-# 人工验收原单与受控副本
+# 人工验收对话与受控记录
 
-人工验收与质量度量负责人（团队共享知识库维护人）维护本区与[团队共享知识库](../../docs/README.md)。先按[参考值与质量度量模板](quality.md)登记独立来源与复算口径，再用[验收记录模板](record.template.json)登记结果和复验。
+人工验收与质量度量负责人（团队共享知识库维护人）维护本区与[团队共享知识库](../../docs/README.md)。先按[参考值与质量度量模板](quality.md)登记独立来源与复算口径，[原模板](record.template.json)仅保留作格式回归与历史查阅。
 
-由指定人工验收人在同一构建实操，逐条记录输入、步骤、预期、实测、证据和缺陷。飞书原单只能由本人签署，复验新增记录并引用前次退回原因。
+李佳雨亲自实操，在[专属 SM 对话](../../agents/scrum-master/evidence-reader/dialogue.md)核对唯一候选及范围，回复“验收通过”“退回，登录失败”“暂缓”或“撤销通过”。不填表、不写文件。入口记录反馈与复验历史。
 
-按 [验收格式](../../standards/schemas/acceptance.schema.json) 核对 [候选标识](../../standards/schemas/candidate.schema.json)。decision 映射为 passed 通过、returned 退回、pending 待验证。reviewer_ref 仅用于受控身份校验。公开报告只留脱敏索引。
+按 [验收格式](../../standards/schemas/acceptance.schema.json) 核对 [候选标识](../../standards/schemas/candidate.schema.json)。对话事件含 passed 通过、returned 退回、pending 暂缓和 revoked 撤销。reviewer_ref 仅用于受控身份校验。公开报告只留脱敏索引。
 
 格式及版本匹配不等于真实授权。独立身份和原单不可核验、存在阻塞缺陷、QA 未通过或实时版本变化时停止。不得凭本地 JSON 自动批准或合并。
 
@@ -21,7 +21,7 @@
 
 1. 在 [quality.md](quality.md) 登记独立参考值：参考算例、工具版本、输入、参考来源及版本、独立推导或测量步骤、预期/单位/容差/舍入、证据索引。保留复算方法，不用待测页面输出反推正确答案。
 2. 取得 DevOps 给出的同一候选构建（`candidate.json`，字段须满足 [candidate.schema.json](../../standards/schemas/candidate.schema.json)）。
-3. 在指定候选构建上由指定人工验收人本人操作，按 [checklist.md](checklist.md) 清单逐项记录；产生 `decision` 为 `passed` / `returned` / `pending` 的验收记录（结构见 [examples/](examples/README.md) 与 schema）。
+3. 在指定候选构建上由指定人工验收人本人操作，参考 [checklist.md](checklist.md) 逐项核对后直接回复。系统保留原始事件，仅将有效通过结论转换为兼容合并检查的记录。
 4. 退回修复后的新构建必须新增复验记录，引用前次退回原因（样例见 `examples/record.reaccept.example.json`）；不得沿用旧结论。
 5. 每次提交前运行本区自检（见下表），并在 PR 中记录命令、结果与未运行原因。
 
@@ -40,7 +40,7 @@
 | `git diff --check` | `git diff --check` | 无输出、退出 0 | 通过（2026-12-23 提交前执行） | 见 PR 描述 |
 | 独立启动已有版本（说明与环境） | 按 [doc/deployment.md](../../doc/deployment.md) 与 [checklist.md](checklist.md) 检查本机 | 能按说明启动并记录漏写步骤 | **未执行**：Docker 守护进程未运行、缺 `script/xaccount`、缺 Java/Maven、交付说明多处「待填写」 | 环境检查与漏写步骤见 [checklist.md](checklist.md)；未签任何正式验收结论 |
 
-> 上表“独立参考值复算”“换包识别”“指标复算”是准备阶段的自检证据，**不是任何 Sprint 的验收结论**；正式验收结论以指定人工验收人签署的飞书原单和受控记录为准。
+> 上表“独立参考值复算”“换包识别”“指标复算”是准备阶段的自检证据，**不是任何 Sprint 的验收结论**；正式验收以独立回读的本人对话原件为准。
 
 ## 与 SDP 的对应
 

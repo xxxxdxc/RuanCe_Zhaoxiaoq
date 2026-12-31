@@ -108,7 +108,9 @@ class Sandbox(unittest.TestCase):
         self.cfg = dict(tools=tools, rules=str(self.repo), rules_sha=self.sha, control=str(self.control),
                         board="offline", hermes_root=str(self.home), reviewer_ref="human", qa_ref="qa",
                         hermes_revision="a6a705983d77be85fa50121eb5f7768f4f6c321d",
-                        feishu=dict(base="base0", table="table0", people=dict(leader="ou_a", li_jiayu="ou_b")),
+                        feishu=dict(base="base0", table="table0", people=dict(leader="ou_a")),
+                        dialogue=dict(enabled=True, person="李佳雨", reviewer_ref="human",
+                                      broker_sid="S-1-5-21-1-2-3-1001", reviewer_sid="S-1-5-21-1-2-3-1002"),
                         github=dict(repo_id=9, architect_id=17, developer_id=12, actor_id=88,
                                     actor="sm", writer_app_id=90, installation_id=91,
                                     checks=dict(test=dict(app_id=6, association="head_sha", checkout="head_sha",
@@ -155,6 +157,8 @@ class Sandbox(unittest.TestCase):
         original = package.launcher
 
         def isolated(modules):
+            # Temporary directories use the test user, never a real broker or production ACL.
+            modules["windows_host.py"] = b"def protected(*args, **kwargs): pass"
             modules["reader_sources.py"] = modules["reader_sources.py"].replace(
                 b'HTTPSConnection("api.github.com", timeout=6)',
                 b'__import__("http.client").client.HTTPConnection("127.0.0.1", ' + self.port.encode() + b')')
